@@ -161,6 +161,7 @@ namespace Aldebaran.Web.Pages.PurchaseOrderPages
                     ReferenceId = s.ReferenceId,
                     WarehouseId = s.WarehouseId,
                     RequestedQuantity = s.RequestedQuantity,
+                    UnitCost = s.UnitCost,
                     PurchaseOrderDetailId = s.PurchaseOrderDetailId
                 }).ToList();
                 var ordersAffected = await PurchaseOrderService.GetAffectedCustomerOrders(PurchaseOrder.PurchaseOrderId, PurchaseOrder.ExpectedReceiptDate, purchaseOrderDetails);

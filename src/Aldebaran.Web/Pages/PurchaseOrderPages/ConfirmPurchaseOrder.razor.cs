@@ -161,6 +161,7 @@ namespace Aldebaran.Web.Pages.PurchaseOrderPages
                     {
                         PurchaseOrderDetailId = s.PurchaseOrderDetailId,
                         RequestedQuantity = s.RequestedQuantity,
+                        UnitCost = s.UnitCost,
                         ReceivedQuantity = s.ReceivedQuantity,
                         WarehouseId = s.WarehouseId
                     }).ToList();

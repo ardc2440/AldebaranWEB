@@ -20,6 +20,8 @@ namespace Aldebaran.DataAccess.Entities
         public string EmbarkationPort { get; set; }
         public string ProformaNumber { get; set; }
         public DateTime CreationDate { get; set; }
+        public decimal TotalValue { get; set; }
+        public decimal AdditionalCost { get; set; }
         // Reverse navigation
         public CanceledPurchaseOrder CanceledPurchaseOrder { get; set; } = null!;
         public ICollection<ModifiedPurchaseOrder> ModifiedPurchaseOrders { get; set; }

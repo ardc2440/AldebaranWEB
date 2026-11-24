@@ -266,6 +266,7 @@ namespace Aldebaran.DataAccess.Infraestructure.Repository
             entity.ForwarderAgentId = purchaseOrder.ForwarderAgentId;
             entity.ShipmentForwarderAgentMethodId = purchaseOrder.ShipmentForwarderAgentMethodId;
             entity.ProformaNumber = purchaseOrder.ProformaNumber;
+            entity.TotalValue = purchaseOrder.TotalValue;
 
             if (entity.StatusDocumentTypeId != purchaseOrder.StatusDocumentTypeId)
             {
@@ -296,6 +297,7 @@ namespace Aldebaran.DataAccess.Infraestructure.Repository
                     continue;
 
                 currentDetail.RequestedQuantity = incomingDetail.RequestedQuantity;
+                currentDetail.UnitCost = incomingDetail.UnitCost;
                 currentDetail.ReceivedQuantity = incomingDetail.ReceivedQuantity;
                 currentDetail.WarehouseId = incomingDetail.WarehouseId;
             }

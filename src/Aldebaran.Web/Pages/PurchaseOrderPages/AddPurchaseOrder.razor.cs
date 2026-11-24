@@ -139,6 +139,7 @@ namespace Aldebaran.Web.Pages.PurchaseOrderPages
                     ReferenceId = s.ReferenceId,
                     WarehouseId = s.WarehouseId,
                     RequestedQuantity = s.RequestedQuantity,
+                    UnitCost = s.UnitCost,
                 }).ToList();
 
                 var result = await PurchaseOrderService.AddAsync(PurchaseOrder);
