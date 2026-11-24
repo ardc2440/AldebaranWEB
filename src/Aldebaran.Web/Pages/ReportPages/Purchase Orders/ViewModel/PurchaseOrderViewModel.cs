@@ -1,4 +1,4 @@
-﻿namespace Aldebaran.Web.Pages.ReportPages.Purchase_Orders.ViewModel
+namespace Aldebaran.Web.Pages.ReportPages.Purchase_Orders.ViewModel
 {
     public class PurchaseOrderViewModel
     {
@@ -18,6 +18,7 @@
             public string ProformaNumber { get; set; }
             public List<Warehouse> Warehouses { get; set; }
             public string StatusDocumentName { get; set; }
+            public decimal TotalValue { get; set; }
 
         }
         public class Forwarder
@@ -62,6 +63,7 @@
             public double Volume { get; set; }
             public double Weight { get; set; }
             public int RequestedAmount { get; set; }
+            public decimal UnitCost { get; set; }
         }
     }
 }

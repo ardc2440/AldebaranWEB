@@ -467,6 +467,11 @@
                                                         <span class="bold">Número de proforma: </span>@order.ProformaNumber
                                                     </td>
                                                 </tr>
+                                                <tr class="border-bottom-1">
+                                                    <td colspan="5" width="100%">
+                                                        <span class="bold">Valor total: </span>@order.TotalValue.ToString("N4")
+                                                    </td>
+                                                </tr>
                                             </thead>
                                             <tbody>
                                                 @foreach (var warehouse in order.Warehouses)
@@ -507,7 +512,8 @@
                                                                             <thead>
                                                                                 <tr>
                                                                                     <th width="@(ShowRequestedAmount ? "20%" : "30%")">Código</th>
-                                                                                    <th width="40%">Referencia</th>
+                                                                                    <th width="30%">Referencia</th>
+                                                                                    <th width="10%">Costo unitario</th>
                                                                                     @if (ShowRequestedAmount)
                                                                                     {
                                                                                         <th width="10%">Cantidad solicitada</th>
@@ -528,7 +534,8 @@
                                                                                         <td width="@(ShowRequestedAmount ? "20%" : "30%")">
                                                                                             @reference.ReferenceCode
                                                                                         </td>
-                                                                                        <td width="40%">@reference.ReferenceName</td>
+                                                                                        <td width="30%">@reference.ReferenceName</td>
+                                                                                        <td width="10%">@reference.UnitCost.ToString("N4")</td>
                                                                                         @if (ShowRequestedAmount)
                                                                                         {
                                                                                             <td width="10%">@reference.RequestedAmount.ToString("N0")</td>

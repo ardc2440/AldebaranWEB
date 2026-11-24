@@ -164,7 +164,7 @@ namespace Aldebaran.Web.Pages.ReportPages.Purchase_Orders
         {
             var orders = new List<PurchaseOrderViewModel.Order>();
 
-            foreach (var order in DataReport.Select(s => new { s.OrderId, s.StatusDocumentTypeName, s.OrderNumber, s.CreationDate, s.RequestDate, s.ExpectedReceiptDate, s.ProviderName, s.ImportNumber, s.ShipmentMethodName, s.EmbarkationPort, s.ProformaNumber, s.ForwarderName, s.ForwarderEmail, s.ForwarderFax, s.ForwarderPhone, s.ForwarderAgentName, s.AgentPhone, s.AgentFax, s.AgentEmail })
+            foreach (var order in DataReport.Select(s => new { s.OrderId, s.StatusDocumentTypeName, s.OrderNumber, s.CreationDate, s.RequestDate, s.ExpectedReceiptDate, s.ProviderName, s.ImportNumber, s.ShipmentMethodName, s.EmbarkationPort, s.ProformaNumber, s.TotalValue, s.ForwarderName, s.ForwarderEmail, s.ForwarderFax, s.ForwarderPhone, s.ForwarderAgentName, s.AgentPhone, s.AgentFax, s.AgentEmail })
                                     .DistinctBy(d => d.OrderId)
                                     .OrderBy(o => o.OrderNumber))
             {
@@ -194,7 +194,8 @@ namespace Aldebaran.Web.Pages.ReportPages.Purchase_Orders
                     EmbarkationPort = order.EmbarkationPort,
                     ProformaNumber = order.ProformaNumber,
                     Warehouses = await GetOrderWarehousesAsync(order.OrderId, ct),
-                    StatusDocumentName = order.StatusDocumentTypeName
+                    StatusDocumentName = order.StatusDocumentTypeName,
+                    TotalValue = order.TotalValue
                 });
             }
 
@@ -262,7 +263,7 @@ namespace Aldebaran.Web.Pages.ReportPages.Purchase_Orders
         {
             var references = new List<PurchaseOrderViewModel.Reference>();
 
-            foreach (var reference in DataReport.Where(w => w.OrderId == orderId && w.WarehouseId == warehouseId && w.ItemId == itemId).Select(s => new { s.ReferenceCode, s.ReferenceName, s.Amount, s.Volume, s.Weight, s.RequestedAmount })
+            foreach (var reference in DataReport.Where(w => w.OrderId == orderId && w.WarehouseId == warehouseId && w.ItemId == itemId).Select(s => new { s.ReferenceCode, s.ReferenceName, s.Amount, s.Volume, s.Weight, s.RequestedAmount, s.UnitCost })
                                             .OrderBy(o => o.ReferenceName))
             {
                 references.Add(new PurchaseOrderViewModel.Reference
@@ -272,7 +273,8 @@ namespace Aldebaran.Web.Pages.ReportPages.Purchase_Orders
                     Amount = reference.Amount,
                     Weight = reference.Weight,
                     Volume = reference.Volume,
-                    RequestedAmount = reference.RequestedAmount
+                    RequestedAmount = reference.RequestedAmount,
+                    UnitCost = reference.UnitCost
                 });
             }
 

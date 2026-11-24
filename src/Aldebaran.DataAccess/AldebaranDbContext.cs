@@ -448,7 +448,12 @@ namespace Aldebaran.DataAccess
             modelBuilder.Entity<CompetitorHomologationReport>(chr => { chr.HasNoKey(); chr.Property(p => p.CompetitorPrice).HasColumnType("decimal(18,2)"); });
             modelBuilder.Entity<ReferenceMovementReport>(iar => { iar.HasNoKey(); });
             modelBuilder.Entity<WarehouseStockReport>(iar => { iar.HasNoKey(); });
-            modelBuilder.Entity<PurchaseOrderReport>(iar => { iar.HasNoKey(); });
+            modelBuilder.Entity<PurchaseOrderReport>(iar =>
+            {
+                iar.HasNoKey();
+                iar.Property(x => x.UnitCost).HasPrecision(18, 4);
+                iar.Property(x => x.TotalValue).HasPrecision(18, 4);
+            });
             modelBuilder.Entity<CustomerOrderActivityReport>(iar => { iar.HasNoKey(); });
             modelBuilder.Entity<WarehouseTransferReport>(iar => { iar.HasNoKey(); });
             modelBuilder.Entity<FreezoneVsAvailableReport>(iar => { iar.HasNoKey(); });
