@@ -125,6 +125,14 @@ namespace Aldebaran.Web.Pages.PurchaseOrderPages
                     // ✅ NO activar IsErrorVisible para evitar RadzenAlert superior
                     return;
                 }
+
+                if (!Aldebaran.Application.Services.PurchaseOrderCostRules.AllLinesHaveValidUnitCost(PurchaseOrderDetails.Select(d => d.UnitCost)))
+                {
+                    IsErrorVisible = true;
+                    Error = "Todas las referencias deben tener un costo unitario mayor a cero";
+                    Submitted = false;
+                    return;
+                }
                 
                 var now = DateTime.Now;
                 // Complementar la orden compra

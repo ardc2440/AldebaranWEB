@@ -1,4 +1,4 @@
-@attribute [Authorize(Roles = "Administrador,Creaci髇 de 髍denes de compra,Modificaci髇 de 髍denes de compra")]
+@attribute [Authorize(Roles = "Administrador,Creaci贸n de 贸rdenes de compra,Modificaci贸n de 贸rdenes de compra")]
 @using ServiceModel = Aldebaran.Application.Services.Models;
 @using Microsoft.Extensions.Options
 @using Aldebaran.Web.Models
@@ -17,7 +17,7 @@
                 <RadzenPanel AllowCollapse="true" class="rz-my-00 rz-mx-auto" Style="width: 100%;">
                     <HeaderTemplate>
                         <RadzenText TextStyle="TextStyle.Body2" class="rz-display-flex rz-align-items-center rz-m-0">
-                            <RadzenIcon Icon="image" class="rz-me-1" /><b>Imagen del art韈ulo</b>
+                            <RadzenIcon Icon="image" class="rz-me-1" /><b>Imagen del art铆culo</b>
                         </RadzenText>
                     </HeaderTemplate>
                     <ChildContent>
@@ -57,7 +57,7 @@
                     </div>                    
                 </div>
                 <RadzenRow AlignItems="Radzen.AlignItems.Start">
-                    <RadzenColumn Size="12" SizeMD="6">
+                    <RadzenColumn Size="12" SizeMD="4">
                         <RadzenFormField Text="Cantidad solicitada" Variant="Variant.Text" Style="width:100%">
                             <ChildContent>
                                 <RadzenNumeric style="display: block; width: 100%" @bind-Value="@PurchaseOrderDetail.RequestedQuantity" Name="RequestedQuantity" Format="N0" />
@@ -67,7 +67,17 @@
                             </Helper>
                         </RadzenFormField>
                     </RadzenColumn>
-                    <RadzenColumn Size="12" SizeMD="6">
+                    <RadzenColumn Size="12" SizeMD="4">
+                        <RadzenFormField Text="Costo unitario" Variant="Variant.Text" Style="width:100%">
+                            <ChildContent>
+                                <RadzenNumeric TValue="decimal" style="display: block; width: 100%" @bind-Value="@PurchaseOrderDetail.UnitCost" Name="UnitCost" Format="#,##0.####" Min="0" />
+                            </ChildContent>
+                            <Helper>
+                                <RadzenNumericRangeValidator Component="UnitCost" Min="@(0.0001m)" Text="Costo unitario es requerido y debe ser mayor a cero" />
+                            </Helper>
+                        </RadzenFormField>
+                    </RadzenColumn>
+                    <RadzenColumn Size="12" SizeMD="4">
                         <RadzenFormField Text="Bodega" Variant="Variant.Text" Style="width:100%">
                             <ChildContent>
                                 <RadzenDropDown Data="@Warehouses" TextProperty="WarehouseName" ValueProperty="WarehouseId" AllowClear=true FilterCaseSensitivity="FilterCaseSensitivity.CaseInsensitive"

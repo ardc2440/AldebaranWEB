@@ -53,6 +53,7 @@ namespace Aldebaran.Web.Pages.PurchaseOrderPages
         protected string Error;
         protected short WarehouseId;
         protected int RequestedQuantity;
+        protected decimal UnitCost;
         protected ServiceModel.ItemReference ItemReference;
         #endregion
 
@@ -69,6 +70,7 @@ namespace Aldebaran.Web.Pages.PurchaseOrderPages
                     PurchaseOrderDetail = await PurchaseOrderDetailService.FindAsync(PURCHASE_ORDER_DETAIL_ID.Value);
                 WarehouseId = PurchaseOrderDetail.WarehouseId;
                 RequestedQuantity = PurchaseOrderDetail.RequestedQuantity;
+                UnitCost = PurchaseOrderDetail.UnitCost;
                 ItemReference = await ItemReferenceService.FindAsync(PurchaseOrderDetail.ReferenceId);
             }
             finally
@@ -91,6 +93,13 @@ namespace Aldebaran.Web.Pages.PurchaseOrderPages
                 {
                     IsErrorVisible = true;
                     Error = "Ya existe una referencia para la misma bodega adicionada a esta orden de compra";
+                    return;
+                }
+
+                if (!Aldebaran.Application.Services.PurchaseOrderCostRules.HasValidDecimals(PurchaseOrderDetail.UnitCost))
+                {
+                    IsErrorVisible = true;
+                    Error = "El costo unitario admite m√°ximo 4 decimales";
                     return;
                 }
 
@@ -125,6 +134,7 @@ namespace Aldebaran.Web.Pages.PurchaseOrderPages
         {
             PurchaseOrderDetail.WarehouseId = WarehouseId;
             PurchaseOrderDetail.RequestedQuantity = RequestedQuantity;
+            PurchaseOrderDetail.UnitCost = UnitCost;
         }
 
         protected async Task ValidateReferenceConfiguration(int referenceId)
@@ -142,19 +152,19 @@ namespace Aldebaran.Web.Pages.PurchaseOrderPages
                     !itemReference.Item.IsSpecialImport &&
                     !itemReference.Item.IsSaleOff && itemReference.AlarmMinimumQuantity <= 0 &&
                     (itemReference.MinimumQuantityPercent <= 0 || (itemReference.MinimumQuantityPercent > 0 && itemReference.HavePurchaseOrderDetail)))
-                    message += message + "la cantidad mÌnima";
+                    message += message + "la cantidad m√≠nima";
 
                 if (!itemReference.Item.IsDomesticProduct &&
                     !itemReference.Item.IsSpecialImport &&
                     !itemReference.Item.IsSaleOff && itemReference.MinimumQuantityPercent <= 0 && !itemReference.HavePurchaseOrderDetail)
-                    message += (message != "" ? " o " : "") + "el % de cantidad mÌnima";
+                    message += (message != "" ? " o " : "") + "el % de cantidad m√≠nima";
 
                 if (itemReference.PurchaseOrderVariation <= 0)
-                    message += (message != "" ? " y " : "") + "el % VariaciÛn en orden de compra";
+                    message += (message != "" ? " y " : "") + "el % Variaci√≥n en orden de compra";
 
                 if (await DialogService.Confirm($"Desea configurar {message} para esta referencia?",
                         options: new ConfirmOptions { OkButtonText = "Si", CancelButtonText = "No" },
-                        title: "Cantidad mÌnima") == true)
+                        title: "Cantidad m√≠nima") == true)
                 {
                     var result = await DialogService.OpenAsync<EditItemReference>("Actualizar referencia",
                                     new Dictionary<string, object> {

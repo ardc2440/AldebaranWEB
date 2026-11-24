@@ -59,5 +59,17 @@ namespace Aldebaran.Application.Services.Tests.PurchaseOrders
         {
             Assert.Equal(expected, PurchaseOrderCostRules.HasValidDecimals(decimal.Parse(value, System.Globalization.CultureInfo.InvariantCulture)));
         }
+
+        [Fact]
+        public void Lineas_TodasConCosto_SonValidas()
+        {
+            Assert.True(PurchaseOrderCostRules.AllLinesHaveValidUnitCost(new[] { 1m, 0.0001m }));
+        }
+
+        [Fact]
+        public void Lineas_UnaEnCero_NoSonValidas()
+        {
+            Assert.False(PurchaseOrderCostRules.AllLinesHaveValidUnitCost(new[] { 1m, 0m }));
+        }
     }
 }

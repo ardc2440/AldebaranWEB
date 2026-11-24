@@ -22,5 +22,9 @@ namespace Aldebaran.Application.Services
         /// <summary>El costo unitario admite como máximo 4 decimales.</summary>
         public static bool HasValidDecimals(decimal unitCost) =>
             decimal.Round(unitCost, CostDecimals) == unitCost;
+
+        /// <summary>Todas las líneas de la orden deben tener costo unitario válido.</summary>
+        public static bool AllLinesHaveValidUnitCost(IEnumerable<decimal> unitCosts) =>
+            unitCosts.All(c => IsValidUnitCost(c));
     }
 }

@@ -156,6 +156,14 @@ namespace Aldebaran.Web.Pages.PurchaseOrderPages
                     return;
                 }
 
+                if (!Aldebaran.Application.Services.PurchaseOrderCostRules.AllLinesHaveValidUnitCost(PurchaseOrderDetails.Select(d => d.UnitCost)))
+                {
+                    IsErrorVisible = true;
+                    Error = "Todas las referencias deben tener un costo unitario mayor a cero";
+                    Submitted = false;
+                    return;
+                }
+
                 var purchaseOrderDetails = PurchaseOrderDetails.Select(s => new ServiceModel.PurchaseOrderDetail
                 {
                     ReferenceId = s.ReferenceId,

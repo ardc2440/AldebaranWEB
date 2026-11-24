@@ -95,6 +95,13 @@ namespace Aldebaran.Web.Pages.PurchaseOrderPages
                     return;
                 }
 
+                if (!Aldebaran.Application.Services.PurchaseOrderCostRules.HasValidDecimals(PurchaseOrderDetail.UnitCost))
+                {
+                    IsErrorVisible = true;
+                    Error = "El costo unitario admite m√°ximo 4 decimales";
+                    return;
+                }
+
                 var purchaseOrderVariation = (await PurchaseOrderDetailService.IsValidPurchaseOrderVariation(ProviderId, PurchaseOrderDetail.ReferenceId, PurchaseOrderDetail.RequestedQuantity, Settings.Value.VariationMonthNumber, PurchaseOrderId)).FirstOrDefault();
 
                 if (!purchaseOrderVariation.IsValid)
@@ -142,19 +149,19 @@ namespace Aldebaran.Web.Pages.PurchaseOrderPages
                     !itemReference.Item.IsSpecialImport &&
                     !itemReference.Item.IsSaleOff && itemReference.AlarmMinimumQuantity <= 0 && 
                     (itemReference.MinimumQuantityPercent <= 0 || (itemReference.MinimumQuantityPercent > 0 && itemReference.HavePurchaseOrderDetail)))
-                    message += message + "la cantidad mÌnima";
+                    message += message + "la cantidad m√≠nima";
 
                 if (!itemReference.Item.IsDomesticProduct &&
                     !itemReference.Item.IsSpecialImport &&
                     !itemReference.Item.IsSaleOff && itemReference.MinimumQuantityPercent <= 0 && !itemReference.HavePurchaseOrderDetail)
-                    message += (message != "" ? " o " : "") + "el % de cantidad mÌnima";
+                    message += (message != "" ? " o " : "") + "el % de cantidad m√≠nima";
 
                 if (itemReference.PurchaseOrderVariation <= 0)
-                    message += (message != "" ? " y " : "") + "el % VariaciÛn en orden de compra";
+                    message += (message != "" ? " y " : "") + "el % Variaci√≥n en orden de compra";
 
                 if (await DialogService.Confirm($"Desea configurar {message} para esta referencia?",
                         options: new ConfirmOptions { OkButtonText = "Si", CancelButtonText = "No" },
-                        title: "Cantidad mÌnima") == true)
+                        title: "Cantidad m√≠nima") == true)
                 {
                     var result = await DialogService.OpenAsync<EditItemReference>("Actualizar referencia",
                                     new Dictionary<string, object> {

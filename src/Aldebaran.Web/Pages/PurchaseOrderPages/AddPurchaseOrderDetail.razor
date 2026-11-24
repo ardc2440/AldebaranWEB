@@ -1,4 +1,4 @@
-@attribute [Authorize(Roles = "Administrador,Creaci髇 de 髍denes de compra,Modificaci髇 de 髍denes de compra")]
+@attribute [Authorize(Roles = "Administrador,Creaci贸n de 贸rdenes de compra,Modificaci贸n de 贸rdenes de compra")]
 @using ServiceModel = Aldebaran.Application.Services.Models;
 
 <LoadingData IsLoadingData="@isLoadingInProgress" />
@@ -14,7 +14,7 @@
                 <ReferencePicker OnChange="ItemReferenceHandler" References="ProviderItemReferences" LAST_REFERENCE_ID="LastReferenceId" />
                 <RadzenRequiredValidator Text="Referencia requerida" Component="ReferenceId" />
                 <RadzenRow AlignItems="Radzen.AlignItems.Start">
-                    <RadzenColumn Size="12" SizeMD="6">
+                    <RadzenColumn Size="12" SizeMD="4">
                         <RadzenFormField Text="Cantidad solicitada" Variant="Variant.Text" Style="width:100%">
                             <ChildContent>
                                 <RadzenNumeric style="display: block; width: 100%" @bind-Value="@PurchaseOrderDetail.RequestedQuantity" Name="RequestedQuantity" Format="N0" />
@@ -24,7 +24,17 @@
                             </Helper>
                         </RadzenFormField>
                     </RadzenColumn>
-                    <RadzenColumn Size="12" SizeMD="6">
+                    <RadzenColumn Size="12" SizeMD="4">
+                        <RadzenFormField Text="Costo unitario" Variant="Variant.Text" Style="width:100%">
+                            <ChildContent>
+                                <RadzenNumeric TValue="decimal" style="display: block; width: 100%" @bind-Value="@PurchaseOrderDetail.UnitCost" Name="UnitCost" Format="#,##0.####" Min="0" />
+                            </ChildContent>
+                            <Helper>
+                                <RadzenNumericRangeValidator Component="UnitCost" Min="@(0.0001m)" Text="Costo unitario es requerido y debe ser mayor a cero" />
+                            </Helper>
+                        </RadzenFormField>
+                    </RadzenColumn>
+                    <RadzenColumn Size="12" SizeMD="4">
                         <RadzenFormField Text="Bodega" Variant="Variant.Text" Style="width:100%">
                             <ChildContent>
                                 <RadzenDropDown Data="@Warehouses" TextProperty="WarehouseName" ValueProperty="WarehouseId" AllowClear=true FilterCaseSensitivity="FilterCaseSensitivity.CaseInsensitive"
