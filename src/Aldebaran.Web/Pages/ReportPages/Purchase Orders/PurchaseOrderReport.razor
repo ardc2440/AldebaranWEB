@@ -512,8 +512,9 @@
                                                                             <thead>
                                                                                 <tr>
                                                                                     <th width="@(ShowRequestedAmount ? "20%" : "30%")">Código</th>
-                                                                                    <th width="30%">Referencia</th>
+                                                                                    <th width="20%">Referencia</th>
                                                                                     <th width="10%">Costo unitario</th>
+                                                                                    <th width="10%">Costo total</th>
                                                                                     @if (ShowRequestedAmount)
                                                                                     {
                                                                                         <th width="10%">Cantidad solicitada</th>
@@ -534,8 +535,9 @@
                                                                                         <td width="@(ShowRequestedAmount ? "20%" : "30%")">
                                                                                             @reference.ReferenceCode
                                                                                         </td>
-                                                                                        <td width="30%">@reference.ReferenceName</td>
+                                                                                        <td width="20%">@reference.ReferenceName</td>
                                                                                         <td width="10%">@reference.UnitCost.ToString("N4")</td>
+                                                                                        <td width="10%">@Aldebaran.Application.Services.PurchaseOrderCostRules.CalculateLineValue(reference.UnitCost, reference.RequestedAmount).ToString("N4")</td>
                                                                                         @if (ShowRequestedAmount)
                                                                                         {
                                                                                             <td width="10%">@reference.RequestedAmount.ToString("N0")</td>
