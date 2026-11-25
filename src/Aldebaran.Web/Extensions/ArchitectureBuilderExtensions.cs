@@ -228,6 +228,7 @@ namespace Aldebaran.Web.Extensions
             services.AddTransient<IDocumentTypeRepository, DocumentTypeRepository>();
             services.AddTransient<IEmployeeRepository, EmployeeRepository>();
             services.AddTransient<IForwarderRepository, ForwarderRepository>();
+            services.AddTransient<Aldebaran.DataAccess.Infraestructure.Repository.SystemParameters.ISystemParameterRepository, Aldebaran.DataAccess.Infraestructure.Repository.SystemParameters.SystemParameterRepository>();
             services.AddTransient<Aldebaran.DataAccess.Infraestructure.Repository.Competitors.ICompetitorCompanyRepository, Aldebaran.DataAccess.Infraestructure.Repository.Competitors.CompetitorCompanyRepository>();
             services.AddTransient<Aldebaran.DataAccess.Infraestructure.Repository.Competitors.ICompetitorHomologationRepository, Aldebaran.DataAccess.Infraestructure.Repository.Competitors.CompetitorHomologationRepository>();
             services.AddTransient<IForwarderAgentRepository, ForwarderAgentRepository>();
@@ -338,6 +339,7 @@ namespace Aldebaran.Web.Extensions
             services.AddTransient<IDocumentTypeService, DocumentTypeService>();
             services.AddTransient<IEmployeeService, EmployeeService>();
             services.AddTransient<IForwarderService, ForwarderService>();
+            services.AddTransient<Aldebaran.Application.Services.Proformas.IProformaSettingsService, Aldebaran.Application.Services.Proformas.ProformaSettingsService>();
             services.AddTransient<Aldebaran.Application.Services.Competitors.ICompetitorCompanyService, Aldebaran.Application.Services.Competitors.CompetitorCompanyService>();
             services.AddTransient<Aldebaran.Application.Services.Competitors.ICompetitorHomologationService, Aldebaran.Application.Services.Competitors.CompetitorHomologationService>();
             services.AddTransient<Aldebaran.Application.Services.Competitors.ICompetitorImageStorage, Aldebaran.Web.Services.Competitors.CompetitorImageStorage>();

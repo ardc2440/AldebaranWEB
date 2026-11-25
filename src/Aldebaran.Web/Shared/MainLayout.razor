@@ -70,6 +70,9 @@
                     <RadzenPanelMenuItem Text="Compañías" Path="competitor-companies" />
                     <RadzenPanelMenuItem Text="Homologaciones" Path="competitor-homologations" />
                 </RadzenPanelMenuItem>
+                <RadzenPanelMenuItem Text="Proformas" Icon="description" Visible="@Security.IsInRole("Administrador", "Cargar proformas")">
+                    <RadzenPanelMenuItem Text="Parámetros" Path="proforma-settings" />
+                </RadzenPanelMenuItem>
                 @if (Security.IsInRole("Administrador", "Administración de tolerancias de ajustes en órdenes de compra"))
                 {
                     <hr class="divider">
