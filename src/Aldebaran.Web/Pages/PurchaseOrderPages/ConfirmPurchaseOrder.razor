@@ -157,6 +157,14 @@
                                         <Template Context="detail">
                                             @detail.UnitCost.ToString("N4")
                                         </Template>
+                                    </RadzenDataGridColumn>
+                                    <RadzenDataGridColumn Width="130px" TItem="ServiceModel.PurchaseOrderDetail" Title="Costo total" TextAlign="TextAlign.Right" Filterable="false">
+                                        <HeaderTemplate>
+                                            Costo<br>Total
+                                        </HeaderTemplate>
+                                        <Template Context="detail">
+                                            @Aldebaran.Application.Services.PurchaseOrderCostRules.CalculateLineValue(detail.UnitCost, detail.RequestedQuantity).ToString("N4")
+                                        </Template>
                                         <FooterTemplate>
                                             <b>Total: @Aldebaran.Application.Services.PurchaseOrderCostRules.CalculateTotalValue(PurchaseOrderDetails.Select(d => (d.UnitCost, d.RequestedQuantity))).ToString("N4")</b>
                                         </FooterTemplate>

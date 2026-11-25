@@ -123,7 +123,7 @@
                                                         @detail.UnitCost.ToString("N4")
                                                     </Template>
                                                 </RadzenDataGridColumn>
-                                                <RadzenDataGridColumn Width="30%" TItem="ServiceModel.PurchaseOrderDetail" Title="Valor" TextAlign="TextAlign.Right" Filterable="false">
+                                                <RadzenDataGridColumn Width="30%" TItem="ServiceModel.PurchaseOrderDetail" Title="Costo total" TextAlign="TextAlign.Right" Filterable="false">
                                                     <Template Context="detail">
                                                         @Aldebaran.Application.Services.PurchaseOrderCostRules.CalculateLineValue(detail.UnitCost, detail.RequestedQuantity).ToString("N4")
                                                     </Template>
