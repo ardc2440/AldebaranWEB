@@ -75,6 +75,9 @@ static void Configure(WebApplication app)
     app.MapBlazorHub();
     app.MapFallbackToPage("/_Host");
     var imageRepositoryPath = app.Configuration.GetValue<string>("AppSettings:ImageRepositoryPath");
+    // Los archivos de proforma (subcarpeta Proformas) no se publican: solo se entregan por ProformaFilesController con autorización.
+    app.UseWhen(context => context.Request.Path.StartsWithSegments("/externalimages/" + Aldebaran.Web.Services.Proformas.ProformaFileStorage.FolderName, StringComparison.OrdinalIgnoreCase),
+        blocked => blocked.Run(context => { context.Response.StatusCode = StatusCodes.Status404NotFound; return Task.CompletedTask; }));
     app.UseStaticFiles(new StaticFileOptions
     {
         FileProvider = new PhysicalFileProvider(
