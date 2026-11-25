@@ -1,0 +1,38 @@
+RQM Ordenes de Compra desde Proforma - Etapa 1: Costos en las ordenes de compra - Despliegue a produccion
+=========================================================================================================
+Rama: RQM-OrdenesCompra_Proforma
+Manual tecnico: documentos\2026-11-19 RQM Ordenes de Compra Temporales desde Proformas\MANUAL TECNICO - Costos en Ordenes de Compra.docx
+
+REQUISITO: RQM Complemento Consulta de Logs desplegado (tabla LOG_TRACK_FIELD_NAMES).
+  SELECT OBJECT_ID('dbo.LOG_TRACK_FIELD_NAMES');  -- no NULL
+
+ORDEN
+-----
+1. Respaldo de la BD Aldebaran.
+2. Detener el sitio. Scripts sobre la BD Aldebaran (todos re-ejecutables), en orden:
+   01 - Costos en ordenes de compra.sql             (T1)  purchase_order_details.UNIT_COST, purchase_orders.TOTAL_VALUE y
+                                                          ADDITIONAL_COST: decimal(18,4) NOT NULL DEFAULT 0 (ordenes existentes en 0)
+   02 - Nombres de costos en Track.sql              (T2)  Nombres en espanol de los campos en Consulta de Log > Track
+   03 - Costos en reporte de ordenes de compra.sql  (T7)  SP_GET_PURCHASE_ORDER_REPORT con UnitCost y TotalValue.
+                                                          Respalda el SP vigente en RQM_OC_PROFORMA_OBJECT_BACKUP
+3. Publicar la aplicacion Aldebaran.Web (esta version). No se reemplaza appsettings.json.
+4. No cambian: FileWritingService, NotificationProcessor, AutomataExistencias, ArchivosTotvs ni los CSV de la Interfaz.
+
+IMPACTO PARA LOS USUARIOS
+-------------------------
+- Las ordenes de compra existentes quedan con costo 0. Para modificarlas o confirmarlas hay que registrar primero
+  el costo unitario de todas sus referencias (Modificar la orden).
+
+VERIFICACION DESPUES DEL DESPLIEGUE
+-----------------------------------
+- Crear una orden con costos: el total al pie coincide con la columna Valor total de la consulta.
+- Confirmar una orden antigua: debe pedir registrar los costos; modificarla, registrar costos y confirmarla.
+- Consulta de Log > Track de la orden: aparecen Costo unitario y Valor total.
+- Reportes > Proveedores > Ordenes de compra: valor total, costo unitario y costo total en pantalla, PDF e impresion.
+
+REVERSA
+-------
+1. Publicar la version anterior de la aplicacion.
+2. Ejecutar Reversa\ en orden inverso: 03, 02, 01.
+   - 03 restaura el SP original desde RQM_OC_PROFORMA_OBJECT_BACKUP (debe ir antes de la 01).
+   - 01 ELIMINA las columnas y los costos registrados.
