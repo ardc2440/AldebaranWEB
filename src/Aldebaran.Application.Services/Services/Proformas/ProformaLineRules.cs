@@ -51,7 +51,22 @@ namespace Aldebaran.Application.Services.Proformas
                             best = new QuantityPrice(q, p, a);
                         }
                     }
-            return best;
+            return best ?? (ProformaTextRules.ItemCode.IsMatch(text) ? FindQuantityPriceWithoutAmount(numbers) : null);
+        }
+
+        /// <summary>
+        /// Respaldo cuando el valor no se leyó (p. ej. OCR que pierde la última celda), solo en filas con código PROMOS:
+        /// la fila tiene exactamente
+        /// una cantidad entera y a su derecha un precio con decimales menor que ella. El valor se calcula.
+        /// </summary>
+        private static QuantityPrice? FindQuantityPriceWithoutAmount(IReadOnlyList<NumberToken> numbers)
+        {
+            if (numbers.Count != 2)
+                return null;
+            var (q, p) = (numbers[0], numbers[1]);
+            if (q.HasDecimals || q.Value < 1 || !p.HasDecimals || p.Value <= 0 || p.Value >= q.Value)
+                return null;
+            return new QuantityPrice(q.Value, p.Value, q.Value * p.Value);
         }
 
         private static bool Matches(decimal quantity, decimal price, decimal amount) =>

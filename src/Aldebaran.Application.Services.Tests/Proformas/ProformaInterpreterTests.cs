@@ -137,6 +137,20 @@ namespace Aldebaran.Application.Services.Tests.Proformas
         }
 
         [Fact]
+        public void CantidadPrecio_SinValorLeido_CalculaElValor()
+        {
+            var v = ProformaLineRules.FindQuantityPrice("SA1125 | MU-357 | BLUE | 4,000 | US$0.35");
+            Assert.Equal((4000m, 0.35m, 1400m), (v!.Value.Quantity, v.Value.UnitCost, v.Value.Amount));
+        }
+
+        [Theory]
+        [InlineData("Gift box | 4,000 | US$0.35")]
+        [InlineData("MU-357 | BLUE | 0.35 | 4,000")]
+        [InlineData("MU-357 | 4,000 | 2 | 0.35")]
+        public void CantidadPrecio_SinValor_SoloConCantidadEnteraYPrecioConDecimales(string text) =>
+            Assert.Null(ProformaLineRules.FindQuantityPrice(text));
+
+        [Fact]
         public void CantidadPrecio_FilaSinCifrasCoherentes_NoEsLinea() =>
             Assert.Null(ProformaLineRules.FindQuantityPrice("Payment: 100% T/T | Delivery 50 days"));
 
