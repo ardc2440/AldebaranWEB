@@ -1,3 +1,4 @@
+#nullable enable
 using Aldebaran.Application.Services.Proformas;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
