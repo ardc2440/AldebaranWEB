@@ -24,3 +24,6 @@ Fecha: 2026-11-26. Definiciones asumidas en la propuesta que se deben validar co
 11. ¿El código OTP va siempre al correo del cliente del pedido aunque el destinatario sea otro? (Así está planteado.)
 12. Publicación de la página externa: ¿PROMOS dispone de dominio/servidor público y certificado SSL?
 13. ¿Totvs usa el estado o el despacho del pedido? Revisar impacto del nuevo significado de Despacho en ArchivosTotvs.
+
+## Decisión técnica pendiente (interna, no va en la propuesta)
+14. Cierre de remisión automático al firmar: definir en diseño si (a) se reutiliza el Despacho actual como la remisión, con estados (Generada / Entregada-Cerrada), o (b) se crea la remisión como entidad nueva y el Despacho se genera replicando su información al firmar. No cambia la funcionalidad comprometida.
