@@ -108,7 +108,13 @@ namespace Aldebaran.Application.Services.Tests.Proformas
         [ProformaDocumentReaderTests.WindowsFact]
         public void Imagen_LeeLasLineasLegibles()
         {
-            var r = Interpret("formato1.jpg");
+            ProformaDocument doc;
+            using (var file = File.OpenRead(Path.Combine(AppContext.BaseDirectory, "Proformas", "Samples", "formato1.jpg")))
+                doc = new ProformaDocumentReader().Read(file, "formato1.jpg");
+            var r = ProformaInterpreter.Interpret(doc, Providers, IsKnown);
+            // Diagnóstico: si falta una línea, el mensaje muestra lo que leyó el OCR para ajustar las reglas.
+            var missing = new[] { "MU-357", "VA-985" }.Where(c => r.Lines.All(l => l.Code != c)).ToList();
+            Assert.True(missing.Count == 0, $"Líneas no interpretadas: {string.Join(", ", missing)}\nFilas OCR:\n{string.Join("\n", doc.Rows.Select(x => string.Join(" | ", x)))}");
             Assert.Equal(232, r.ProviderId);
             Assert.Equal((4000m, 0.35m), (Line(r, "MU-357").Quantity, Line(r, "MU-357").UnitCost));
             Assert.Equal((4000m, 0.53m), (Line(r, "VA-985").Quantity, Line(r, "VA-985").UnitCost));
