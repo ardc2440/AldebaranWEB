@@ -12,6 +12,13 @@ Rama: RQM-OrdenesCompra_Proforma · Etapa 1 (costos en la OC, T1–T8) cerrada.
 - Costo unitario con 4 decimales. Al consolidar referencias repetidas (costo promediado) se informa la diferencia
   frente a la proforma y su causa; el aprobador decide si ajusta el costo.
 - Líneas sin código PROMOS (empaques, cargos) quedan Por revisar: el usuario decide cómo afectan la OC.
+- Proforma única: una proforma (proveedor + número) solo se carga una vez; una OC temporal descartada libera el número.
+- Dos totales: el total leído de la proforma (se conserva tal cual, puede traer errores del proveedor) y el total
+  calculado de la OC temporal (Σ cantidad × costo + costos adicionales). Si difieren se alerta; el aprobador corrige
+  las líneas o acepta la diferencia.
+- Ajustes manuales: todo dato que el usuario cambie frente a lo leído (encabezado y líneas) queda marcado como
+  modificado por el usuario, con el valor leído original; las líneas agregadas a mano quedan marcadas como tales.
+  Auditoría en el Track del sistema (Consulta de Log > Track por entidad).
 - Antes de convertir: re-verificación completa. Toda alerta debe quedar solucionada; lo leído y corregido es
   exactamente lo que se copia a la nueva OC.
 
@@ -29,4 +36,18 @@ Rama: RQM-OrdenesCompra_Proforma · Etapa 1 (costos en la OC, T1–T8) cerrada.
 | T17 | Re-verificación y Aprobar (OC real Pendiente igual a la temporal) / Descartar | Sin alertas abiertas no hay aprobación |
 | T18 | Consulta de OC Temporales con log y Track | Filtros y log |
 | T19 | Modificación de OC que viene de proforma: perfil especial, motivo y log | Sin perfil no modifica |
-| T20 | Pruebas integrales, manuales funcional y técnico, paquete de despliegue | Revisión de Andrés |
+
+## Control de cambios 001 (aprobado 2026-11-26): ajuste de OC en tránsito desde proforma modificada
+Estimado en 6,5 días: Arquitecto 0,5 (2,5 %), Funcional 0,5 (2,5 %), Desarrollador 4,5 (22,5 %), Pruebas 1,0 (5 %).
+Si se carga una proforma (mismo proveedor y número) cuya OC sigue en tránsito, se trata como ajuste: se compara con la
+OC, se señalan las variaciones (referencias agregadas o retiradas, cantidades, costos, costos adicionales), se
+resuelven, se aprueban y se aplican a la OC existente por el flujo actual de modificación. Cada versión queda trazada.
+
+| T | Tarea | Prueba |
+|---|---|---|
+| T20 | BD: versiones de la proforma por OC y variaciones; reglas de estados de la OC que admiten ajuste | Scripts re-ejecutables |
+| T21 | Motor de comparación OC ↔ proforma (agregadas, retiradas, cantidad, costo, costos adicionales) | Pruebas unitarias |
+| T22 | Pantalla de variaciones con la proforma al lado y resolución de alertas | Detecta y muestra cada tipo de variación |
+| T23 | Aprobación y aplicación a la OC por el flujo de modificación (motivo, pedidos afectados, alarmas, log, Track) | La OC queda igual a la proforma ajustada; regresión del flujo de modificación |
+| T24 | Historial de versiones y ajustes de la OC | Consulta con archivo, variaciones y aprobador |
+| T25 | Pruebas integrales (etapa 2 + control de cambios), manuales funcional y técnico, paquete de despliegue | Revisión de Andrés |
