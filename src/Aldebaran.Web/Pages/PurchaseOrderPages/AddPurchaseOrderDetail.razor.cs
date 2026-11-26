@@ -99,7 +99,7 @@ namespace Aldebaran.Web.Pages.PurchaseOrderPages
                 if (!Aldebaran.Application.Services.PurchaseOrderCostRules.HasValidDecimals(PurchaseOrderDetail.UnitCost))
                 {
                     IsErrorVisible = true;
-                    Error = "El costo unitario admite máximo 4 decimales";
+                    Error = $"El costo unitario digitado ({PurchaseOrderDetail.UnitCost:#,##0.##########}) tiene más de 4 decimales. Ingrese un costo con máximo 4 decimales.";
                     return;
                 }
 

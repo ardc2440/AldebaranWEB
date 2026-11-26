@@ -34,7 +34,7 @@ Uso: se ejecuta completa (regresión acumulada) al cierre del requerimiento. Cad
 
 | Id | Tipo | Descripción | Estado |
 |---|---|---|---|
-| D01 | Defecto | El campo Costo unitario mostraba 4 decimales aunque el valor tuviera más: con 0,29123 se veía "0,2912" y el error de decimales no se entendía; al reescribir el mismo texto no cambiaba el valor. | Corregido: el campo muestra hasta 8 decimales (se ve el valor real) y la alerta se limpia en cada intento. Re-probar. |
+| D01 | Defecto | El campo Costo unitario mostraba 4 decimales aunque el valor tuviera más: con 0,29123 se veía "0,2912" y el error de decimales no se entendía; al reescribir el mismo texto no cambiaba el valor. | Corregido (criterio de Andrés): el campo se sigue mostrando con 4 decimales y los cálculos y validaciones usan el valor completo; el mensaje muestra el valor digitado completo ("El costo unitario digitado (0,29123) tiene más de 4 decimales…") y la alerta se limpia en cada intento. Re-probar. |
 | O01 | Observación | En OC confirmadas el reporte muestra Cantidad = recibida (1.800) junto a Costo total calculado con la solicitada (700 = 2.000 × 0,35). | Por definir con Andrés |
 | O02 | Observación | En el diálogo de aprobación de ajustes el total al pie queda cortado por el ancho del diálogo (se ve al desplazar). | Informativo |
 

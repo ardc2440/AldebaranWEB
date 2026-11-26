@@ -27,7 +27,7 @@
                     <RadzenColumn Size="12" SizeMD="4">
                         <RadzenFormField Text="Costo unitario" Variant="Variant.Text" Style="width:100%">
                             <ChildContent>
-                                <RadzenNumeric TValue="decimal" style="display: block; width: 100%" @bind-Value="@PurchaseOrderDetail.UnitCost" Name="UnitCost" Format="#,##0.########" Min="0" />
+                                <RadzenNumeric TValue="decimal" style="display: block; width: 100%" @bind-Value="@PurchaseOrderDetail.UnitCost" Name="UnitCost" Format="#,##0.####" Min="0" />
                             </ChildContent>
                             <Helper>
                                 <RadzenNumericRangeValidator Component="UnitCost" Min="@(0.0001m)" Text="Costo unitario es requerido y debe ser mayor a cero" />
