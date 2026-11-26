@@ -1,7 +1,7 @@
 /* =====================================================================================
    RQM Órdenes de Compra desde Proforma - T7
-   SP_GET_PURCHASE_ORDER_REPORT: agrega UnitCost (costo unitario de la referencia) y
-   TotalValue (valor total de la orden). Filtros y demás columnas sin cambios.
+   SP_GET_PURCHASE_ORDER_REPORT: agrega UnitCost (costo unitario de la referencia), TotalValue (valor de las
+   referencias), AdditionalCost (costos adicionales) y StatusOrder (estado). Filtros y demás columnas sin cambios.
    Requiere el script 01. Respaldo de la definición anterior en RQM_OC_PROFORMA_OBJECT_BACKUP
    (solo la primera vez) para la reversa.
    Script re-ejecutable. Reversa: Reversa\03 - Reversa costos en reporte de ordenes de compra.sql
@@ -67,7 +67,9 @@ BEGIN
 		   k.VOLUME * CASE b.STATUS_ORDER WHEN 2 THEN h.RECEIVED_QUANTITY ELSE h.REQUESTED_QUANTITY END Volume, 
 		   h.REQUESTED_QUANTITY RequestedAmount,
 		   h.UNIT_COST UnitCost,
-		   a.TOTAL_VALUE TotalValue
+		   a.TOTAL_VALUE TotalValue,
+		   a.ADDITIONAL_COST AdditionalCost,
+		   b.STATUS_ORDER StatusOrder
        FROM purchase_orders a
 	  JOIN status_document_types b ON b.STATUS_DOCUMENT_TYPE_ID = a.STATUS_DOCUMENT_TYPE_ID
 	  JOIN providers c ON c.PROVIDER_ID = a.PROVIDER_ID

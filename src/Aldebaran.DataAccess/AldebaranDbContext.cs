@@ -455,6 +455,7 @@ namespace Aldebaran.DataAccess
                 iar.HasNoKey();
                 iar.Property(x => x.UnitCost).HasPrecision(18, 8);
                 iar.Property(x => x.TotalValue).HasPrecision(18, 4);
+                iar.Property(x => x.AdditionalCost).HasPrecision(18, 4);
             });
             modelBuilder.Entity<CustomerOrderActivityReport>(iar => { iar.HasNoKey(); });
             modelBuilder.Entity<WarehouseTransferReport>(iar => { iar.HasNoKey(); });

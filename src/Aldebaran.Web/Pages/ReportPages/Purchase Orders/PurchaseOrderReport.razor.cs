@@ -164,7 +164,7 @@ namespace Aldebaran.Web.Pages.ReportPages.Purchase_Orders
         {
             var orders = new List<PurchaseOrderViewModel.Order>();
 
-            foreach (var order in DataReport.Select(s => new { s.OrderId, s.StatusDocumentTypeName, s.OrderNumber, s.CreationDate, s.RequestDate, s.ExpectedReceiptDate, s.ProviderName, s.ImportNumber, s.ShipmentMethodName, s.EmbarkationPort, s.ProformaNumber, s.TotalValue, s.ForwarderName, s.ForwarderEmail, s.ForwarderFax, s.ForwarderPhone, s.ForwarderAgentName, s.AgentPhone, s.AgentFax, s.AgentEmail })
+            foreach (var order in DataReport.Select(s => new { s.OrderId, s.StatusDocumentTypeName, s.OrderNumber, s.CreationDate, s.RequestDate, s.ExpectedReceiptDate, s.ProviderName, s.ImportNumber, s.ShipmentMethodName, s.EmbarkationPort, s.ProformaNumber, s.TotalValue, s.AdditionalCost, s.StatusOrder, s.ForwarderName, s.ForwarderEmail, s.ForwarderFax, s.ForwarderPhone, s.ForwarderAgentName, s.AgentPhone, s.AgentFax, s.AgentEmail })
                                     .DistinctBy(d => d.OrderId)
                                     .OrderBy(o => o.OrderNumber))
             {
@@ -195,7 +195,9 @@ namespace Aldebaran.Web.Pages.ReportPages.Purchase_Orders
                     ProformaNumber = order.ProformaNumber,
                     Warehouses = await GetOrderWarehousesAsync(order.OrderId, ct),
                     StatusDocumentName = order.StatusDocumentTypeName,
-                    TotalValue = order.TotalValue
+                    TotalValue = order.TotalValue,
+                    AdditionalCost = order.AdditionalCost,
+                    IsConfirmed = order.StatusOrder == 2
                 });
             }
 

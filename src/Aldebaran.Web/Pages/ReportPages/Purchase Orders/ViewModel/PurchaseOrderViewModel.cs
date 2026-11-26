@@ -19,6 +19,9 @@ namespace Aldebaran.Web.Pages.ReportPages.Purchase_Orders.ViewModel
             public List<Warehouse> Warehouses { get; set; }
             public string StatusDocumentName { get; set; }
             public decimal TotalValue { get; set; }
+            public decimal AdditionalCost { get; set; }
+            /// <summary>Orden confirmada: la cantidad recibida es la que ingresó a bodega.</summary>
+            public bool IsConfirmed { get; set; }
 
         }
         public class Forwarder

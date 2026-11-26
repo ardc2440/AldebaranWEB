@@ -28,6 +28,7 @@ Uso: se ejecuta completa (regresión acumulada) al cierre del requerimiento. Cad
 | P15 | T7 | Reporte PDF e impresión | Acciones > PDF / Imprimir | Mismos datos; nombre de la referencia legible | Pendiente (Andrés) |
 | P16 | T9 | Parámetros de proformas | Administración > Proformas > Parámetros: Bodega Local > Guardar; volver a Zona Franca | SYSTEM_PARAMETERS = 1 y luego 2; registro en Track | OK |
 | P17 | T10 | Archivos de proforma protegidos | /externalimages/Proformas/… sin sesión | 404; solo se descarga por /proforma-files con rol | Pendiente (T14) |
+| P19 | O01 | Agrupación visual del costo | Reporte, consulta, crear/editar/confirmar OC | Grupo "Costo de la orden (cantidad solicitada × costo unitario)" con las 3 columnas; reporte con Valor referencias, Costos adicionales y Valor total OC; recibida aparte ("-" si no está confirmada) | Pendiente re-prueba |
 | P18 | T11–T12 | Lectura e interpretación | Pruebas unitarias con las 6 muestras | Encabezado y líneas según "Prototipo lectura local de proformas - Resultados.md" | OK (Linux; OCR en Windows pendiente de Andrés) |
 
 ## Defectos y observaciones
@@ -35,7 +36,7 @@ Uso: se ejecuta completa (regresión acumulada) al cierre del requerimiento. Cad
 | Id | Tipo | Descripción | Estado |
 |---|---|---|---|
 | D01 | Defecto | El campo Costo unitario no permitía registrar el costo real con más de 4 decimales y, al mostrar solo 4, el error no se entendía. | Corregido (criterio de Andrés): el costo se guarda con 8 decimales (UNIT_COST decimal(18,8)); cálculos y validaciones usan el valor completo; en pantallas y reporte se muestra redondeado a 4. Re-probar. |
-| O01 | Observación | En OC confirmadas el reporte muestra Cantidad = recibida (1.800) junto a Costo total calculado con la solicitada (700 = 2.000 × 0,35). | Por definir con Andrés |
+| O01 | Observación | En OC confirmadas el reporte mostraba la cantidad recibida junto al costo total calculado con la solicitada. | Resuelto (criterio de Andrés): en reporte y grillas, Cantidad solicitada, Costo unitario y Costo total se agrupan bajo "Costo de la orden (cantidad solicitada × costo unitario)"; la cantidad recibida va aparte; se muestran Valor referencias, Costos adicionales y Valor total OC. Re-probar P09, P13, P14. |
 | O02 | Observación | En el diálogo de aprobación de ajustes el total al pie queda cortado por el ancho del diálogo (se ve al desplazar). | Informativo |
 
 ## Datos de prueba creados
