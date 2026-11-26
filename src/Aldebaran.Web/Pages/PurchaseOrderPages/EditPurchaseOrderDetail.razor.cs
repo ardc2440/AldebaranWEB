@@ -87,6 +87,7 @@ namespace Aldebaran.Web.Pages.PurchaseOrderPages
             try
             {
                 IsSubmitInProgress = true;
+                IsErrorVisible = false;
                 // Un detalle de orden de compra es unico por referencia y bodega
                 // Validar solo si se hizo cambio de bodega
                 if (WarehouseId != PurchaseOrderDetail.WarehouseId && PurchaseOrderDetails.Any(a => a.ReferenceId == PurchaseOrderDetail.ReferenceId && a.Warehouse.WarehouseId == PurchaseOrderDetail.WarehouseId))

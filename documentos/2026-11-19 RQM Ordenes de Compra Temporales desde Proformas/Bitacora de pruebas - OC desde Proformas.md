@@ -1,0 +1,43 @@
+# Bitácora de pruebas – RQM Órdenes de Compra desde Proformas
+
+Ambiente: desarrollo local (GML0999\SQLEXPRESS01, BD Aldebaran), sitio https://localhost:6001, usuario admin.
+Uso: se ejecuta completa (regresión acumulada) al cierre del requerimiento. Cada ejecución agrega su columna de resultado.
+
+## Precondiciones
+- Scripts 01–06 de scripts\RQM Ordenes de Compra desde Proforma\Despliegue aplicados.
+- Pruebas unitarias (Aldebaran.Application.Services.Tests) en verde, incluidas las de OCR (solo Windows).
+
+## Casos
+
+| # | Tarea | Caso | Pasos | Resultado esperado | Ejec. 1 (2026-11-26) |
+|---|---|---|---|---|---|
+| P01 | T4 | Costo obligatorio | Nueva OC > Nueva referencia con costo 0 > Guardar | "Costo unitario es requerido y debe ser mayor a cero"; no agrega la referencia | OK |
+| P02 | T4 | Máximo 4 decimales | Costo 0,29123 > Guardar | "El costo unitario admite máximo 4 decimales" | OK (ver D01) |
+| P03 | T4/T6 | Grilla de crear OC | Costo 0,2912, cantidad 1.000 | Columnas Costo unitario 0,2912 y Costo total 291,2000; Total al pie 291,2000 | OK |
+| P04 | T3 | Total guardado al crear | Guardar la OC (0000001511) | TOTAL_VALUE = 291,2 y UNIT_COST = 0,2912 en BD; ADDITIONAL_COST = 0 | OK |
+| P05 | T5 | Editar costo y cantidad | Editar OC > referencia: cantidad 2.000, costo 0,35 > Guardar con motivo | Grilla 700,0000; BD TOTAL_VALUE = 700, UNIT_COST = 0,35 | OK |
+| P06 | T2 | Track | Consulta de Log > Track de la OC y su detalle | Registros con UnitCost y TotalValue (nombres "Costo unitario", "Valor total") | OK |
+| P07 | T5 | OC antigua sin costos (editar) | Editar OC 0000001510 sin cambios > Guardar | "Todas las referencias deben tener un costo unitario mayor a cero"; no guarda | OK |
+| P08 | T6 | OC antigua sin costos (confirmar) | Confirmar OC 0000001510 con datos completos | "Todas las referencias deben tener un costo unitario mayor a cero. Para registrarlo, debe ingresar a modificar la orden…" | OK |
+| P09 | T6 | Grilla de confirmar | Confirmar OC 0000001511 | Columnas Costo unitario y Costo total; Total al pie 700,0000 | OK |
+| P10 | T3 | Solicitud de aprobación de ajustes | Confirmar con recibido 1.800 de 2.000 > solicitar aprobación | Estado "Solicitando aprobación"; costo y total sin cambio (0,35 / 700) | OK |
+| P11 | T3 | Aprobación del ajuste | Tablero > Aprobación de ajustes > Confirmar con motivo | OC Confirmada; costo y total sin cambio | OK |
+| P12 | T6 | Consulta de OC | Órdenes de compra | Columna Valor total 700,0000 | OK |
+| P13 | T6 | Pestaña Referencias | Expandir la OC | Costo unitario 0,3500, Costo total 700,0000, Total 700,0000 | OK |
+| P14 | T7 | Reporte (pantalla) | Reportes > Proveedores > Órdenes de compra, filtro 0000001511 | Valor total 700,0000 en el encabezado; Costo unitario 0,3500 y Costo total 700,0000 por referencia | OK (ver O01) |
+| P15 | T7 | Reporte PDF e impresión | Acciones > PDF / Imprimir | Mismos datos; nombre de la referencia legible | Pendiente (Andrés) |
+| P16 | T9 | Parámetros de proformas | Administración > Proformas > Parámetros: Bodega Local > Guardar; volver a Zona Franca | SYSTEM_PARAMETERS = 1 y luego 2; registro en Track | OK |
+| P17 | T10 | Archivos de proforma protegidos | /externalimages/Proformas/… sin sesión | 404; solo se descarga por /proforma-files con rol | Pendiente (T14) |
+| P18 | T11–T12 | Lectura e interpretación | Pruebas unitarias con las 6 muestras | Encabezado y líneas según "Prototipo lectura local de proformas - Resultados.md" | OK (Linux; OCR en Windows pendiente de Andrés) |
+
+## Defectos y observaciones
+
+| Id | Tipo | Descripción | Estado |
+|---|---|---|---|
+| D01 | Defecto | El campo Costo unitario mostraba 4 decimales aunque el valor tuviera más: con 0,29123 se veía "0,2912" y el error de decimales no se entendía; al reescribir el mismo texto no cambiaba el valor. | Corregido: el campo muestra hasta 8 decimales (se ve el valor real) y la alerta se limpia en cada intento. Re-probar. |
+| O01 | Observación | En OC confirmadas el reporte muestra Cantidad = recibida (1.800) junto a Costo total calculado con la solicitada (700 = 2.000 × 0,35). | Por definir con Andrés |
+| O02 | Observación | En el diálogo de aprobación de ajustes el total al pie queda cortado por el ancho del diálogo (se ve al desplazar). | Informativo |
+
+## Datos de prueba creados
+- OC 0000001511 (PURCHASE_ORDER_ID 1523), proveedor NINGBO GECEN, VA-984 Azul, proforma PRUEBA-T1: creada, modificada, ajuste aprobado y confirmada.
+- OC 0000001510: solo se intentó editar y confirmar (sin cambios guardados).
