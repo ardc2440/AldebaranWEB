@@ -129,9 +129,6 @@
                                                                                                             <Template Context="detail">
                                                                                                                 @Aldebaran.Application.Services.PurchaseOrderCostRules.CalculateLineValue(detail.UnitCost, detail.RequestedQuantity).ToString("N4")
                                                                                                             </Template>
-                                                                                                            <FooterTemplate>
-                                                                                                                <b>Referencias: @(purchaseOrder?.TotalValue.ToString("N4"))</b><br />Adicionales: @(purchaseOrder?.AdditionalCost.ToString("N4"))<br /><b>Total OC: @(((purchaseOrder?.TotalValue ?? 0) + (purchaseOrder?.AdditionalCost ?? 0)).ToString("N4"))</b>
-                                                                                                            </FooterTemplate>
                                                                                                         </RadzenDataGridColumn>
                                                     </Columns>
                                                 </RadzenDataGridColumn>
@@ -144,6 +141,7 @@
                                                 </RadzenDataGridColumn>
                                             </Columns>
                                         </LocalizedDataGrid>
+                                        <div class="rz-text-align-right rz-mt-2" title="Costo de la orden (cantidad solicitada × costo unitario)"><b>Referencias: @(purchaseOrder?.TotalValue.ToString("N4"))</b> &nbsp;|&nbsp; Adicionales: @(purchaseOrder?.AdditionalCost.ToString("N4")) &nbsp;|&nbsp; <b>Total OC: @(((purchaseOrder?.TotalValue ?? 0) + (purchaseOrder?.AdditionalCost ?? 0)).ToString("N4"))</b></div>
                                     </RadzenStack>
                                 </RadzenTabsItem>
                                 <RadzenTabsItem Text="Actividades">

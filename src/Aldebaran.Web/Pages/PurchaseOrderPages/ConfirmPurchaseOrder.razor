@@ -142,9 +142,9 @@
                                             </RadzenFormField>
                                         </EditTemplate>
                                     </RadzenDataGridColumn>
-                                    <RadzenDataGridColumn TItem="ServiceModel.PurchaseOrderDetail" Title="Costo de la orden (cantidad solicitada × costo unitario)" TextAlign="TextAlign.Center" Sortable="false" Filterable="false">
+                                    <RadzenDataGridColumn Width="450px" TItem="ServiceModel.PurchaseOrderDetail" Title="Costo de la orden (cantidad solicitada × costo unitario)" TextAlign="TextAlign.Center" Sortable="false" Filterable="false">
                                         <Columns>
-                                                                                <RadzenDataGridColumn Width="130px" TItem="ServiceModel.PurchaseOrderDetail" Title="Cantidad solicitada">
+                                                                                <RadzenDataGridColumn Width="150px" TItem="ServiceModel.PurchaseOrderDetail" Title="Cantidad solicitada" TextAlign="TextAlign.Right">
                                                                                     <HeaderTemplate>
                                                                                         Cantidad<br>Solicitada
                                                                                     </HeaderTemplate>
@@ -152,7 +152,7 @@
                                                                                         @detail.RequestedQuantity.ToString("N0")
                                                                                     </Template>
                                                                                 </RadzenDataGridColumn>
-                                                                                <RadzenDataGridColumn Width="130px" TItem="ServiceModel.PurchaseOrderDetail" Property="UnitCost" Title="Costo unitario" TextAlign="TextAlign.Right">
+                                                                                <RadzenDataGridColumn Width="150px" TItem="ServiceModel.PurchaseOrderDetail" Property="UnitCost" Title="Costo unitario" TextAlign="TextAlign.Right">
                                                                                     <HeaderTemplate>
                                                                                         Costo<br>Unitario
                                                                                     </HeaderTemplate>
@@ -160,16 +160,13 @@
                                                                                         @detail.UnitCost.ToString("N4")
                                                                                     </Template>
                                                                                 </RadzenDataGridColumn>
-                                                                                <RadzenDataGridColumn Width="130px" TItem="ServiceModel.PurchaseOrderDetail" Title="Costo total" TextAlign="TextAlign.Right" Filterable="false">
+                                                                                <RadzenDataGridColumn Width="150px" TItem="ServiceModel.PurchaseOrderDetail" Title="Costo total" TextAlign="TextAlign.Right" Filterable="false">
                                                                                     <HeaderTemplate>
                                                                                         Costo<br>Total
                                                                                     </HeaderTemplate>
                                                                                     <Template Context="detail">
                                                                                         @Aldebaran.Application.Services.PurchaseOrderCostRules.CalculateLineValue(detail.UnitCost, detail.RequestedQuantity).ToString("N4")
                                                                                     </Template>
-                                                                                    <FooterTemplate>
-                                                                                        <b>Referencias: @Aldebaran.Application.Services.PurchaseOrderCostRules.CalculateTotalValue(PurchaseOrderDetails.Select(d => (d.UnitCost, d.RequestedQuantity))).ToString("N4")</b><br />Adicionales: @PurchaseOrder.AdditionalCost.ToString("N4")<br /><b>Total OC: @((Aldebaran.Application.Services.PurchaseOrderCostRules.CalculateTotalValue(PurchaseOrderDetails.Select(d => (d.UnitCost, d.RequestedQuantity))) + PurchaseOrder.AdditionalCost).ToString("N4"))</b>
-                                                                                    </FooterTemplate>
                                                                                 </RadzenDataGridColumn>
                                         </Columns>
                                     </RadzenDataGridColumn>
@@ -190,6 +187,7 @@
                                     </RadzenDataGridColumn>
                                 </Columns>
                             </LocalizedDataGrid>
+                            <div class="rz-text-align-right rz-mt-2" title="Costo de la orden (cantidad solicitada × costo unitario)"><b>Referencias: @Aldebaran.Application.Services.PurchaseOrderCostRules.CalculateTotalValue(PurchaseOrderDetails.Select(d => (d.UnitCost, d.RequestedQuantity))).ToString("N4")</b> &nbsp;|&nbsp; Adicionales: @PurchaseOrder.AdditionalCost.ToString("N4") &nbsp;|&nbsp; <b>Total OC: @((Aldebaran.Application.Services.PurchaseOrderCostRules.CalculateTotalValue(PurchaseOrderDetails.Select(d => (d.UnitCost, d.RequestedQuantity))) + PurchaseOrder.AdditionalCost).ToString("N4"))</b></div>
                         </RadzenStack>
                         @if (PurchaseOrderDetails.Any(a => a.ReceivedQuantity == null) && Submitted)
                         {
