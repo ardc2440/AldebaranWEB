@@ -53,9 +53,11 @@ namespace Aldebaran.Application.Services.Tests.PurchaseOrders
 
         [Theory]
         [InlineData("1.2345", true)]
-        [InlineData("1.23456", false)]
+        [InlineData("0.23765", true)]
+        [InlineData("0.12345678", true)]
+        [InlineData("0.123456789", false)]
         [InlineData("10", true)]
-        public void CostoUnitario_MaximoCuatroDecimales(string value, bool expected)
+        public void CostoUnitario_MaximoOchoDecimales(string value, bool expected)
         {
             Assert.Equal(expected, PurchaseOrderCostRules.HasValidDecimals(decimal.Parse(value, System.Globalization.CultureInfo.InvariantCulture)));
         }

@@ -9,8 +9,9 @@ Rama: RQM-OrdenesCompra_Proforma · Etapa 1 (costos en la OC, T1–T8) cerrada.
 - Sin diccionario de encabezados: código PROMOS por patrón, cantidad × precio = valor, etiquetas de encabezado en código.
 - Diccionario de colores administrable que aprende de las asociaciones del usuario.
 - La referencia debe cruzar completa (artículo + color); si no, Por revisar.
-- Costo unitario con 4 decimales. Al consolidar referencias repetidas (costo promediado) se informa la diferencia
-  frente a la proforma y su causa; el aprobador decide si ajusta el costo.
+- Costo unitario guardado con 8 decimales (se muestra redondeado a 4; cálculos y validaciones con el valor completo).
+  Al consolidar referencias repetidas el costo promediado conserva la precisión; si aún así el total difiere del de la
+  proforma se informa la diferencia y su causa, y el aprobador decide.
 - Líneas sin código PROMOS (empaques, cargos) quedan Por revisar: el usuario decide cómo afectan la OC.
 - Proforma única: una proforma (proveedor + número) solo se carga una vez; una OC temporal descartada libera el número.
 - Dos totales: el total leído de la proforma (se conserva tal cual, puede traer errores del proveedor) y el total

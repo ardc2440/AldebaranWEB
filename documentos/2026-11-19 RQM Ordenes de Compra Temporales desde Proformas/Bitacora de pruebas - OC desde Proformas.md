@@ -12,7 +12,7 @@ Uso: se ejecuta completa (regresión acumulada) al cierre del requerimiento. Cad
 | # | Tarea | Caso | Pasos | Resultado esperado | Ejec. 1 (2026-11-26) |
 |---|---|---|---|---|---|
 | P01 | T4 | Costo obligatorio | Nueva OC > Nueva referencia con costo 0 > Guardar | "Costo unitario es requerido y debe ser mayor a cero"; no agrega la referencia | OK |
-| P02 | T4 | Máximo 4 decimales | Costo 0,29123 > Guardar | "El costo unitario admite máximo 4 decimales" | OK (ver D01) |
+| P02 | T4 | Costo con más de 4 decimales | Costo 0,29123, cantidad 1.000 > Guardar | Se acepta; se ve 0,2912; BD UNIT_COST = 0,29123; total 291,23 | Pendiente re-prueba (D01) |
 | P03 | T4/T6 | Grilla de crear OC | Costo 0,2912, cantidad 1.000 | Columnas Costo unitario 0,2912 y Costo total 291,2000; Total al pie 291,2000 | OK |
 | P04 | T3 | Total guardado al crear | Guardar la OC (0000001511) | TOTAL_VALUE = 291,2 y UNIT_COST = 0,2912 en BD; ADDITIONAL_COST = 0 | OK |
 | P05 | T5 | Editar costo y cantidad | Editar OC > referencia: cantidad 2.000, costo 0,35 > Guardar con motivo | Grilla 700,0000; BD TOTAL_VALUE = 700, UNIT_COST = 0,35 | OK |
@@ -34,7 +34,7 @@ Uso: se ejecuta completa (regresión acumulada) al cierre del requerimiento. Cad
 
 | Id | Tipo | Descripción | Estado |
 |---|---|---|---|
-| D01 | Defecto | El campo Costo unitario mostraba 4 decimales aunque el valor tuviera más: con 0,29123 se veía "0,2912" y el error de decimales no se entendía; al reescribir el mismo texto no cambiaba el valor. | Corregido (criterio de Andrés): el campo se sigue mostrando con 4 decimales y los cálculos y validaciones usan el valor completo; el mensaje muestra el valor digitado completo ("El costo unitario digitado (0,29123) tiene más de 4 decimales…") y la alerta se limpia en cada intento. Re-probar. |
+| D01 | Defecto | El campo Costo unitario no permitía registrar el costo real con más de 4 decimales y, al mostrar solo 4, el error no se entendía. | Corregido (criterio de Andrés): el costo se guarda con 8 decimales (UNIT_COST decimal(18,8)); cálculos y validaciones usan el valor completo; en pantallas y reporte se muestra redondeado a 4. Re-probar. |
 | O01 | Observación | En OC confirmadas el reporte muestra Cantidad = recibida (1.800) junto a Costo total calculado con la solicitada (700 = 2.000 × 0,35). | Por definir con Andrés |
 | O02 | Observación | En el diálogo de aprobación de ajustes el total al pie queda cortado por el ancho del diálogo (se ve al desplazar). | Informativo |
 

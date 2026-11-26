@@ -22,7 +22,7 @@ namespace Aldebaran.DataAccess.Configuration
             builder.Property(x => x.WarehouseId).HasColumnName(@"WAREHOUSE_ID").HasColumnType("smallint").IsRequired();
             builder.Property(x => x.ReceivedQuantity).HasColumnName(@"RECEIVED_QUANTITY").HasColumnType("int").IsRequired(false);
             builder.Property(x => x.RequestedQuantity).HasColumnName(@"REQUESTED_QUANTITY").HasColumnType("int").IsRequired();
-            builder.Property(x => x.UnitCost).HasColumnName(@"UNIT_COST").HasColumnType("decimal(18,4)").HasPrecision(18, 4).IsRequired();
+            builder.Property(x => x.UnitCost).HasColumnName(@"UNIT_COST").HasColumnType("decimal(18,8)").HasPrecision(18, 8).IsRequired();
             // Foreign keys
             builder.HasOne(a => a.ItemReference).WithMany(b => b.PurchaseOrderDetails).HasForeignKey(c => c.ReferenceId).OnDelete(DeleteBehavior.ClientSetNull).HasConstraintName("FK_PURCHASE_ORDER_DETAILS_ITEM_REFERENCE");
             builder.HasOne(a => a.PurchaseOrder).WithMany(b => b.PurchaseOrderDetails).HasForeignKey(c => c.PurchaseOrderId).OnDelete(DeleteBehavior.ClientSetNull).HasConstraintName("FK_PURCHASE_ORDER_DETAILS_PURCHASE_ORDER");
