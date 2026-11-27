@@ -12,6 +12,17 @@ namespace Aldebaran.Application.Services.Proformas
         /// o Administrador); las demás OC siguen con sus permisos actuales. El motivo y el log los exige la modificación de OC.
         /// </summary>
         Task<bool> CanModifyPurchaseOrderAsync(int purchaseOrderId, bool hasSpecialProfile, CancellationToken ct = default);
+
+        /// <summary>Origen de las modificaciones de OC: "Proforma" si vienen de un cargue/recargue de proforma; las demás son "Manual".</summary>
+        Task<IReadOnlyDictionary<int, ProformaModificationOrigin>> GetModificationOriginsAsync(IReadOnlyCollection<int> modifiedPurchaseOrderIds, CancellationToken ct = default);
+    }
+
+    /// <summary>Modificación de OC hecha al aplicar un ajuste desde una proforma.</summary>
+    public sealed record ProformaModificationOrigin(int TemporaryPurchaseOrderId, short VersionNumber)
+    {
+        public const string ManualText = "Manual";
+        public const string ProformaText = "Proforma";
+        public string Text => ProformaText;
     }
 
     /// <summary>Roles de la funcionalidad de proformas.</summary>

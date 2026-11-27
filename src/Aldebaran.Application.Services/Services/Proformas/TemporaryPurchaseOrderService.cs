@@ -15,6 +15,10 @@ namespace Aldebaran.Application.Services.Proformas
         public async Task<bool> CanModifyPurchaseOrderAsync(int purchaseOrderId, bool hasSpecialProfile, CancellationToken ct = default) =>
             hasSpecialProfile || !await _repository.IsPurchaseOrderFromProformaAsync(purchaseOrderId, ct);
 
+        public async Task<IReadOnlyDictionary<int, ProformaModificationOrigin>> GetModificationOriginsAsync(IReadOnlyCollection<int> modifiedPurchaseOrderIds, CancellationToken ct = default) =>
+            (await _repository.GetProformaModificationsAsync(modifiedPurchaseOrderIds, ct))
+                .ToDictionary(p => p.Key, p => new ProformaModificationOrigin(p.Value.TemporaryPurchaseOrderId, p.Value.VersionNumber));
+
         public async Task<IReadOnlyList<TemporaryPurchaseOrderSummary>> SearchAsync(TemporaryPurchaseOrderFilter filter, CancellationToken ct = default)
         {
             ArgumentNullException.ThrowIfNull(filter);

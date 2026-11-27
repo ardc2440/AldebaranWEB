@@ -117,7 +117,7 @@ namespace Aldebaran.Application.Services.Proformas
             ArgumentNullException.ThrowIfNull(reason);
             var current = await PrepareAdjustmentAsync(temporaryPurchaseOrderId, ct); // re-verifica justo antes de aplicar
             var modifiedPurchaseOrderId = await _purchaseOrderService.UpdateAsync(current.PurchaseOrder.PurchaseOrderId, current.PurchaseOrder, reason, ordersAffected, ct);
-            await _repository.CloseAdjustmentAsync(temporaryPurchaseOrderId, current.PurchaseOrder.PurchaseOrderId, employeeId,
+            await _repository.CloseAdjustmentAsync(temporaryPurchaseOrderId, current.PurchaseOrder.PurchaseOrderId, modifiedPurchaseOrderId, employeeId,
                 current.Variations.Select(v => new TemporaryPurchaseOrderVariation
                 {
                     VariationType = ((char)v.Type).ToString(), ReferenceId = v.ReferenceId, PreviousQuantity = v.PreviousQuantity, NewQuantity = v.NewQuantity,

@@ -30,7 +30,9 @@ namespace Aldebaran.Application.Services.Tests.Proformas
             public Task<IReadOnlyList<ProformaVersionRow>> GetProformaVersionsAsync(int providerId, string proformaNumber, CancellationToken ct = default) => Task.FromResult<IReadOnlyList<ProformaVersionRow>>(Array.Empty<ProformaVersionRow>());
             public Task<IReadOnlyList<ProformaVersionRow>> GetPurchaseOrderVersionsAsync(int purchaseOrderId, CancellationToken ct = default) => Task.FromResult<IReadOnlyList<ProformaVersionRow>>(Array.Empty<ProformaVersionRow>());
             public Task<IReadOnlyList<TemporaryPurchaseOrderVariation>> GetVariationsAsync(int temporaryPurchaseOrderId, CancellationToken ct = default) => Task.FromResult<IReadOnlyList<TemporaryPurchaseOrderVariation>>(Array.Empty<TemporaryPurchaseOrderVariation>());
-            public Task CloseAdjustmentAsync(int temporaryPurchaseOrderId, int purchaseOrderId, int employeeId, IReadOnlyList<TemporaryPurchaseOrderVariation> variations, CancellationToken ct = default) => Task.CompletedTask;
+            public Task<IReadOnlyDictionary<int, (int TemporaryPurchaseOrderId, short VersionNumber)>> GetProformaModificationsAsync(IReadOnlyCollection<int> modifiedPurchaseOrderIds, CancellationToken ct = default) =>
+                Task.FromResult<IReadOnlyDictionary<int, (int, short)>>(new Dictionary<int, (int, short)> { [10] = (7, 2) });
+            public Task CloseAdjustmentAsync(int temporaryPurchaseOrderId, int purchaseOrderId, int modifiedPurchaseOrderId, int employeeId, IReadOnlyList<TemporaryPurchaseOrderVariation> variations, CancellationToken ct = default) => Task.CompletedTask;
             public Task CloseAsync(int temporaryPurchaseOrderId, string status, int? purchaseOrderId, int employeeId, string? reason, CancellationToken ct = default) => Task.CompletedTask;
             public Task<int> AddAsync(TemporaryPurchaseOrder order, CancellationToken ct = default) => Task.FromResult(0);
             public Task<TemporaryPurchaseOrder?> FindAsync(int temporaryPurchaseOrderId, CancellationToken ct = default) => Task.FromResult<TemporaryPurchaseOrder?>(null);
@@ -65,6 +67,15 @@ namespace Aldebaran.Application.Services.Tests.Proformas
         {
             _repository.FromProforma = fromProforma;
             Assert.Equal(allowed, await Service.CanModifyPurchaseOrderAsync(1525, hasRole));
+        }
+
+        [Fact]
+        public async Task OrigenDeModificaciones_ManualOAjusteDesdeProforma()
+        {
+            var origins = await Service.GetModificationOriginsAsync(new[] { 10, 11 });
+            Assert.Equal("Proforma", origins[10].Text);
+            Assert.Equal(7, origins[10].TemporaryPurchaseOrderId);
+            Assert.False(origins.ContainsKey(11)); // manual
         }
 
         [Fact]

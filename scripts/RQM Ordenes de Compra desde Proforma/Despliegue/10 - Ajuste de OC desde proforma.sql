@@ -7,6 +7,8 @@
      aprobadas o descartadas quedan como historia.
    - TEMPORARY_PURCHASE_ORDER_VARIATIONS: variaciones aplicadas a la OC al aprobar el ajuste (trazabilidad):
      A = referencia agregada, R = retirada, Q = cantidad, C = costo unitario, X = costos adicionales.
+   - TEMPORARY_PURCHASE_ORDERS.MODIFIED_PURCHASE_ORDER_ID: modificación de la OC (modified_purchase_orders) que generó
+     el ajuste aprobado. Distingue en el log de modificaciones de OC las hechas desde una proforma de las manuales.
    Estados de la OC que admiten ajuste: Pendiente (STATUS_ORDER 1). Confirmada, Cancelada o con un ajuste en
    aprobación no admiten (la carga se rechaza indicando el motivo).
    Re-ejecutable. Reversa: Reversa\10 - Reversa ajuste de OC desde proforma.sql
@@ -19,6 +21,9 @@ IF COL_LENGTH('dbo.TEMPORARY_PURCHASE_ORDERS', 'ADJUSTS_PURCHASE_ORDER_ID') IS N
 IF COL_LENGTH('dbo.TEMPORARY_PURCHASE_ORDERS', 'VERSION_NUMBER') IS NULL
     ALTER TABLE dbo.TEMPORARY_PURCHASE_ORDERS ADD VERSION_NUMBER SMALLINT NOT NULL
         CONSTRAINT DF_TEMPORARY_PURCHASE_ORDERS_VERSION_NUMBER DEFAULT (1);
+IF COL_LENGTH('dbo.TEMPORARY_PURCHASE_ORDERS', 'MODIFIED_PURCHASE_ORDER_ID') IS NULL
+    ALTER TABLE dbo.TEMPORARY_PURCHASE_ORDERS ADD MODIFIED_PURCHASE_ORDER_ID INT NULL
+        CONSTRAINT FK_TEMPORARY_PURCHASE_ORDERS_MODIFIED REFERENCES dbo.modified_purchase_orders (MODIFIED_PURCHASE_ORDER_ID);
 GO
 IF EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'UQ_TEMPORARY_PURCHASE_ORDERS_PROFORMA' AND object_id = OBJECT_ID('dbo.TEMPORARY_PURCHASE_ORDERS')
            AND filter_definition NOT LIKE '%''P''%')
@@ -61,7 +66,8 @@ SELECT v.E, v.F, v.D, v.T
                ('', 'PreviousQuantity', N'Cantidad anterior', 0),
                ('', 'NewQuantity', N'Cantidad nueva', 0),
                ('', 'PreviousValue', N'Valor anterior', 0),
-               ('', 'NewValue', N'Valor nuevo', 0)) v(E, F, D, T)
+               ('', 'NewValue', N'Valor nuevo', 0),
+               ('', 'ModifiedPurchaseOrderId', N'Modificación de la OC aplicada', 0)) v(E, F, D, T)
  WHERE NOT EXISTS (SELECT 1 FROM dbo.LOG_TRACK_FIELD_NAMES x WHERE x.ENTITY_NAME = v.E AND x.FIELD_NAME = v.F);
 GO
 SELECT COL_LENGTH('dbo.TEMPORARY_PURCHASE_ORDERS', 'ADJUSTS_PURCHASE_ORDER_ID') AS ADJUSTS, OBJECT_ID('dbo.TEMPORARY_PURCHASE_ORDER_VARIATIONS') AS VARIATIONS;

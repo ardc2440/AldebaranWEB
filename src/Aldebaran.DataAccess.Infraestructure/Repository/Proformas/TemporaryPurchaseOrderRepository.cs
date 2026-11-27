@@ -169,7 +169,7 @@ namespace Aldebaran.DataAccess.Infraestructure.Repository.Proformas
                     .OrderBy(v => v.TemporaryPurchaseOrderVariationId).ToListAsync(ct), ct);
         }
 
-        public async Task CloseAdjustmentAsync(int temporaryPurchaseOrderId, int purchaseOrderId, int employeeId, IReadOnlyList<TemporaryPurchaseOrderVariation> variations, CancellationToken ct = default)
+        public async Task CloseAdjustmentAsync(int temporaryPurchaseOrderId, int purchaseOrderId, int modifiedPurchaseOrderId, int employeeId, IReadOnlyList<TemporaryPurchaseOrderVariation> variations, CancellationToken ct = default)
         {
             await ExecuteCommandAsync(async dbContext =>
             {
@@ -183,10 +183,25 @@ namespace Aldebaran.DataAccess.Infraestructure.Repository.Proformas
                 }
                 order.Status = "A";
                 order.PurchaseOrderId = purchaseOrderId;
+                order.ModifiedPurchaseOrderId = modifiedPurchaseOrderId;
                 order.ClosedByEmployeeId = employeeId;
                 order.ClosingDate = DateTime.Now;
                 await dbContext.SaveChangesAsync(ct);
                 await transaction.CommitAsync(ct);
+            }, ct);
+        }
+
+        public async Task<IReadOnlyDictionary<int, (int TemporaryPurchaseOrderId, short VersionNumber)>> GetProformaModificationsAsync(IReadOnlyCollection<int> modifiedPurchaseOrderIds, CancellationToken ct = default)
+        {
+            if (modifiedPurchaseOrderIds.Count == 0)
+                return new Dictionary<int, (int, short)>();
+            return await ExecuteQueryAsync(async dbContext =>
+            {
+                var rows = await dbContext.TemporaryPurchaseOrders.AsNoTracking()
+                    .Where(o => o.ModifiedPurchaseOrderId != null && modifiedPurchaseOrderIds.Contains(o.ModifiedPurchaseOrderId.Value))
+                    .Select(o => new { Id = o.ModifiedPurchaseOrderId!.Value, o.TemporaryPurchaseOrderId, o.VersionNumber })
+                    .ToListAsync(ct);
+                return (IReadOnlyDictionary<int, (int, short)>)rows.ToDictionary(r => r.Id, r => (r.TemporaryPurchaseOrderId, r.VersionNumber));
             }, ct);
         }
 

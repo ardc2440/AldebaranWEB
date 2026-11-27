@@ -39,7 +39,10 @@ namespace Aldebaran.DataAccess.Infraestructure.Repository.Proformas
         Task<IReadOnlyList<TemporaryPurchaseOrderVariation>> GetVariationsAsync(int temporaryPurchaseOrderId, CancellationToken ct = default);
 
         /// <summary>Registra las variaciones aplicadas y cierra la versión de ajuste como aprobada, en una transacción.</summary>
-        Task CloseAdjustmentAsync(int temporaryPurchaseOrderId, int purchaseOrderId, int employeeId, IReadOnlyList<TemporaryPurchaseOrderVariation> variations, CancellationToken ct = default);
+        Task CloseAdjustmentAsync(int temporaryPurchaseOrderId, int purchaseOrderId, int modifiedPurchaseOrderId, int employeeId, IReadOnlyList<TemporaryPurchaseOrderVariation> variations, CancellationToken ct = default);
+
+        /// <summary>Modificaciones de OC (ids del log) que se hicieron desde un ajuste de proforma: id → (OC temporal, versión).</summary>
+        Task<IReadOnlyDictionary<int, (int TemporaryPurchaseOrderId, short VersionNumber)>> GetProformaModificationsAsync(IReadOnlyCollection<int> modifiedPurchaseOrderIds, CancellationToken ct = default);
 
         Task<IReadOnlyList<TemporaryPurchaseOrderRow>> SearchAsync(string? status, DateTime? from, DateTime? toExclusive, CancellationToken ct = default);
     }

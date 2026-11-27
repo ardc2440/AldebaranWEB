@@ -1,4 +1,4 @@
-﻿using Aldebaran.Application.Services;
+using Aldebaran.Application.Services;
 using Aldebaran.Web.Resources.LocalizedControls;
 using Microsoft.AspNetCore.Components;
 using Radzen;
@@ -27,6 +27,12 @@ namespace Aldebaran.Web.Pages.LogPages
 
         #region Variables
         protected IEnumerable<ServiceModel.ModifiedPurchaseOrder> ModifiedPurchaseOrders;
+
+        /// <summary>RQM OC desde proformas (CC001): modificaciones hechas al aplicar un ajuste desde proforma; las demás son manuales.</summary>
+        protected IReadOnlyDictionary<int, Aldebaran.Application.Services.Proformas.ProformaModificationOrigin> Origins = new Dictionary<int, Aldebaran.Application.Services.Proformas.ProformaModificationOrigin>();
+
+        [Inject]
+        protected Aldebaran.Application.Services.Proformas.ITemporaryPurchaseOrderService TemporaryPurchaseOrderService { get; set; }
         protected LocalizedDataGrid<ServiceModel.ModifiedPurchaseOrder> ModifiedPurchaseOrdersDataGrid;
         protected string search = "";
         protected bool isLoadingInProgress;
@@ -51,6 +57,7 @@ namespace Aldebaran.Web.Pages.LogPages
         {
             await Task.Yield();
             (ModifiedPurchaseOrders, count) = await PurchaseOrderService.GetPurchaseOrderModificationsLogAsync(skip, top, searchKey, ct);
+            Origins = await TemporaryPurchaseOrderService.GetModificationOriginsAsync(ModifiedPurchaseOrders.Select(m => m.ModifiedPurchaseOrderId).ToList(), ct);
         }
 
         protected async Task Search(ChangeEventArgs args)

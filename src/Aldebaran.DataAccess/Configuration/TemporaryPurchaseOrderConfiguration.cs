@@ -33,6 +33,7 @@ namespace Aldebaran.DataAccess.Configuration
             builder.Property(x => x.Status).HasColumnName(@"STATUS").HasColumnType("char(1)").IsUnicode(false).IsFixedLength().HasMaxLength(1).IsRequired();
             builder.Property(x => x.PurchaseOrderId).HasColumnName(@"PURCHASE_ORDER_ID").HasColumnType("int").IsRequired(false);
             builder.Property(x => x.AdjustsPurchaseOrderId).HasColumnName(@"ADJUSTS_PURCHASE_ORDER_ID").HasColumnType("int").IsRequired(false);
+            builder.Property(x => x.ModifiedPurchaseOrderId).HasColumnName(@"MODIFIED_PURCHASE_ORDER_ID").HasColumnType("int").IsRequired(false);
             builder.Property(x => x.VersionNumber).HasColumnName(@"VERSION_NUMBER").HasColumnType("smallint").IsRequired();
             builder.Property(x => x.EmployeeId).HasColumnName(@"EMPLOYEE_ID").HasColumnType("int").IsRequired();
             builder.Property(x => x.CreationDate).HasColumnName(@"CREATION_DATE").HasColumnType("datetime").IsRequired();

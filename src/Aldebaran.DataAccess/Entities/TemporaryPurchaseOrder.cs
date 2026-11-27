@@ -35,6 +35,8 @@ namespace Aldebaran.DataAccess.Entities
         public int? AdjustsPurchaseOrderId { get; set; }
         /// <summary>1 = carga inicial; 2, 3... = ajustes.</summary>
         public short VersionNumber { get; set; } = 1;
+        /// <summary>Modificación de la OC (log de modificaciones) que generó el ajuste aprobado.</summary>
+        public int? ModifiedPurchaseOrderId { get; set; }
         public int EmployeeId { get; set; }
         public DateTime CreationDate { get; set; }
         public int? ClosedByEmployeeId { get; set; }
