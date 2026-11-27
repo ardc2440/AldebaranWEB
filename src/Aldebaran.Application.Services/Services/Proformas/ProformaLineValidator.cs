@@ -54,8 +54,9 @@ namespace Aldebaran.Application.Services.Proformas
         {
             if (result.Quantity != Math.Floor(result.Quantity))
                 Set(result, ProformaLineStatus.ToReview, "La cantidad no es entera.");
-            if (!PurchaseOrderCostRules.IsValidUnitCost(result.UnitCost))
-                Set(result, ProformaLineStatus.ToReview, "Costo unitario en 0 (bonificación): la OC exige costo mayor que 0.");
+            // Costo 0 = bonificación: se resuelve al consolidar (ver ProformaConsolidator).
+            if (result.UnitCost < 0)
+                Set(result, ProformaLineStatus.ToReview, "El costo unitario es negativo.");
             else if (!PurchaseOrderCostRules.HasValidDecimals(result.UnitCost))
                 Set(result, ProformaLineStatus.ToReview, $"El costo unitario tiene más de {PurchaseOrderCostRules.UnitCostDecimals} decimales.");
         }

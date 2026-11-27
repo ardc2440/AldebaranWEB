@@ -6,9 +6,13 @@ namespace Aldebaran.Application.Services.Proformas
     /// La OC no admite referencias repetidas: las líneas con la misma referencia se unen sumando cantidades y con el
     /// costo promedio ponderado (8 decimales). Si con ese costo el valor difiere del de la proforma, se informa y la
     /// línea queda Por revisar para que el aprobador decida.
+    /// Bonificaciones (costo 0): si la referencia también viene con costo, la cantidad se suma y el costo por unidad
+    /// se prorratea; si la referencia solo viene como bonificación, la línea queda Por revisar (la OC exige costo &gt; 0).
     /// </summary>
     public static class ProformaConsolidator
     {
+        public const string BonusWithoutCost = "Bonificación sin costo en la proforma (la referencia no trae costo por unidad): la OC exige costo mayor que 0.";
+
         public static IReadOnlyList<ProformaValidatedLine> Consolidate(IReadOnlyList<ProformaValidatedLine> lines)
         {
             ArgumentNullException.ThrowIfNull(lines);
@@ -18,6 +22,8 @@ namespace Aldebaran.Application.Services.Proformas
                 var items = group.ToList();
                 result.Add(items.Count == 1 ? items[0] : Merge(items));
             }
+            foreach (var line in result.Where(l => l.UnitCost == 0 && l.Quantity > 0))
+                ProformaLineValidator.Set(line, ProformaLineStatus.ToReview, BonusWithoutCost);
             return result.OrderBy(l => l.SourceLines.Min()).ToList();
         }
 
@@ -43,6 +49,9 @@ namespace Aldebaran.Application.Services.Proformas
                     ProformaLineValidator.Set(merged, item.Status, note);
             }
             merged.Notes.Insert(0, $"Consolidada de las líneas {string.Join(", ", merged.SourceLines)} de la proforma.");
+            var bonus = items.Where(i => i.UnitCost == 0).Sum(i => i.Quantity);
+            if (bonus > 0 && merged.UnitCost > 0)
+                merged.Notes.Insert(1, $"Incluye {bonus:N0} unidades de bonificación: costo por unidad prorrateado.");
             var difference = merged.Quantity * merged.UnitCost - amount;
             if (difference != 0)
                 ProformaLineValidator.Set(merged, ProformaLineStatus.ToReview,

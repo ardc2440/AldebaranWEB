@@ -98,7 +98,7 @@ namespace Aldebaran.Application.Services.Tests.Proformas
 
         [Theory]
         [InlineData(1000.5, 0.29, "no es entera")]
-        [InlineData(1000, 0, "bonificación")]
+        [InlineData(1000, -0.1, "negativo")]
         [InlineData(1000, 0.123456789, "más de 8 decimales")]
         public void PorRevisar_ValoresQueLaOcNoAdmite(decimal qty, decimal cost, string note)
         {
@@ -159,6 +159,37 @@ namespace Aldebaran.Application.Services.Tests.Proformas
             Assert.Equal(0.14285714m, blue.UnitCost); // 1.0 / 7
             Assert.Equal(ProformaLineStatus.ToReview, blue.Status);
             Assert.Contains("difiere", blue.Note);
+        }
+
+        [Fact]
+        public void Bonificacion_EnReferenciaConCosto_SeSumaYSeProrratea()
+        {
+            var lines = new[] { Validate(Read("VA-984", "BLUE", 1000, 0.30m, 1)), Validate(Read("VA-984", "BLUE", 100, 0m, 2)) };
+            var blue = Assert.Single(ProformaConsolidator.Consolidate(lines));
+            Assert.Equal(1100m, blue.Quantity);
+            Assert.Equal(0.27272727m, blue.UnitCost);
+            Assert.Contains("100 unidades de bonificación", blue.Note);
+            Assert.Equal(ProformaLineStatus.ToReview, blue.Status); // 1100 × 0,27272727 ≠ 300: diferencia por redondeo informada
+            Assert.DoesNotContain("sin costo", blue.Note);
+        }
+
+        [Fact]
+        public void Bonificacion_ProrrateoExacto_QuedaIdentificada()
+        {
+            var lines = new[] { Validate(Read("VA-984", "BLUE", 900, 0.30m, 1)), Validate(Read("VA-984", "BLUE", 100, 0m, 2)) };
+            var blue = Assert.Single(ProformaConsolidator.Consolidate(lines));
+            Assert.Equal((1000m, 0.27m), (blue.Quantity, blue.UnitCost));
+            Assert.Equal(ProformaLineStatus.Identified, blue.Status);
+        }
+
+        [Fact]
+        public void Bonificacion_EnReferenciaSinCosto_QuedaPorRevisar()
+        {
+            var lines = new[] { Validate(Read("VA-984", "BLUE", 1000, 0.30m, 1)), Validate(Read("VA-984", "GREY", 100, 0m, 2)) };
+            var result = ProformaConsolidator.Consolidate(lines);
+            Assert.Equal(ProformaLineStatus.Identified, result[0].Status);
+            Assert.Equal(ProformaLineStatus.ToReview, result[1].Status);
+            Assert.Contains("Bonificación sin costo", result[1].Note);
         }
 
         [Fact]
