@@ -88,10 +88,10 @@ namespace Aldebaran.Application.Services.Tests.Proformas
         }
 
         [Fact]
-        public void PorRevisar_ReferenciaNoAsociadaAlProveedor()
+        public void Bloqueada_ReferenciaNoAsociadaAlProveedor()
         {
             var line = Validate(Read("VA-984", "GREEN"));
-            Assert.Equal(ProformaLineStatus.ToReview, line.Status);
+            Assert.Equal(ProformaLineStatus.Blocked, line.Status);
             Assert.Equal(12, line.ReferenceId);
             Assert.Contains("no está asociada al proveedor", line.Note);
         }
@@ -187,6 +187,16 @@ namespace Aldebaran.Application.Services.Tests.Proformas
             var alerts = ProformaHeaderValidator.Validate(reading, lines, isDuplicate: true);
             Assert.Contains(alerts, a => a.Contains("ya fue cargada"));
             Assert.Contains(alerts, a => a.Contains("difiere del calculado"));
+        }
+
+        [Fact]
+        public void Total_IncluyeCostosAdicionales()
+        {
+            var lines = new[] { Validate(Read("VA-984", "BLUE", 4000, 0.35m)) };
+            var reading = new ProformaReading { ProviderId = 232, ProformaNumber = "X1", ProformaDate = DateTime.Today, ProformaTotal = 1650m };
+            Assert.Empty(ProformaHeaderValidator.Validate(reading, lines, false, additionalCost: 250m));
+            Assert.Contains(ProformaHeaderValidator.Validate(reading, lines, false), a => a.Contains("difiere"));
+            Assert.Contains(ProformaHeaderValidator.Validate(reading, lines, false, additionalCost: -1m), a => a.Contains("negativos"));
         }
 
         [Fact]

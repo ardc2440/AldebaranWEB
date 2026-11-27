@@ -47,7 +47,7 @@ namespace Aldebaran.Application.Services.Proformas
             if (!item.IsActive || !reference.IsActive)
                 Set(result, ProformaLineStatus.Blocked, !item.IsActive ? $"El artículo {item.InternalReference} está inactivo." : $"La referencia {reference.ReferenceName} está inactiva.");
             else if (!reference.IsProviderReference)
-                Set(result, ProformaLineStatus.ToReview, $"La referencia {reference.ReferenceName} no está asociada al proveedor.");
+                Set(result, ProformaLineStatus.Blocked, $"La referencia {reference.ReferenceName} no está asociada al proveedor: asociarla en el maestro o excluir la línea.");
         }
 
         private static void CheckValues(ProformaValidatedLine result)
