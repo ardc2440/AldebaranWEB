@@ -107,20 +107,23 @@ namespace Aldebaran.DataAccess.Infraestructure.Repository.Proformas
 
         public async Task<IReadOnlyList<(long Id, string EntityName, string EntityKey, string Action, DateTime ModifiedDate, string ModifierName)>> GetTrackAsync(int temporaryPurchaseOrderId, CancellationToken ct = default)
         {
+            // ENTITY_KEY es text (no admite "="): se busca por ENTITY_KEY_HASH, como la consulta del Track (índice IX_track_Entity_Key).
+            var orderKey = $"{{\"TemporaryPurchaseOrderId\":\"{temporaryPurchaseOrderId}\"}}";
             return await ExecuteQueryAsync(async dbContext =>
             {
-                var orderKey = System.Text.Json.JsonSerializer.Serialize(new Dictionary<string, string> { ["TemporaryPurchaseOrderId"] = temporaryPurchaseOrderId.ToString() });
-                var detailKeys = (await dbContext.TemporaryPurchaseOrderDetails.AsNoTracking()
-                        .Where(d => d.TemporaryPurchaseOrderId == temporaryPurchaseOrderId).Select(d => d.TemporaryPurchaseOrderDetailId).ToListAsync(ct))
-                    .Select(id => System.Text.Json.JsonSerializer.Serialize(new Dictionary<string, string> { ["TemporaryPurchaseOrderDetailId"] = id.ToString() }))
-                    .ToList();
-                var rows = await dbContext.Tracks.AsNoTracking()
-                    .Where(t => (t.EntityName == nameof(TemporaryPurchaseOrder) && t.EntityKey == orderKey)
-                             || (t.EntityName == nameof(TemporaryPurchaseOrderDetail) && detailKeys.Contains(t.EntityKey)))
-                    .OrderByDescending(t => t.ModifiedDate).ThenByDescending(t => t.Id)
+                var rows = await dbContext.Tracks.FromSqlInterpolated($@"
+                        SELECT t.ID, t.ENTITY_NAME, t.ENTITY_KEY, t.ACTION, t.DATA_LOG, t.MODIFIED_DATE, t.MODIFIER_NAME
+                          FROM log.track t
+                         WHERE (t.ENTITY_NAME = 'TemporaryPurchaseOrder' AND t.ENTITY_KEY_HASH = HASHBYTES('SHA2_256', CAST({orderKey} AS varchar(max))))
+                            OR (t.ENTITY_NAME = 'TemporaryPurchaseOrderDetail' AND t.ENTITY_KEY_HASH IN (
+                                SELECT HASHBYTES('SHA2_256', CAST('{{""TemporaryPurchaseOrderDetailId"":""' + CAST(d.TEMPORARY_PURCHASE_ORDER_DETAIL_ID AS varchar(12)) + '""}}' AS varchar(max)))
+                                  FROM dbo.TEMPORARY_PURCHASE_ORDER_DETAILS d WHERE d.TEMPORARY_PURCHASE_ORDER_ID = {temporaryPurchaseOrderId}))")
+                    .AsNoTracking()
                     .Select(t => new { t.Id, t.EntityName, t.EntityKey, t.Action, t.ModifiedDate, t.ModifierName })
                     .ToListAsync(ct);
-                return (IReadOnlyList<(long, string, string, string, DateTime, string)>)rows.Select(r => ((long)r.Id, r.EntityName, r.EntityKey ?? string.Empty, r.Action, r.ModifiedDate, r.ModifierName)).ToList();
+                return (IReadOnlyList<(long, string, string, string, DateTime, string)>)rows
+                    .OrderByDescending(r => r.ModifiedDate).ThenByDescending(r => r.Id)
+                    .Select(r => ((long)r.Id, r.EntityName, r.EntityKey ?? string.Empty, r.Action, r.ModifiedDate, r.ModifierName)).ToList();
             }, ct);
         }
 
