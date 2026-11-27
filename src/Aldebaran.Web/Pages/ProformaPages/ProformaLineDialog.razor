@@ -12,10 +12,12 @@
             </RadzenText>
         </RadzenCard>
     }
-    <RadzenFormField Text="Referencia de Aldebaran (asociadas al proveedor)" Variant="Variant.Text" Style="width: 100%">
-        <RadzenDropDown Data="@References" TextProperty="Text" ValueProperty="ReferenceId" @bind-Value="@Edit.ReferenceId" AllowFiltering="true" AllowClear="true"
-                        FilterCaseSensitivity="FilterCaseSensitivity.CaseInsensitive" FilterOperator="StringFilterOperator.Contains" Change="@OnReferenceChanged" style="width: 100%" />
-    </RadzenFormField>
+    <RadzenStack Gap="0.25rem">
+        <RadzenLabel Text="Referencia de Aldebaran (asociadas al proveedor)" Component="ReferenceId" style="font-size: 0.8rem" />
+        <RadzenDropDown Data="@References" TextProperty="Text" ValueProperty="ReferenceId" @bind-Value="@Edit.ReferenceId" AllowFiltering="true" AllowClear="true" Name="ReferenceId"
+                        Placeholder="Escriba código, artículo o color para buscar" FilterCaseSensitivity="FilterCaseSensitivity.CaseInsensitive"
+                        FilterOperator="StringFilterOperator.Contains" Change="@OnReferenceChanged" style="width: 100%" />
+    </RadzenStack>
     <RadzenRow>
         <RadzenColumn Size="12" SizeMD="4">
             <RadzenFormField Text="Bodega" Variant="Variant.Text" Style="width: 100%">

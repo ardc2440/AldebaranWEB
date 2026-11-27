@@ -123,7 +123,7 @@
                 <RadzenDataGridColumn TItem="ProformaValidatedLine" Title="Costo total" Width="130px" TextAlign="TextAlign.Right" HeaderCssClass="oc-cost" CssClass="oc-cost">
                     <Template Context="line">@((line.Quantity * line.UnitCost).ToString("N4"))</Template>
                 </RadzenDataGridColumn>
-                <RadzenDataGridColumn TItem="ProformaValidatedLine" Title="Alerta">
+                <RadzenDataGridColumn TItem="ProformaValidatedLine" Title="Alerta" Width="280px">
                     <Template Context="line"><span style="white-space: normal">@line.Note</span></Template>
                 </RadzenDataGridColumn>
             </Columns>

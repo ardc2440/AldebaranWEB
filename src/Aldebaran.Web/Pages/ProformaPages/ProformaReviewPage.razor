@@ -186,7 +186,7 @@
                         <RadzenDataGridColumn TItem="ProformaReviewLine" Title="Costo total" Width="115px" TextAlign="TextAlign.Right" HeaderCssClass="oc-cost" CssClass="oc-cost">
                             <Template Context="l">@l.Amount.ToString("N4")</Template>
                         </RadzenDataGridColumn>
-                        <RadzenDataGridColumn TItem="ProformaReviewLine" Title="Alerta">
+                        <RadzenDataGridColumn TItem="ProformaReviewLine" Title="Alerta" Width="280px">
                             <Template Context="l"><span style="white-space: normal">@l.Note</span></Template>
                         </RadzenDataGridColumn>
                         <RadzenDataGridColumn TItem="ProformaReviewLine" Width="60px" Sortable="false" Filterable="false" Visible="@Review.IsEditable">

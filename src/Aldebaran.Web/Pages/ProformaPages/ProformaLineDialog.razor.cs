@@ -58,11 +58,11 @@ namespace Aldebaran.Web.Pages.ProformaPages
             Term = Learn ? GuessTerm(Line.ReadReference, Line.ReadCode) : null;
         }
 
-        /// <summary>Propone como término el texto leído sin el código ni cifras (el usuario lo ajusta).</summary>
+        /// <summary>Propone como término la primera palabra del texto leído sin código ni cifras (el usuario lo ajusta).</summary>
         private static string GuessTerm(string readReference, string readCode)
         {
             var words = (readReference ?? string.Empty).Split(' ', StringSplitOptions.RemoveEmptyEntries)
-                .Where(w => w.All(char.IsLetter) && !string.Equals(w, readCode, StringComparison.OrdinalIgnoreCase)).Take(2);
+                .Where(w => w.All(char.IsLetter) && !string.Equals(w, readCode, StringComparison.OrdinalIgnoreCase)).Take(1);
             var term = string.Join(" ", words).ToLowerInvariant();
             return term.Length > 50 ? term[..50] : term;
         }
