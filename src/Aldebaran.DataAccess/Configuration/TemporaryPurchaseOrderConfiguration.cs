@@ -19,6 +19,7 @@ namespace Aldebaran.DataAccess.Configuration
             builder.Property(x => x.ReadProviderId).HasColumnName(@"READ_PROVIDER_ID").HasColumnType("int").IsRequired(false);
             builder.Property(x => x.ReadProformaNumber).HasColumnName(@"READ_PROFORMA_NUMBER").HasColumnType("varchar(20)").IsUnicode(false).HasMaxLength(20).IsRequired(false);
             builder.Property(x => x.ReadProformaDate).HasColumnName(@"READ_PROFORMA_DATE").HasColumnType("date").IsRequired(false);
+            builder.Property(x => x.ReadContent).HasColumnName(@"READ_CONTENT").HasColumnType("nvarchar(max)").IsRequired(false);
             builder.Property(x => x.RequestDate).HasColumnName(@"REQUEST_DATE").HasColumnType("date").IsRequired(false);
             builder.Property(x => x.ExpectedReceiptDate).HasColumnName(@"EXPECTED_RECEIPT_DATE").HasColumnType("date").IsRequired(false);
             builder.Property(x => x.ForwarderAgentId).HasColumnName(@"FORWARDER_AGENT_ID").HasColumnType("int").IsRequired(false);
@@ -50,6 +51,7 @@ namespace Aldebaran.DataAccess.Configuration
             builder.Property(x => x.TemporaryPurchaseOrderId).HasColumnName(@"TEMPORARY_PURCHASE_ORDER_ID").HasColumnType("int").IsRequired();
             builder.Property(x => x.LineNumber).HasColumnName(@"LINE_NUMBER").HasColumnType("smallint").IsRequired();
             builder.Property(x => x.SourceLines).HasColumnName(@"SOURCE_LINES").HasColumnType("varchar(100)").IsUnicode(false).HasMaxLength(100).IsRequired(false);
+            builder.Property(x => x.SourceRows).HasColumnName(@"SOURCE_ROWS").HasColumnType("varchar(200)").IsUnicode(false).HasMaxLength(200).IsRequired(false);
             builder.Property(x => x.ReadCode).HasColumnName(@"READ_CODE").HasColumnType("varchar(50)").IsUnicode(false).HasMaxLength(50).IsRequired(false);
             builder.Property(x => x.ReadReference).HasColumnName(@"READ_REFERENCE").HasColumnType("varchar(100)").IsUnicode(false).HasMaxLength(100).IsRequired(false);
             builder.Property(x => x.ReadDescription).HasColumnName(@"READ_DESCRIPTION").HasColumnType("nvarchar(500)").HasMaxLength(500).IsRequired(false);

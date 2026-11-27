@@ -9,6 +9,8 @@ namespace Aldebaran.Application.Services.Models.Proformas
         /// <summary>Total de la proforma (fila TOTAL) para comparar con el total de la orden.</summary>
         public decimal? ProformaTotal { get; set; }
         public List<ProformaReadLine> Lines { get; } = new();
+        /// <summary>Filas del documento tal como se leyeron (para la vista "Como se leyó" de la revisión).</summary>
+        public IReadOnlyList<IReadOnlyList<string>> Rows { get; set; } = Array.Empty<IReadOnlyList<string>>();
     }
 
     /// <summary>Línea leída de la proforma.</summary>
@@ -26,6 +28,8 @@ namespace Aldebaran.Application.Services.Models.Proformas
         public decimal Amount { get; set; }
         /// <summary>El valor no se leyó de la proforma (p. ej. OCR) y se calculó como cantidad × costo.</summary>
         public bool AmountCalculated { get; set; }
+        /// <summary>Filas del documento (base 1) de donde salió la línea.</summary>
+        public List<int> SourceRows { get; } = new();
         /// <summary>Observación de la lectura (por ejemplo, línea separada de una celda con varios colores).</summary>
         public string? Note { get; set; }
     }

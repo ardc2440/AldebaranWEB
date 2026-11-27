@@ -48,6 +48,7 @@ namespace Aldebaran.Application.Services.Proformas
             foreach (var item in items)
             {
                 merged.SourceLines.AddRange(item.SourceLines);
+                merged.SourceRows.AddRange(item.SourceRows);
                 foreach (var note in item.Notes.Where(n => !merged.Notes.Contains(n)))
                     ProformaLineValidator.Set(merged, item.Status, note);
             }

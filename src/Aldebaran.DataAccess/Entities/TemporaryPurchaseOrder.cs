@@ -14,6 +14,8 @@ namespace Aldebaran.DataAccess.Entities
         public int? ReadProviderId { get; set; }
         public string? ReadProformaNumber { get; set; }
         public DateTime? ReadProformaDate { get; set; }
+        /// <summary>Filas del documento tal como se leyeron (JSON).</summary>
+        public string? ReadContent { get; set; }
         public DateTime? RequestDate { get; set; }
         public DateTime? ExpectedReceiptDate { get; set; }
         public int? ForwarderAgentId { get; set; }

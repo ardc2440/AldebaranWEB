@@ -13,6 +13,7 @@ namespace Aldebaran.Application.Services.Proformas
             ArgumentNullException.ThrowIfNull(line);
             var result = new ProformaValidatedLine { Read = line, Quantity = line.Quantity, UnitCost = line.UnitCost, Status = ProformaLineStatus.Identified };
             result.SourceLines.Add(line.LineNumber);
+            result.SourceRows.AddRange(line.SourceRows);
             if (!string.IsNullOrWhiteSpace(line.Note))
                 result.Notes.Add(line.Note + ".");
 

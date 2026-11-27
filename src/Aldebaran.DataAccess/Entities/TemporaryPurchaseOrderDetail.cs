@@ -9,6 +9,8 @@ namespace Aldebaran.DataAccess.Entities
         public int TemporaryPurchaseOrderId { get; set; }
         public short LineNumber { get; set; }
         public string? SourceLines { get; set; }
+        /// <summary>Filas del documento (base 1) separadas por coma.</summary>
+        public string? SourceRows { get; set; }
         public string? ReadCode { get; set; }
         public string? ReadReference { get; set; }
         public string? ReadDescription { get; set; }

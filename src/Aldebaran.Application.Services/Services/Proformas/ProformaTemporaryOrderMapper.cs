@@ -1,4 +1,5 @@
 using Aldebaran.Application.Services.Models.Proformas;
+using System.Text.Json;
 using Aldebaran.DataAccess.Entities;
 
 namespace Aldebaran.Application.Services.Proformas
@@ -26,6 +27,7 @@ namespace Aldebaran.Application.Services.Proformas
                 ProformaNumber = Truncate(reading.ProformaNumber, 20),
                 ReadProformaNumber = Truncate(reading.ProformaNumber, 20),
                 ProformaDate = reading.ProformaDate,
+                ReadContent = SerializeRows(reading.Rows),
                 ReadProformaDate = reading.ProformaDate,
                 RequestDate = now.Date,
                 ProformaTotal = reading.ProformaTotal is >= 0 ? reading.ProformaTotal : null,
@@ -45,6 +47,7 @@ namespace Aldebaran.Application.Services.Proformas
         {
             LineNumber = number,
             SourceLines = Truncate(string.Join(", ", line.SourceLines), 100),
+            SourceRows = Truncate(string.Join(",", line.SourceRows.Distinct().OrderBy(r => r)), 200),
             ReadCode = Truncate(line.Read.Code, 50),
             ReadReference = Truncate(line.Read.ReferenceText, 100),
             ReadDescription = Truncate(line.Read.Description, 500),
@@ -59,6 +62,16 @@ namespace Aldebaran.Application.Services.Proformas
             StatusNote = Truncate(line.Note, NoteMaxLength),
             IsAddedByUser = false
         };
+
+        /// <summary>Filas leídas en JSON (lista de listas de celdas).</summary>
+        public static string SerializeRows(IReadOnlyList<IReadOnlyList<string>> rows) => JsonSerializer.Serialize(rows);
+
+        public static IReadOnlyList<IReadOnlyList<string>> DeserializeRows(string? json) =>
+            string.IsNullOrWhiteSpace(json) ? Array.Empty<IReadOnlyList<string>>() : JsonSerializer.Deserialize<List<List<string>>>(json)!.Select(r => (IReadOnlyList<string>)r).ToList();
+
+        /// <summary>"3,4" → [3, 4].</summary>
+        public static IReadOnlyList<int> ParseRows(string? rows) =>
+            string.IsNullOrWhiteSpace(rows) ? Array.Empty<int>() : rows.Split(',', StringSplitOptions.RemoveEmptyEntries).Select(r => int.Parse(r.Trim())).ToList();
 
         private static string? Truncate(string? value, int max) =>
             value == null ? null : value.Length <= max ? value : value[..(max - 1)] + "…";

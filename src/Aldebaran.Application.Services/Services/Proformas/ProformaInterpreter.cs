@@ -16,7 +16,8 @@ namespace Aldebaran.Application.Services.Proformas
                 ProviderId = ProformaHeaderRules.DetectProvider(document.TextLines, providers),
                 ProformaNumber = ProformaHeaderRules.FindProformaNumber(document.TextLines),
                 ProformaDate = ProformaHeaderRules.FindProformaDate(document.TextLines),
-                ProformaTotal = ProformaHeaderRules.FindProformaTotal(document.Rows)
+                ProformaTotal = ProformaHeaderRules.FindProformaTotal(document.Rows),
+                Rows = document.Rows
             };
             foreach (var line in ReadLines(document.Rows, isKnownReferenceTerm))
             {
@@ -30,6 +31,7 @@ namespace Aldebaran.Application.Services.Proformas
         {
             for (var r = 0; r < rows.Count; r++)
             {
+                var firstRow = r;
                 var cells = rows[r].ToList();
                 var text = string.Join(" | ", cells);
                 var values = ProformaLineRules.FindQuantityPrice(text);
@@ -57,11 +59,16 @@ namespace Aldebaran.Application.Services.Proformas
                 if (split.Count > 1)
                 {
                     foreach (var (term, quantity) in split)
-                        yield return NewLine(itemCode, term, text, quantity, values.Value.UnitCost, $"Separada de \"{splitCell}\"");
+                    {
+                        var part = NewLine(itemCode, term, text, quantity, values.Value.UnitCost, $"Separada de \"{splitCell}\"");
+                        part.SourceRows.AddRange(Enumerable.Range(firstRow + 1, r - firstRow + 1));
+                        yield return part;
+                    }
                     continue;
                 }
                 var line = NewLine(itemCode, referenceText, text, values.Value.Quantity, values.Value.UnitCost, null, values.Value.Amount);
                 line.AmountCalculated = values.Value.AmountCalculated;
+                line.SourceRows.AddRange(Enumerable.Range(firstRow + 1, r - firstRow + 1));
                 yield return line;
             }
         }

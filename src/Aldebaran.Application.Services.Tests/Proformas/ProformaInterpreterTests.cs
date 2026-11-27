@@ -137,6 +137,28 @@ namespace Aldebaran.Application.Services.Tests.Proformas
             Assert.Equal(expected, ProformaHeaderRules.FindProformaNumber(new[] { line }));
 
         [Fact]
+        public void Pareo_CadaLineaIndicaSusFilasDelDocumento()
+        {
+            var r = Interpret("PROFORMA 2026CMP0914LE.docx");
+            Assert.NotEmpty(r.Rows);
+            Assert.All(r.Lines, l => Assert.NotEmpty(l.SourceRows));
+            foreach (var line in r.Lines)
+                Assert.Contains(line.Code!, string.Join(" ", line.SourceRows.SelectMany(row => r.Rows[row - 1])), StringComparison.OrdinalIgnoreCase);
+            var multicolor = r.Lines.Where(l => l.Code == "MU-211-1").ToList();
+            Assert.Equal(multicolor[0].SourceRows, multicolor[1].SourceRows); // separadas de la misma fila
+        }
+
+        [Fact]
+        public void Pareo_FilasLeidasSeGuardanYRecuperan()
+        {
+            var rows = new List<IReadOnlyList<string>> { new[] { "VA-984", "BLUE", "1.000" }, new[] { "Total", "300" } };
+            var json = ProformaTemporaryOrderMapper.SerializeRows(rows);
+            Assert.Equal(rows, ProformaTemporaryOrderMapper.DeserializeRows(json));
+            Assert.Equal(new[] { 3, 4 }, ProformaTemporaryOrderMapper.ParseRows("3,4"));
+            Assert.Empty(ProformaTemporaryOrderMapper.ParseRows(null));
+        }
+
+        [Fact]
         public void CantidadPrecio_IgnoraNumerosDeLaDescripcion()
         {
             var v = ProformaLineRules.FindQuantityPrice("TE-506 Pop it 1000ml | Blue | 4000pcs | Usd$0.135/pc | Usd$540.00");

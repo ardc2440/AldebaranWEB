@@ -33,6 +33,8 @@ namespace Aldebaran.Application.Services.Models.Proformas
         public decimal UnitCost { get; set; }
         /// <summary>Números de línea de la proforma que forman esta línea (más de uno si se consolidó).</summary>
         public List<int> SourceLines { get; } = new();
+        /// <summary>Filas del documento (base 1) de donde salió la línea.</summary>
+        public List<int> SourceRows { get; } = new();
         public List<string> Notes { get; } = new();
         public string? Note => Notes.Count == 0 ? null : string.Join(" ", Notes);
     }
