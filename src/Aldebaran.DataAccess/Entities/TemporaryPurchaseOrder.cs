@@ -1,4 +1,5 @@
 using Aldebaran.DataAccess.Core;
+using Aldebaran.DataAccess.Core.Atributes;
 
 namespace Aldebaran.DataAccess.Entities
 {
@@ -14,7 +15,8 @@ namespace Aldebaran.DataAccess.Entities
         public int? ReadProviderId { get; set; }
         public string? ReadProformaNumber { get; set; }
         public DateTime? ReadProformaDate { get; set; }
-        /// <summary>Filas del documento tal como se leyeron (JSON).</summary>
+        /// <summary>Filas del documento tal como se leyeron (JSON). Enmascarado en el Track para no repetir el documento en cada cambio.</summary>
+        [TrackMasked]
         public string? ReadContent { get; set; }
         public DateTime? RequestDate { get; set; }
         public DateTime? ExpectedReceiptDate { get; set; }

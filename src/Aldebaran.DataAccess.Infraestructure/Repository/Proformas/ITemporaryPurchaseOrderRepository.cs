@@ -23,6 +23,9 @@ namespace Aldebaran.DataAccess.Infraestructure.Repository.Proformas
         /// <summary>Cierra la OC temporal: A (aprobada, con la OC creada) o D (descartada, con motivo).</summary>
         Task CloseAsync(int temporaryPurchaseOrderId, string status, int? purchaseOrderId, int employeeId, string? reason, CancellationToken ct = default);
 
+        /// <summary>Movimientos del Track de la OC temporal y de sus líneas, del más reciente al más antiguo.</summary>
+        Task<IReadOnlyList<(long Id, string EntityName, string EntityKey, string Action, DateTime ModifiedDate, string ModifierName)>> GetTrackAsync(int temporaryPurchaseOrderId, CancellationToken ct = default);
+
         Task<IReadOnlyList<TemporaryPurchaseOrderRow>> SearchAsync(string? status, DateTime? from, DateTime? toExclusive, CancellationToken ct = default);
     }
 }

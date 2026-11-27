@@ -224,5 +224,22 @@
                 </LocalizedDataGrid>
             </RadzenColumn>
         </RadzenRow>
+
+        @* ---------- Historial (Track) ---------- *@
+        <RadzenFieldset Text="Historial de cambios" AllowCollapse="true" Collapsed="true" Expand="@LoadHistoryAsync">
+            <LocalizedDataGrid TItem="Aldebaran.Application.Services.Models.TrackLogs.TrackEntry" Data="@History" AllowPaging="true" PageSize="15" Density="Density.Compact">
+                <Columns>
+                    <RadzenDataGridColumn TItem="Aldebaran.Application.Services.Models.TrackLogs.TrackEntry" Property="ModifiedDate" Title="Fecha" FormatString="{0:dd/MM/yyyy HH:mm:ss}" Width="160px" />
+                    <RadzenDataGridColumn TItem="Aldebaran.Application.Services.Models.TrackLogs.TrackEntry" Property="ModifierName" Title="Usuario" Width="140px" />
+                    <RadzenDataGridColumn TItem="Aldebaran.Application.Services.Models.TrackLogs.TrackEntry" Property="EntityDisplayName" Title="Objeto" />
+                    <RadzenDataGridColumn TItem="Aldebaran.Application.Services.Models.TrackLogs.TrackEntry" Title="Acción" Width="120px">
+                        <Template Context="t">@(t.Action switch { Aldebaran.Application.Services.Models.TrackLogs.TrackAction.Created => "Creación", Aldebaran.Application.Services.Models.TrackLogs.TrackAction.Deleted => "Eliminación", _ => "Modificación" })</Template>
+                    </RadzenDataGridColumn>
+                    <RadzenDataGridColumn TItem="Aldebaran.Application.Services.Models.TrackLogs.TrackEntry" Width="70px" Sortable="false">
+                        <Template Context="t"><RadzenButton Icon="visibility" ButtonStyle="ButtonStyle.Light" Size="ButtonSize.Small" title="Ver detalle" Click="@(() => ShowTrackAsync(t))" /></Template>
+                    </RadzenDataGridColumn>
+                </Columns>
+            </LocalizedDataGrid>
+        </RadzenFieldset>
     </RadzenStack>
 }

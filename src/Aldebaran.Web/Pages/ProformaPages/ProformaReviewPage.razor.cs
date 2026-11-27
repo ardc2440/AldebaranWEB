@@ -35,6 +35,7 @@ namespace Aldebaran.Web.Pages.ProformaPages
         protected IList<ProformaReviewLine> SelectedLines = new List<ProformaReviewLine>();
         protected int DocumentTab;
         protected IReadOnlyList<string> Problems;
+        protected IReadOnlyList<Aldebaran.Application.Services.Models.TrackLogs.TrackEntry> History = Array.Empty<Aldebaran.Application.Services.Models.TrackLogs.TrackEntry>();
         protected bool IsLoading = true;
         protected bool IsSaving;
         protected bool IsErrorVisible;
@@ -144,6 +145,13 @@ namespace Aldebaran.Web.Pages.ProformaPages
                 Notify("Orden de compra temporal descartada.");
             });
         }
+
+        protected async Task LoadHistoryAsync() =>
+            await RunAsync(async () => History = await ReviewService.GetHistoryAsync(Review.TemporaryPurchaseOrderId));
+
+        protected async Task ShowTrackAsync(Aldebaran.Application.Services.Models.TrackLogs.TrackEntry entry) =>
+            await DialogService.OpenAsync<Aldebaran.Web.Pages.LogPages.TrackDetailDialog>($"{entry.EntityDisplayName} - {entry.ModifiedDate:dd/MM/yyyy HH:mm:ss}",
+                new Dictionary<string, object> { { "Entry", entry } }, new DialogOptions { Width = "900px", Resizable = true });
 
         protected async Task EditLineAsync(ProformaReviewLine line)
         {

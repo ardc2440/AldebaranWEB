@@ -118,6 +118,20 @@ namespace Aldebaran.Application.Services.Proformas
             return await SaveAsync(order, detail, ct);
         }
 
+        public async Task<IReadOnlyList<Models.TrackLogs.TrackEntry>> GetHistoryAsync(int temporaryPurchaseOrderId, CancellationToken ct = default) =>
+            (await _repository.GetTrackAsync(temporaryPurchaseOrderId, ct))
+                .Select(t => new Models.TrackLogs.TrackEntry(t.Id, t.EntityName,
+                    t.EntityName == nameof(TemporaryPurchaseOrder) ? "Orden de compra temporal" : "Línea de la orden de compra temporal",
+                    t.EntityKey, ToAction(t.Action), t.ModifiedDate, t.ModifierName))
+                .ToList();
+
+        private static Models.TrackLogs.TrackAction ToAction(string action) => action switch
+        {
+            "Added" => Models.TrackLogs.TrackAction.Created,
+            "Deleted" => Models.TrackLogs.TrackAction.Deleted,
+            _ => Models.TrackLogs.TrackAction.Modified
+        };
+
         public async Task LearnTermAsync(string sourceTerm, string referenceName, CancellationToken ct = default)
         {
             var term = ProformaTextRules.Normalize(sourceTerm);

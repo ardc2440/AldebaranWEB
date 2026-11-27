@@ -105,6 +105,25 @@ namespace Aldebaran.DataAccess.Infraestructure.Repository.Proformas
             }, ct);
         }
 
+        public async Task<IReadOnlyList<(long Id, string EntityName, string EntityKey, string Action, DateTime ModifiedDate, string ModifierName)>> GetTrackAsync(int temporaryPurchaseOrderId, CancellationToken ct = default)
+        {
+            return await ExecuteQueryAsync(async dbContext =>
+            {
+                var orderKey = System.Text.Json.JsonSerializer.Serialize(new Dictionary<string, string> { ["TemporaryPurchaseOrderId"] = temporaryPurchaseOrderId.ToString() });
+                var detailKeys = (await dbContext.TemporaryPurchaseOrderDetails.AsNoTracking()
+                        .Where(d => d.TemporaryPurchaseOrderId == temporaryPurchaseOrderId).Select(d => d.TemporaryPurchaseOrderDetailId).ToListAsync(ct))
+                    .Select(id => System.Text.Json.JsonSerializer.Serialize(new Dictionary<string, string> { ["TemporaryPurchaseOrderDetailId"] = id.ToString() }))
+                    .ToList();
+                var rows = await dbContext.Tracks.AsNoTracking()
+                    .Where(t => (t.EntityName == nameof(TemporaryPurchaseOrder) && t.EntityKey == orderKey)
+                             || (t.EntityName == nameof(TemporaryPurchaseOrderDetail) && detailKeys.Contains(t.EntityKey)))
+                    .OrderByDescending(t => t.ModifiedDate).ThenByDescending(t => t.Id)
+                    .Select(t => new { t.Id, t.EntityName, t.EntityKey, t.Action, t.ModifiedDate, t.ModifierName })
+                    .ToListAsync(ct);
+                return (IReadOnlyList<(long, string, string, string, DateTime, string)>)rows.Select(r => ((long)r.Id, r.EntityName, r.EntityKey ?? string.Empty, r.Action, r.ModifiedDate, r.ModifierName)).ToList();
+            }, ct);
+        }
+
         public async Task<IReadOnlyList<TemporaryPurchaseOrderRow>> SearchAsync(string? status, DateTime? from, DateTime? toExclusive, CancellationToken ct = default)
         {
             return await ExecuteQueryAsync(async dbContext =>
