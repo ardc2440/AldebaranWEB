@@ -25,6 +25,8 @@ namespace Aldebaran.Application.Services.Tests.Proformas
             public Task SaveLineAsync(TemporaryPurchaseOrderDetail line, decimal totalValue, CancellationToken ct = default) => Task.CompletedTask;
             public Task<IReadOnlyList<(long Id, string EntityName, string EntityKey, string Action, DateTime ModifiedDate, string ModifierName)>> GetTrackAsync(int temporaryPurchaseOrderId, CancellationToken ct = default) =>
                 Task.FromResult<IReadOnlyList<(long, string, string, string, DateTime, string)>>(Array.Empty<(long, string, string, string, DateTime, string)>());
+            public bool FromProforma;
+            public Task<bool> IsPurchaseOrderFromProformaAsync(int purchaseOrderId, CancellationToken ct = default) => Task.FromResult(FromProforma);
             public Task CloseAsync(int temporaryPurchaseOrderId, string status, int? purchaseOrderId, int employeeId, string? reason, CancellationToken ct = default) => Task.CompletedTask;
             public Task<int> AddAsync(TemporaryPurchaseOrder order, CancellationToken ct = default) => Task.FromResult(0);
             public Task<TemporaryPurchaseOrder?> FindAsync(int temporaryPurchaseOrderId, CancellationToken ct = default) => Task.FromResult<TemporaryPurchaseOrder?>(null);
@@ -50,6 +52,16 @@ namespace Aldebaran.Application.Services.Tests.Proformas
         [Fact]
         public async Task FechaInicialMayor_Error() =>
             await Assert.ThrowsAsync<ArgumentException>(() => Service.SearchAsync(new TemporaryPurchaseOrderFilter { CreationFrom = new DateTime(2026, 11, 2), CreationTo = new DateTime(2026, 11, 1) }));
+
+        [Theory]
+        [InlineData(false, false, true)]
+        [InlineData(true, false, false)]
+        [InlineData(true, true, true)]
+        public async Task ModificarOc_DesdeProformaExigePerfilEspecial(bool fromProforma, bool hasRole, bool allowed)
+        {
+            _repository.FromProforma = fromProforma;
+            Assert.Equal(allowed, await Service.CanModifyPurchaseOrderAsync(1525, hasRole));
+        }
 
         [Fact]
         public async Task ConteoDeLineasPorEstado()

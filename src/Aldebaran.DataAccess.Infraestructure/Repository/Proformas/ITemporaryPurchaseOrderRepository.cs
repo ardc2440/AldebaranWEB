@@ -26,6 +26,9 @@ namespace Aldebaran.DataAccess.Infraestructure.Repository.Proformas
         /// <summary>Movimientos del Track de la OC temporal y de sus líneas, del más reciente al más antiguo.</summary>
         Task<IReadOnlyList<(long Id, string EntityName, string EntityKey, string Action, DateTime ModifiedDate, string ModifierName)>> GetTrackAsync(int temporaryPurchaseOrderId, CancellationToken ct = default);
 
+        /// <summary>La OC se creó desde una proforma (OC temporal aprobada).</summary>
+        Task<bool> IsPurchaseOrderFromProformaAsync(int purchaseOrderId, CancellationToken ct = default);
+
         Task<IReadOnlyList<TemporaryPurchaseOrderRow>> SearchAsync(string? status, DateTime? from, DateTime? toExclusive, CancellationToken ct = default);
     }
 }

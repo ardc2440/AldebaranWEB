@@ -62,6 +62,9 @@ namespace Aldebaran.Web.Pages.PurchaseOrderPages
         protected IPurchaseOrderNotificationService PurchaseOrderNotificationService { get; set; }
 
         [Inject]
+        protected Aldebaran.Application.Services.Proformas.ITemporaryPurchaseOrderService TemporaryPurchaseOrderService { get; set; }
+
+        [Inject]
         protected Aldebaran.Infraestructure.Common.Utils.ISharedStringLocalizer SharedLocalizer { get; set; }
 
         #endregion
@@ -102,6 +105,13 @@ namespace Aldebaran.Web.Pages.PurchaseOrderPages
                 if (!valid)
                     NavigationManager.NavigateTo("purchase-orders");
 
+                // RQM OC desde proformas (T19): la OC creada desde una proforma solo la modifica el perfil especial.
+                if (!await TemporaryPurchaseOrderService.CanModifyPurchaseOrderAsync(purchaseOrderId,
+                        Security.IsInRole("Administrador", Aldebaran.Application.Services.Proformas.ProformaRoles.ModifyFromProforma)))
+                {
+                    NavigationManager.NavigateTo("unauthorized");
+                    return;
+                }
                 PurchaseOrder = await PurchaseOrderService.FindAsync(purchaseOrderId);
                 PurchaseOrder.ProformaNumber = PurchaseOrder.ProformaNumber.Trim();
                 if (PurchaseOrder == null)

@@ -124,6 +124,12 @@ namespace Aldebaran.DataAccess.Infraestructure.Repository.Proformas
             }, ct);
         }
 
+        public async Task<bool> IsPurchaseOrderFromProformaAsync(int purchaseOrderId, CancellationToken ct = default)
+        {
+            return await ExecuteQueryAsync(async dbContext =>
+                await dbContext.TemporaryPurchaseOrders.AsNoTracking().AnyAsync(o => o.PurchaseOrderId == purchaseOrderId && o.Status == "A", ct), ct);
+        }
+
         public async Task<IReadOnlyList<TemporaryPurchaseOrderRow>> SearchAsync(string? status, DateTime? from, DateTime? toExclusive, CancellationToken ct = default)
         {
             return await ExecuteQueryAsync(async dbContext =>
