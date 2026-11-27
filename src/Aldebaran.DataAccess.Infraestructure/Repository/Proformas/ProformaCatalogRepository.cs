@@ -26,5 +26,12 @@ namespace Aldebaran.DataAccess.Infraestructure.Repository.Proformas
                     .AsSplitQuery()
                     .ToListAsync(ct), ct);
         }
+
+        public async Task<IReadOnlyList<(int ProviderId, string ProviderName)>> GetProvidersAsync(CancellationToken ct = default)
+        {
+            var providers = await ExecuteQueryAsync(async dbContext =>
+                await dbContext.Providers.AsNoTracking().Select(p => new { p.ProviderId, p.ProviderName }).ToListAsync(ct), ct);
+            return providers.Select(p => (p.ProviderId, p.ProviderName)).ToList();
+        }
     }
 }

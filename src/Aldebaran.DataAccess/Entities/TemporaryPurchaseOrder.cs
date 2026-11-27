@@ -1,0 +1,38 @@
+using Aldebaran.DataAccess.Core;
+
+namespace Aldebaran.DataAccess.Entities
+{
+    /// <summary>Orden de compra temporal creada desde una proforma (dbo.TEMPORARY_PURCHASE_ORDERS).</summary>
+    public class TemporaryPurchaseOrder : ITrackeable
+    {
+        public int TemporaryPurchaseOrderId { get; set; }
+        public string FileName { get; set; } = null!;
+        public string OriginalFileName { get; set; } = null!;
+        public int? ProviderId { get; set; }
+        public string? ProformaNumber { get; set; }
+        public DateTime? ProformaDate { get; set; }
+        public int? ReadProviderId { get; set; }
+        public string? ReadProformaNumber { get; set; }
+        public DateTime? ReadProformaDate { get; set; }
+        public DateTime? RequestDate { get; set; }
+        public DateTime? ExpectedReceiptDate { get; set; }
+        public int? ForwarderAgentId { get; set; }
+        public short? ShipmentForwarderAgentMethodId { get; set; }
+        public string? ImportNumber { get; set; }
+        public string? EmbarkationPort { get; set; }
+        public decimal? ProformaTotal { get; set; }
+        public decimal AdditionalCost { get; set; }
+        public decimal TotalValue { get; set; }
+        public bool DifferenceAccepted { get; set; }
+        /// <summary>P = Pendiente, A = Aprobada (convertida en OC), D = Descartada.</summary>
+        public string Status { get; set; } = "P";
+        public int? PurchaseOrderId { get; set; }
+        public int EmployeeId { get; set; }
+        public DateTime CreationDate { get; set; }
+        public int? ClosedByEmployeeId { get; set; }
+        public DateTime? ClosingDate { get; set; }
+        public string? ClosingReason { get; set; }
+        public Provider? Provider { get; set; }
+        public ICollection<TemporaryPurchaseOrderDetail> Details { get; set; } = new List<TemporaryPurchaseOrderDetail>();
+    }
+}

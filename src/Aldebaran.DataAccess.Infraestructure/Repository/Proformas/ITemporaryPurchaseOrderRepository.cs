@@ -1,0 +1,16 @@
+using Aldebaran.DataAccess.Entities;
+
+namespace Aldebaran.DataAccess.Infraestructure.Repository.Proformas
+{
+    public interface ITemporaryPurchaseOrderRepository
+    {
+        /// <summary>Hay una OC temporal no descartada con ese proveedor y número de proforma.</summary>
+        Task<bool> ExistsActiveAsync(int providerId, string proformaNumber, CancellationToken ct = default);
+
+        /// <summary>Guarda la OC temporal con su detalle y devuelve el identificador asignado.</summary>
+        Task<int> AddAsync(TemporaryPurchaseOrder order, CancellationToken ct = default);
+
+        /// <summary>OC temporal con su proveedor y detalle (referencia y artículo), o null.</summary>
+        Task<TemporaryPurchaseOrder?> FindAsync(int temporaryPurchaseOrderId, CancellationToken ct = default);
+    }
+}

@@ -64,6 +64,8 @@ namespace Aldebaran.DataAccess
         public DbSet<CompetitorCompany> CompetitorCompanies { get; set; }
         public DbSet<SystemParameter> SystemParameters { get; set; }
         public DbSet<ProformaReferenceDictionary> ProformaReferenceDictionaries { get; set; }
+        public DbSet<TemporaryPurchaseOrder> TemporaryPurchaseOrders { get; set; }
+        public DbSet<TemporaryPurchaseOrderDetail> TemporaryPurchaseOrderDetails { get; set; }
         public DbSet<CompetitorHomologation> CompetitorHomologations { get; set; }
         public DbSet<ForwarderAgent> ForwarderAgents { get; set; }
         public DbSet<IdentityType> IdentityTypes { get; set; }
@@ -179,6 +181,8 @@ namespace Aldebaran.DataAccess
             modelBuilder.ApplyConfiguration(new CompetitorCompanyConfiguration());
             modelBuilder.ApplyConfiguration(new SystemParameterConfiguration());
             modelBuilder.ApplyConfiguration(new ProformaReferenceDictionaryConfiguration());
+            modelBuilder.ApplyConfiguration(new TemporaryPurchaseOrderConfiguration());
+            modelBuilder.ApplyConfiguration(new TemporaryPurchaseOrderDetailConfiguration());
             modelBuilder.ApplyConfiguration(new CompetitorHomologationConfiguration());
             modelBuilder.ApplyConfiguration(new ForwarderAgentConfiguration());
             modelBuilder.ApplyConfiguration(new IdentityTypeConfiguration());
