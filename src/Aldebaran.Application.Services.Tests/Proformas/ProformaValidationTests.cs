@@ -156,9 +156,9 @@ namespace Aldebaran.Application.Services.Tests.Proformas
             };
             var blue = Assert.Single(ProformaConsolidator.Consolidate(lines));
             Assert.Equal(7m, blue.Quantity);
-            Assert.Equal(0.14285714m, blue.UnitCost); // 1.0 / 7
-            Assert.Equal(ProformaLineStatus.ToReview, blue.Status);
-            Assert.Contains("difiere", blue.Note);
+            Assert.Equal(0.14285714m, blue.UnitCost); // 1.0 / 7: diferencia 0,00000002, aceptada
+            Assert.Equal(ProformaLineStatus.Identified, blue.Status);
+            Assert.Contains("por redondeo", blue.Note);
         }
 
         [Fact]
@@ -169,7 +169,8 @@ namespace Aldebaran.Application.Services.Tests.Proformas
             Assert.Equal(1100m, blue.Quantity);
             Assert.Equal(0.27272727m, blue.UnitCost);
             Assert.Contains("100 unidades de bonificación", blue.Note);
-            Assert.Equal(ProformaLineStatus.ToReview, blue.Status); // 1100 × 0,27272727 ≠ 300: diferencia por redondeo informada
+            Assert.Equal(ProformaLineStatus.Identified, blue.Status); // 1100 × 0,27272727 = 299,999997: redondeo aceptado
+            Assert.Contains("por redondeo", blue.Note);
             Assert.DoesNotContain("sin costo", blue.Note);
         }
 
@@ -190,6 +191,16 @@ namespace Aldebaran.Application.Services.Tests.Proformas
             Assert.Equal(ProformaLineStatus.Identified, result[0].Status);
             Assert.Equal(ProformaLineStatus.ToReview, result[1].Status);
             Assert.Contains("Bonificación sin costo", result[1].Note);
+        }
+
+        [Fact]
+        public void Consolida_DiferenciaMayorAlRedondeo_QuedaPorRevisar()
+        {
+            // 1.000.000 / 7.000.000 = 0,14285714 (8 decimales) × 7.000.000 = 999.999,98: diferencia de 0,02
+            var lines = new[] { Validate(Read("VA-984", "BLUE", 3_000_000, 0.1m, 1)), Validate(Read("VA-984", "BLUE", 3_000_000, 0.2m, 2)), Validate(Read("VA-984", "BLUE", 1_000_000, 0.1m, 3)) };
+            var blue = Assert.Single(ProformaConsolidator.Consolidate(lines));
+            Assert.Equal(ProformaLineStatus.ToReview, blue.Status);
+            Assert.Contains("difiere", blue.Note);
         }
 
         [Fact]

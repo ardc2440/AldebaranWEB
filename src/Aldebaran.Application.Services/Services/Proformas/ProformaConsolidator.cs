@@ -11,6 +11,9 @@ namespace Aldebaran.Application.Services.Proformas
     /// </summary>
     public static class ProformaConsolidator
     {
+        /// <summary>Diferencias menores a este valor se deben solo al redondeo del costo a 8 decimales y se aceptan.</summary>
+        public const decimal RoundingTolerance = 0.01m;
+
         public const string BonusWithoutCost = "Bonificación sin costo en la proforma (la referencia no trae costo por unidad): la OC exige costo mayor que 0.";
 
         public static IReadOnlyList<ProformaValidatedLine> Consolidate(IReadOnlyList<ProformaValidatedLine> lines)
@@ -53,9 +56,11 @@ namespace Aldebaran.Application.Services.Proformas
             if (bonus > 0 && merged.UnitCost > 0)
                 merged.Notes.Insert(1, $"Incluye {bonus:N0} unidades de bonificación: costo por unidad prorrateado.");
             var difference = merged.Quantity * merged.UnitCost - amount;
-            if (difference != 0)
+            if (Math.Abs(difference) >= RoundingTolerance)
                 ProformaLineValidator.Set(merged, ProformaLineStatus.ToReview,
-                    $"Con el costo promedio el valor difiere en {difference:0.########} del de la proforma por redondeo a {PurchaseOrderCostRules.UnitCostDecimals} decimales.");
+                    $"Con el costo promedio el valor difiere en {difference:0.########} del de la proforma.");
+            else if (difference != 0)
+                merged.Notes.Add($"Diferencia de {difference:0.########} por redondeo del costo a {PurchaseOrderCostRules.UnitCostDecimals} decimales (aceptada: menor a {RoundingTolerance}).");
             return merged;
         }
     }
