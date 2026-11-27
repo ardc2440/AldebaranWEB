@@ -25,7 +25,7 @@ Uso: se ejecuta completa (regresión acumulada) al cierre del requerimiento. Cad
 | P12 | T6 | Consulta de OC | Órdenes de compra | Columna Valor total 700,0000 | OK |
 | P13 | T6 | Pestaña Referencias | Expandir la OC | Costo unitario 0,3500, Costo total 700,0000, Total 700,0000 | OK |
 | P14 | T7 | Reporte (pantalla) | Reportes > Proveedores > Órdenes de compra, filtro 0000001511 | Valor total 700,0000 en el encabezado; Costo unitario 0,3500 y Costo total 700,0000 por referencia | OK (ver O01) |
-| P15 | T7 | Reporte PDF e impresión | Acciones > PDF / Imprimir | Mismos datos; nombre de la referencia legible | Pendiente (Andrés) |
+| P15 | T7 | Reporte PDF e impresión | Acciones > PDF / Imprimir | Mismos datos; nombre de la referencia legible | OK 26/11 (Andrés, OC 0000001512; capturas en "Capturas manual\P15-*") |
 | P16 | T9 | Parámetros de proformas | Administración > Proformas > Parámetros: Bodega Local > Guardar; volver a Zona Franca | SYSTEM_PARAMETERS = 1 y luego 2; registro en Track | OK |
 | P17 | T10 | Archivos de proforma protegidos | /externalimages/Proformas/… sin sesión | 404; solo se descarga por /proforma-files con rol | Pendiente (T14) |
 | P19 | O01 | Agrupación visual del costo | Reporte, consulta, crear/editar/confirmar OC | Grupo "Costo de la orden (cantidad solicitada × costo unitario)" con las 3 columnas; reporte con Valor referencias, Costos adicionales y Valor total OC; recibida aparte ("-" si no está confirmada) | OK 26/11 (OC 0000001512). Por bug de anchos de Radzen 4.34 con columnas agrupadas, en grillas el grupo se reemplazó por 3 columnas resaltadas (140px) y totales bajo la grilla; reporte conserva el grupo |
