@@ -10,7 +10,7 @@ namespace Aldebaran.Application.Services.Proformas
     public static class ProformaLineRules
     {
         public readonly record struct NumberToken(decimal Value, bool HasDecimals, int Position);
-        public readonly record struct QuantityPrice(decimal Quantity, decimal UnitCost, decimal Amount);
+        public readonly record struct QuantityPrice(decimal Quantity, decimal UnitCost, decimal Amount, bool AmountCalculated = false);
 
         private static readonly Regex Currency = new(@"(?i)(?:usd|us)?\$|\busd", RegexOptions.Compiled);
         private static readonly Regex Number = new(@"(?<![A-Za-z0-9-])(\d{1,3}(?:,\d{3})+|\d+)(\.\d+)?\s*(k)?(?![\d])", RegexOptions.IgnoreCase | RegexOptions.Compiled);
@@ -66,7 +66,7 @@ namespace Aldebaran.Application.Services.Proformas
             var (q, p) = (numbers[0], numbers[1]);
             if (q.HasDecimals || q.Value < 1 || !p.HasDecimals || p.Value <= 0 || p.Value >= q.Value)
                 return null;
-            return new QuantityPrice(q.Value, p.Value, q.Value * p.Value);
+            return new QuantityPrice(q.Value, p.Value, q.Value * p.Value, AmountCalculated: true);
         }
 
         private static bool Matches(decimal quantity, decimal price, decimal amount) =>

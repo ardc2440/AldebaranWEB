@@ -24,6 +24,8 @@ namespace Aldebaran.Application.Services.Models.Proformas
         public decimal Quantity { get; set; }
         public decimal UnitCost { get; set; }
         public decimal Amount { get; set; }
+        /// <summary>El valor no se leyó de la proforma (p. ej. OCR) y se calculó como cantidad × costo.</summary>
+        public bool AmountCalculated { get; set; }
         /// <summary>Observación de la lectura (por ejemplo, línea separada de una celda con varios colores).</summary>
         public string? Note { get; set; }
     }

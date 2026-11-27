@@ -60,7 +60,9 @@ namespace Aldebaran.Application.Services.Proformas
                         yield return NewLine(itemCode, term, text, quantity, values.Value.UnitCost, $"Separada de \"{splitCell}\"");
                     continue;
                 }
-                yield return NewLine(itemCode, referenceText, text, values.Value.Quantity, values.Value.UnitCost, null, values.Value.Amount);
+                var line = NewLine(itemCode, referenceText, text, values.Value.Quantity, values.Value.UnitCost, null, values.Value.Amount);
+                line.AmountCalculated = values.Value.AmountCalculated;
+                yield return line;
             }
         }
 
