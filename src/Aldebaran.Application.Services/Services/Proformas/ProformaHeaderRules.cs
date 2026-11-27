@@ -15,7 +15,7 @@ namespace Aldebaran.Application.Services.Proformas
 
         private static readonly Regex[] NumberLabels =
         {
-            new(@"(?:INVOICE\s*NO\.?|S/?C\s*No\.?|P/?I\s*No\.?|PROFORMA\s*No\.?|\bNo\s*[:：])\s*[:：|]?\s*\|?\s*([A-Z0-9][A-Z0-9/-]{4,})", RegexOptions.IgnoreCase),
+            new(@"(?:INVOICE\s*NO\.?|S/?C\s*No\.?|P/?I\s*No\.?|PROFORMA\s*No\.?|(?<![A-Za-z]\.?\s)\bNo\.?\s*[:：])\s*[:：|]?\s*\|?\s*([A-Z0-9][A-Z0-9/-]{4,})", RegexOptions.IgnoreCase),
             new(@"\b(SO/\d{4,})", RegexOptions.IgnoreCase)
         };
 

@@ -129,6 +129,13 @@ namespace Aldebaran.Application.Services.Tests.Proformas
         public void Fechas_FormatosHabituales(string text, int y, int m, int d) =>
             Assert.Equal(new DateTime(y, m, d), ProformaHeaderRules.ParseDate(text));
 
+        [Theory]
+        [InlineData("NO.: | FF2628006 | DATE: | 6th.Nov,2026", "FF2628006")]
+        [InlineData("No: PI-77812", "PI-77812")]
+        [InlineData("Item No.: VA-1302 | PI No.: SO-55120", "SO-55120")]
+        public void NumeroDeProforma_ConEtiquetaNo(string line, string expected) =>
+            Assert.Equal(expected, ProformaHeaderRules.FindProformaNumber(new[] { line }));
+
         [Fact]
         public void CantidadPrecio_IgnoraNumerosDeLaDescripcion()
         {
