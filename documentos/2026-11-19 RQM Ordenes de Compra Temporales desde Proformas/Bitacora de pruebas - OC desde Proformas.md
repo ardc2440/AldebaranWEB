@@ -29,7 +29,7 @@ Uso: se ejecuta completa (regresión acumulada) al cierre del requerimiento. Cad
 | P16 | T9 | Parámetros de proformas | Administración > Proformas > Parámetros: Bodega Local > Guardar; volver a Zona Franca | SYSTEM_PARAMETERS = 1 y luego 2; registro en Track | OK |
 | P17 | T10 | Archivos de proforma protegidos | /externalimages/Proformas/… sin sesión | 404; solo se descarga por /proforma-files con rol | Pendiente (T14) |
 | P19 | O01 | Agrupación visual del costo | Reporte, consulta, crear/editar/confirmar OC | Grupo "Costo de la orden (cantidad solicitada × costo unitario)" con las 3 columnas; reporte con Valor referencias, Costos adicionales y Valor total OC; recibida aparte ("-" si no está confirmada) | OK 26/11 (OC 0000001512). Por bug de anchos de Radzen 4.34 con columnas agrupadas, en grillas el grupo se reemplazó por 3 columnas resaltadas (140px) y totales bajo la grilla; reporte conserva el grupo |
-| P18 | T11–T12 | Lectura e interpretación | Pruebas unitarias con las 6 muestras | Encabezado y líneas según "Prototipo lectura local de proformas - Resultados.md" | OK (Linux; OCR en Windows pendiente de Andrés) |
+| P18 | T11–T12 | Lectura e interpretación | Pruebas unitarias con las 6 muestras | Encabezado y líneas según "Prototipo lectura local de proformas - Resultados.md" | OK (Linux y Windows: 261 pruebas OK el 26/11, incluida la imagen con OCR) |
 
 ## Defectos y observaciones
 
