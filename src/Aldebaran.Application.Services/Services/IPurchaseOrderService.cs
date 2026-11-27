@@ -1,4 +1,4 @@
-﻿using Aldebaran.Application.Services.Models;
+using Aldebaran.Application.Services.Models;
 namespace Aldebaran.Application.Services
 {
     public interface IPurchaseOrderService
@@ -10,6 +10,10 @@ namespace Aldebaran.Application.Services
         Task<PurchaseOrder> AddAsync(PurchaseOrder purchaseOrder, CancellationToken ct = default);
         Task ConfirmAsync(int purchaseOrderId, PurchaseOrder purchaseOrder, int? approvalEmployeeId = null, string? approvalReason = null, CancellationToken ct = default);
         Task<int> UpdateAsync(int purchaseOrderId, PurchaseOrder purchaseOrder, Reason reason, IEnumerable<CustomerOrderAffectedByPurchaseOrderUpdate> ordersAffected, CancellationToken ct = default);
+
+        /// <summary>Ajuste de la OC desde una versión de proforma: modifica la OC y cierra la OC temporal en una sola transacción.</summary>
+        Task<int> UpdateFromProformaAsync(int purchaseOrderId, PurchaseOrder purchaseOrder, Reason reason, IEnumerable<CustomerOrderAffectedByPurchaseOrderUpdate> ordersAffected,
+                                          int temporaryPurchaseOrderId, int employeeId, IReadOnlyList<Aldebaran.DataAccess.Entities.TemporaryPurchaseOrderVariation> variations, CancellationToken ct = default);
         Task<IEnumerable<PurchaseOrder>> GetTransitByReferenceIdAsync(int referenceId, CancellationToken ct = default);
         Task<IEnumerable<CustomerOrderAffectedByPurchaseOrderUpdate>> GetAffectedCustomerOrders(int purchaseOrderId, DateTime newExpectedReceiptDate, IEnumerable<PurchaseOrderDetail> purchaseOrderDetails, CancellationToken ct = default);
         Task<IEnumerable<CustomerOrderAffectedByPurchaseOrderUpdate>> GetAffectedCustomerOrders(int purchaseOrderId, CancellationToken ct = default);

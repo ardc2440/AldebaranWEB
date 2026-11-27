@@ -169,27 +169,6 @@ namespace Aldebaran.DataAccess.Infraestructure.Repository.Proformas
                     .OrderBy(v => v.TemporaryPurchaseOrderVariationId).ToListAsync(ct), ct);
         }
 
-        public async Task CloseAdjustmentAsync(int temporaryPurchaseOrderId, int purchaseOrderId, int modifiedPurchaseOrderId, int employeeId, IReadOnlyList<TemporaryPurchaseOrderVariation> variations, CancellationToken ct = default)
-        {
-            await ExecuteCommandAsync(async dbContext =>
-            {
-                // ExecuteCommandAsync ya abre la transacción (TransactionScope): no se abre otra aquí.
-                var order = await dbContext.TemporaryPurchaseOrders.FirstOrDefaultAsync(o => o.TemporaryPurchaseOrderId == temporaryPurchaseOrderId, ct)
-                            ?? throw new KeyNotFoundException($"La orden de compra temporal {temporaryPurchaseOrderId} no existe.");
-                foreach (var variation in variations)
-                {
-                    variation.TemporaryPurchaseOrderId = temporaryPurchaseOrderId;
-                    dbContext.TemporaryPurchaseOrderVariations.Add(variation);
-                }
-                order.Status = "A";
-                order.PurchaseOrderId = purchaseOrderId;
-                order.ModifiedPurchaseOrderId = modifiedPurchaseOrderId;
-                order.ClosedByEmployeeId = employeeId;
-                order.ClosingDate = DateTime.Now;
-                await dbContext.SaveChangesAsync(ct);
-            }, ct);
-        }
-
         public async Task<IReadOnlyDictionary<int, (int TemporaryPurchaseOrderId, short VersionNumber)>> GetProformaModificationsAsync(IReadOnlyCollection<int> modifiedPurchaseOrderIds, CancellationToken ct = default)
         {
             if (modifiedPurchaseOrderIds.Count == 0)

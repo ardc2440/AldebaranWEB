@@ -32,7 +32,6 @@ namespace Aldebaran.Application.Services.Tests.Proformas
             public Task<IReadOnlyList<TemporaryPurchaseOrderVariation>> GetVariationsAsync(int temporaryPurchaseOrderId, CancellationToken ct = default) => Task.FromResult<IReadOnlyList<TemporaryPurchaseOrderVariation>>(Array.Empty<TemporaryPurchaseOrderVariation>());
             public Task<IReadOnlyDictionary<int, (int TemporaryPurchaseOrderId, short VersionNumber)>> GetProformaModificationsAsync(IReadOnlyCollection<int> modifiedPurchaseOrderIds, CancellationToken ct = default) =>
                 Task.FromResult<IReadOnlyDictionary<int, (int, short)>>(new Dictionary<int, (int, short)> { [10] = (7, 2) });
-            public Task CloseAdjustmentAsync(int temporaryPurchaseOrderId, int purchaseOrderId, int modifiedPurchaseOrderId, int employeeId, IReadOnlyList<TemporaryPurchaseOrderVariation> variations, CancellationToken ct = default) => Task.CompletedTask;
             public Task CloseAsync(int temporaryPurchaseOrderId, string status, int? purchaseOrderId, int employeeId, string? reason, CancellationToken ct = default) => Task.CompletedTask;
             public Task<int> AddAsync(TemporaryPurchaseOrder order, CancellationToken ct = default) => Task.FromResult(0);
             public Task<TemporaryPurchaseOrder?> FindAsync(int temporaryPurchaseOrderId, CancellationToken ct = default) => Task.FromResult<TemporaryPurchaseOrder?>(null);

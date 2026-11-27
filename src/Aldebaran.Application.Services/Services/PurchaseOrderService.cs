@@ -78,6 +78,16 @@ namespace Aldebaran.Application.Services
             return result;
         }
 
+        public async Task<int> UpdateFromProformaAsync(int purchaseOrderId, PurchaseOrder purchaseOrder, Reason reason, IEnumerable<CustomerOrderAffectedByPurchaseOrderUpdate> ordersAffected,
+                                                       int temporaryPurchaseOrderId, int employeeId, IReadOnlyList<Entities.TemporaryPurchaseOrderVariation> variations, CancellationToken ct = default)
+        {
+            ApplyTotalValue(purchaseOrder);
+            var entity = _mapper.Map<Entities.PurchaseOrder>(purchaseOrder) ?? throw new ArgumentNullException("Orden no puede ser nula.");
+            var mapReason = _mapper.Map<DataAccess.Infraestructure.Models.Reason>(reason);
+            var mapOrdersAffected = _mapper.Map<IEnumerable<Entities.CustomerOrderAffectedByPurchaseOrderUpdate>>(ordersAffected);
+            return await _repository.UpdateFromProformaAsync(purchaseOrderId, entity, mapReason, mapOrdersAffected, temporaryPurchaseOrderId, employeeId, variations, ct);
+        }
+
         public async Task<IEnumerable<PurchaseOrder>> GetTransitByReferenceIdAsync(int referenceId, CancellationToken ct = default)
         {
             var data = await _repository.GetTransitByReferenceIdAsync(referenceId, ct);
