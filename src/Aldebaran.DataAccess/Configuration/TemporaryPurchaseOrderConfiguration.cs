@@ -32,6 +32,8 @@ namespace Aldebaran.DataAccess.Configuration
             builder.Property(x => x.DifferenceAccepted).HasColumnName(@"DIFFERENCE_ACCEPTED").HasColumnType("bit").IsRequired();
             builder.Property(x => x.Status).HasColumnName(@"STATUS").HasColumnType("char(1)").IsUnicode(false).IsFixedLength().HasMaxLength(1).IsRequired();
             builder.Property(x => x.PurchaseOrderId).HasColumnName(@"PURCHASE_ORDER_ID").HasColumnType("int").IsRequired(false);
+            builder.Property(x => x.AdjustsPurchaseOrderId).HasColumnName(@"ADJUSTS_PURCHASE_ORDER_ID").HasColumnType("int").IsRequired(false);
+            builder.Property(x => x.VersionNumber).HasColumnName(@"VERSION_NUMBER").HasColumnType("smallint").IsRequired();
             builder.Property(x => x.EmployeeId).HasColumnName(@"EMPLOYEE_ID").HasColumnType("int").IsRequired();
             builder.Property(x => x.CreationDate).HasColumnName(@"CREATION_DATE").HasColumnType("datetime").IsRequired();
             builder.Property(x => x.ClosedByEmployeeId).HasColumnName(@"CLOSED_BY_EMPLOYEE_ID").HasColumnType("int").IsRequired(false);
@@ -39,6 +41,24 @@ namespace Aldebaran.DataAccess.Configuration
             builder.Property(x => x.ClosingReason).HasColumnName(@"CLOSING_REASON").HasColumnType("varchar(250)").IsUnicode(false).HasMaxLength(250).IsRequired(false);
             builder.HasOne(x => x.Provider).WithMany().HasForeignKey(x => x.ProviderId).HasConstraintName("FK_TEMPORARY_PURCHASE_ORDERS_PROVIDER");
             builder.HasOne(x => x.PurchaseOrder).WithMany().HasForeignKey(x => x.PurchaseOrderId).HasConstraintName("FK_TEMPORARY_PURCHASE_ORDERS_PURCHASE_ORDER");
+        }
+    }
+
+    public class TemporaryPurchaseOrderVariationConfiguration : IEntityTypeConfiguration<TemporaryPurchaseOrderVariation>
+    {
+        public void Configure(EntityTypeBuilder<TemporaryPurchaseOrderVariation> builder)
+        {
+            builder.ToTable("TEMPORARY_PURCHASE_ORDER_VARIATIONS", "dbo");
+            builder.HasKey(x => x.TemporaryPurchaseOrderVariationId).HasName("PK_TEMPORARY_PURCHASE_ORDER_VARIATIONS");
+            builder.Property(x => x.TemporaryPurchaseOrderVariationId).HasColumnName(@"TEMPORARY_PURCHASE_ORDER_VARIATION_ID").HasColumnType("int").IsRequired().ValueGeneratedOnAdd().UseIdentityColumn();
+            builder.Property(x => x.TemporaryPurchaseOrderId).HasColumnName(@"TEMPORARY_PURCHASE_ORDER_ID").HasColumnType("int").IsRequired();
+            builder.Property(x => x.VariationType).HasColumnName(@"VARIATION_TYPE").HasColumnType("char(1)").IsUnicode(false).IsFixedLength().HasMaxLength(1).IsRequired();
+            builder.Property(x => x.ReferenceId).HasColumnName(@"REFERENCE_ID").HasColumnType("int").IsRequired(false);
+            builder.Property(x => x.PreviousQuantity).HasColumnName(@"PREVIOUS_QUANTITY").HasColumnType("int").IsRequired(false);
+            builder.Property(x => x.NewQuantity).HasColumnName(@"NEW_QUANTITY").HasColumnType("int").IsRequired(false);
+            builder.Property(x => x.PreviousValue).HasColumnName(@"PREVIOUS_VALUE").HasColumnType("decimal(18,8)").HasPrecision(18, 8).IsRequired(false);
+            builder.Property(x => x.NewValue).HasColumnName(@"NEW_VALUE").HasColumnType("decimal(18,8)").HasPrecision(18, 8).IsRequired(false);
+            builder.HasOne<TemporaryPurchaseOrder>().WithMany(o => o.Variations).HasForeignKey(x => x.TemporaryPurchaseOrderId).HasConstraintName("FK_TEMPORARY_PURCHASE_ORDER_VARIATIONS_ORDER");
         }
     }
 

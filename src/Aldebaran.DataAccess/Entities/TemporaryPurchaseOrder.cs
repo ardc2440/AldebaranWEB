@@ -31,6 +31,10 @@ namespace Aldebaran.DataAccess.Entities
         /// <summary>P = Pendiente, A = Aprobada (convertida en OC), D = Descartada.</summary>
         public string Status { get; set; } = "P";
         public int? PurchaseOrderId { get; set; }
+        /// <summary>Versión de ajuste: la OC en tránsito que ajusta esta proforma modificada (null = carga inicial).</summary>
+        public int? AdjustsPurchaseOrderId { get; set; }
+        /// <summary>1 = carga inicial; 2, 3... = ajustes.</summary>
+        public short VersionNumber { get; set; } = 1;
         public int EmployeeId { get; set; }
         public DateTime CreationDate { get; set; }
         public int? ClosedByEmployeeId { get; set; }
@@ -38,6 +42,7 @@ namespace Aldebaran.DataAccess.Entities
         public string? ClosingReason { get; set; }
         public Provider? Provider { get; set; }
         public PurchaseOrder? PurchaseOrder { get; set; }
+        public ICollection<TemporaryPurchaseOrderVariation> Variations { get; set; } = new List<TemporaryPurchaseOrderVariation>();
         public ICollection<TemporaryPurchaseOrderDetail> Details { get; set; } = new List<TemporaryPurchaseOrderDetail>();
     }
 }
