@@ -345,6 +345,7 @@ namespace Aldebaran.Web.Extensions
             services.AddTransient<Aldebaran.Application.Services.Proformas.ITemporaryPurchaseOrderService, Aldebaran.Application.Services.Proformas.TemporaryPurchaseOrderService>();
             services.AddTransient<Aldebaran.Application.Services.Proformas.IProformaReviewService, Aldebaran.Application.Services.Proformas.ProformaReviewService>();
             services.AddTransient<Aldebaran.Application.Services.Proformas.IProformaApprovalService, Aldebaran.Application.Services.Proformas.ProformaApprovalService>();
+            services.AddTransient<Aldebaran.Application.Services.Proformas.IProformaDictionaryService, Aldebaran.Application.Services.Proformas.ProformaDictionaryService>();
             services.AddTransient<Aldebaran.DataAccess.Infraestructure.Repository.Proformas.ITemporaryPurchaseOrderRepository, Aldebaran.DataAccess.Infraestructure.Repository.Proformas.TemporaryPurchaseOrderRepository>();
             services.AddTransient<Aldebaran.DataAccess.Infraestructure.Repository.Proformas.IProformaCatalogRepository, Aldebaran.DataAccess.Infraestructure.Repository.Proformas.ProformaCatalogRepository>();
             services.AddTransient<Aldebaran.Application.Services.Proformas.IProformaFileStorage, Aldebaran.Web.Services.Proformas.ProformaFileStorage>();

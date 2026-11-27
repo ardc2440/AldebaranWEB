@@ -1,0 +1,61 @@
+@page "/proforma-dictionary"
+@attribute [Authorize(Roles = "Administrador,Cargar proformas")]
+@using Aldebaran.Application.Services.Models.Proformas
+@using Aldebaran.Web.Resources.LocalizedControls
+
+<PageTitle>Diccionario de colores</PageTitle>
+
+<RadzenStack>
+    <RadzenText Text="Diccionario de colores" TextStyle="TextStyle.H4" TagName="TagName.H1" style="margin: 0" />
+    <RadzenText TextStyle="TextStyle.Body2">
+        Equivalencias entre el término que trae la proforma (color, material o variante, normalmente en inglés) y el nombre de la referencia en Aldebaran.
+        Un término puede tener varios nombres (white → Blanco, Blanca). Se usan al cargar una proforma; también se agregan desde la revisión de una línea.
+    </RadzenText>
+    <RadzenAlert Shade="Shade.Lighter" Variant="Variant.Flat" Size="AlertSize.Small" AlertStyle="AlertStyle.Danger" @bind-Visible="@IsErrorVisible">@Error</RadzenAlert>
+
+    <RadzenFieldset Text="@(Entry.Id == 0 ? "Nueva equivalencia" : "Modificar equivalencia")">
+        <RadzenTemplateForm TItem="ProformaDictionaryEntry" Data="@Entry" Submit="@SaveAsync">
+            <RadzenRow AlignItems="AlignItems.End">
+                <RadzenColumn Size="12" SizeMD="4">
+                    <RadzenFormField Text="Término de la proforma" Variant="Variant.Text" Style="width: 100%">
+                        <ChildContent><RadzenTextBox @bind-Value="@Entry.SourceTerm" Name="SourceTerm" MaxLength="50" style="width: 100%" /></ChildContent>
+                        <Helper><RadzenRequiredValidator Component="SourceTerm" Text="El término es requerido" /></Helper>
+                    </RadzenFormField>
+                </RadzenColumn>
+                <RadzenColumn Size="12" SizeMD="4">
+                    <RadzenFormField Text="Nombre de la referencia en Aldebaran" Variant="Variant.Text" Style="width: 100%">
+                        <ChildContent><RadzenTextBox @bind-Value="@Entry.ReferenceName" Name="ReferenceName" MaxLength="50" style="width: 100%" /></ChildContent>
+                        <Helper><RadzenRequiredValidator Component="ReferenceName" Text="El nombre es requerido" /></Helper>
+                    </RadzenFormField>
+                </RadzenColumn>
+                <RadzenColumn Size="6" SizeMD="1">
+                    <RadzenStack Orientation="Orientation.Horizontal" AlignItems="AlignItems.Center">
+                        <RadzenCheckBox @bind-Value="@Entry.IsActive" Name="IsActive" />
+                        <RadzenLabel Text="Activo" Component="IsActive" />
+                    </RadzenStack>
+                </RadzenColumn>
+                <RadzenColumn Size="6" SizeMD="3">
+                    <RadzenStack Orientation="Orientation.Horizontal">
+                        <RadzenButton ButtonType="ButtonType.Submit" Icon="save" Text="Guardar" IsBusy="@IsSaving" BusyText="Guardando..." />
+                        <RadzenButton Text="Nuevo" ButtonStyle="ButtonStyle.Light" Visible="@(Entry.Id != 0)" Click="@(() => Entry = new())" />
+                    </RadzenStack>
+                </RadzenColumn>
+            </RadzenRow>
+        </RadzenTemplateForm>
+    </RadzenFieldset>
+
+    <LocalizedDataGrid TItem="ProformaDictionaryEntry" Data="@Entries" IsLoading="@IsLoading" AllowPaging="true" PageSize="20" ShowPagingSummary="true"
+                       AllowSorting="true" AllowFiltering="true" FilterMode="FilterMode.Simple" FilterCaseSensitivity="FilterCaseSensitivity.CaseInsensitive" Density="Density.Compact">
+        <Columns>
+            <RadzenDataGridColumn TItem="ProformaDictionaryEntry" Width="60px" Sortable="false" Filterable="false">
+                <Template Context="e"><RadzenButton Icon="edit" ButtonStyle="ButtonStyle.Light" Size="ButtonSize.Small" Click="@(() => Select(e))" /></Template>
+            </RadzenDataGridColumn>
+            <RadzenDataGridColumn TItem="ProformaDictionaryEntry" Property="SourceTerm" Title="Término de la proforma" />
+            <RadzenDataGridColumn TItem="ProformaDictionaryEntry" Property="ReferenceName" Title="Nombre de la referencia" />
+            <RadzenDataGridColumn TItem="ProformaDictionaryEntry" Property="IsActive" Title="Activo" Width="100px">
+                <Template Context="e">@(e.IsActive ? "Sí" : "No")</Template>
+            </RadzenDataGridColumn>
+            <RadzenDataGridColumn TItem="ProformaDictionaryEntry" Property="CreationDate" Title="Creado" FormatString="{0:dd/MM/yyyy}" Width="120px" Filterable="false" />
+        </Columns>
+    </LocalizedDataGrid>
+</RadzenStack>

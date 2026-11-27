@@ -52,6 +52,32 @@ namespace Aldebaran.DataAccess.Infraestructure.Repository.Proformas
                     .FirstOrDefaultAsync(r => r.ReferenceId == referenceId, ct), ct);
         }
 
+        public async Task<IReadOnlyList<ProformaReferenceDictionary>> GetDictionaryAsync(CancellationToken ct = default)
+        {
+            return await ExecuteQueryAsync(async dbContext =>
+                await dbContext.ProformaReferenceDictionaries.AsNoTracking().OrderBy(d => d.SourceTerm).ThenBy(d => d.ReferenceName).ToListAsync(ct), ct);
+        }
+
+        public async Task<bool> ExistsActiveDictionaryEntryAsync(string sourceTerm, string referenceName, int? excludeId, CancellationToken ct = default)
+        {
+            return await ExecuteQueryAsync(async dbContext =>
+                await dbContext.ProformaReferenceDictionaries.AsNoTracking()
+                    .AnyAsync(d => d.IsActive && d.SourceTerm == sourceTerm && d.ReferenceName == referenceName && d.ProformaReferenceDictionaryId != excludeId, ct), ct);
+        }
+
+        public async Task UpdateDictionaryEntryAsync(int id, string sourceTerm, string referenceName, bool isActive, CancellationToken ct = default)
+        {
+            await ExecuteCommandAsync(async dbContext =>
+            {
+                var entry = await dbContext.ProformaReferenceDictionaries.FirstOrDefaultAsync(d => d.ProformaReferenceDictionaryId == id, ct)
+                            ?? throw new KeyNotFoundException("La equivalencia no existe.");
+                entry.SourceTerm = sourceTerm;
+                entry.ReferenceName = referenceName;
+                entry.IsActive = isActive;
+                await dbContext.SaveChangesAsync(ct);
+            }, ct);
+        }
+
         public async Task AddDictionaryEntryAsync(string sourceTerm, string referenceName, CancellationToken ct = default)
         {
             await ExecuteCommandAsync(async dbContext =>

@@ -22,5 +22,14 @@ namespace Aldebaran.DataAccess.Infraestructure.Repository.Proformas
 
         /// <summary>Agrega una equivalencia activa al diccionario si no existe.</summary>
         Task AddDictionaryEntryAsync(string sourceTerm, string referenceName, CancellationToken ct = default);
+
+        /// <summary>Todas las equivalencias del diccionario (activas e inactivas).</summary>
+        Task<IReadOnlyList<ProformaReferenceDictionary>> GetDictionaryAsync(CancellationToken ct = default);
+
+        /// <summary>Existe otra equivalencia activa igual (para no duplicar).</summary>
+        Task<bool> ExistsActiveDictionaryEntryAsync(string sourceTerm, string referenceName, int? excludeId, CancellationToken ct = default);
+
+        /// <summary>Cambia término, nombre y estado de una equivalencia.</summary>
+        Task UpdateDictionaryEntryAsync(int id, string sourceTerm, string referenceName, bool isActive, CancellationToken ct = default);
     }
 }

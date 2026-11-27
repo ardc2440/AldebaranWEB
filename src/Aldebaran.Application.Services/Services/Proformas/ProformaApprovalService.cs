@@ -113,6 +113,9 @@ namespace Aldebaran.Application.Services.Proformas
             var catalogReference = reference == null ? null
                 : new ProformaCatalogReference(reference.ReferenceId, reference.ReferenceName, reference.IsActive, providerId == null || reference.ProviderReferences.Any(p => p.ProviderId == providerId));
             var (status, note) = ProformaLineReviewRules.Evaluate(new ProformaLineReviewInput(catalogReference, reference?.Item.IsActive ?? true, detail.RequestedQuantity, detail.UnitCost, false));
+            // Línea sin referencia que el usuario no ha tocado: se conserva la alerta de la carga (dice qué texto no se identificó).
+            if (detail.ReferenceId == null && !detail.IsUserModified && !string.IsNullOrEmpty(detail.StatusNote) && status != ProformaLineStatus.Blocked)
+                note = detail.StatusNote;
             if (detail.WarehouseId == null)
             {
                 status = status == ProformaLineStatus.Identified ? ProformaLineStatus.ToReview : status;

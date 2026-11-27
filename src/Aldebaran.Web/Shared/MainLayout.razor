@@ -71,6 +71,7 @@
                     <RadzenPanelMenuItem Text="Homologaciones" Path="competitor-homologations" />
                 </RadzenPanelMenuItem>
                 <RadzenPanelMenuItem Text="Proformas" Icon="description" Visible="@Security.IsInRole("Administrador", "Cargar proformas")">
+                    <RadzenPanelMenuItem Text="Diccionario de colores" Path="proforma-dictionary" />
                     <RadzenPanelMenuItem Text="Parámetros" Path="proforma-settings" />
                 </RadzenPanelMenuItem>
                 @if (Security.IsInRole("Administrador", "Administración de tolerancias de ajustes en órdenes de compra"))
