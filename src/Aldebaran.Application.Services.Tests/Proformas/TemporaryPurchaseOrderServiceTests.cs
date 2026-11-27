@@ -1,0 +1,59 @@
+using Aldebaran.Application.Services.Models.Proformas;
+using Aldebaran.Application.Services.Proformas;
+using Aldebaran.DataAccess.Entities;
+using Aldebaran.DataAccess.Infraestructure.Repository.Proformas;
+using Xunit;
+
+namespace Aldebaran.Application.Services.Tests.Proformas
+{
+    /// <summary>T15a: consulta de proformas cargadas.</summary>
+    public class TemporaryPurchaseOrderServiceTests
+    {
+        private sealed class FakeRepository : ITemporaryPurchaseOrderRepository
+        {
+            public (string? Status, DateTime? From, DateTime? To) LastSearch;
+            public IReadOnlyList<TemporaryPurchaseOrderRow> Rows = Array.Empty<TemporaryPurchaseOrderRow>();
+
+            public Task<IReadOnlyList<TemporaryPurchaseOrderRow>> SearchAsync(string? status, DateTime? from, DateTime? toExclusive, CancellationToken ct = default)
+            {
+                LastSearch = (status, from, toExclusive);
+                return Task.FromResult(Rows);
+            }
+
+            public Task<bool> ExistsActiveAsync(int providerId, string proformaNumber, CancellationToken ct = default) => Task.FromResult(false);
+            public Task<int> AddAsync(TemporaryPurchaseOrder order, CancellationToken ct = default) => Task.FromResult(0);
+            public Task<TemporaryPurchaseOrder?> FindAsync(int temporaryPurchaseOrderId, CancellationToken ct = default) => Task.FromResult<TemporaryPurchaseOrder?>(null);
+        }
+
+        private readonly FakeRepository _repository = new();
+        private TemporaryPurchaseOrderService Service => new(_repository);
+
+        [Fact]
+        public async Task Todas_NoFiltraPorEstado_YHastaIncluyeElDia()
+        {
+            await Service.SearchAsync(new TemporaryPurchaseOrderFilter { Status = "T", CreationFrom = new DateTime(2026, 11, 1, 15, 0, 0), CreationTo = new DateTime(2026, 11, 26) });
+            Assert.Equal((null, new DateTime(2026, 11, 1), new DateTime(2026, 11, 27)), _repository.LastSearch);
+        }
+
+        [Fact]
+        public async Task PorDefecto_SoloPendientes()
+        {
+            await Service.SearchAsync(new TemporaryPurchaseOrderFilter());
+            Assert.Equal(("P", (DateTime?)null, (DateTime?)null), _repository.LastSearch);
+        }
+
+        [Fact]
+        public async Task FechaInicialMayor_Error() =>
+            await Assert.ThrowsAsync<ArgumentException>(() => Service.SearchAsync(new TemporaryPurchaseOrderFilter { CreationFrom = new DateTime(2026, 11, 2), CreationTo = new DateTime(2026, 11, 1) }));
+
+        [Fact]
+        public async Task ConteoDeLineasPorEstado()
+        {
+            _repository.Rows = new[] { new TemporaryPurchaseOrderRow { TemporaryPurchaseOrderId = 5, Status = "P", FileName = "f", OriginalFileName = "o",
+                LineCounts = new Dictionary<string, int> { ["I"] = 11, ["R"] = 5, ["B"] = 1, ["X"] = 2 } } };
+            var row = Assert.Single(await Service.SearchAsync(new TemporaryPurchaseOrderFilter()));
+            Assert.Equal((11, 5, 0, 1, 2, 6), (row.IdentifiedLines, row.ToReviewLines, row.NotFoundLines, row.BlockedLines, row.ExcludedLines, row.PendingLines));
+            Assert.Equal("Pendiente", row.StatusText);
+        }
+    }
+}

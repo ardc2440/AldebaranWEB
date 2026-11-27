@@ -1,0 +1,84 @@
+@page "/proforma-orders"
+@attribute [Authorize(Roles = "Administrador,Cargar proformas,Aprobar órdenes de compra temporales")]
+@using Aldebaran.Application.Services.Models.Proformas
+@using Aldebaran.Web.Resources.LocalizedControls
+
+<PageTitle>Proformas cargadas</PageTitle>
+
+<RadzenStack>
+    <RadzenRow AlignItems="AlignItems.Center">
+        <RadzenColumn Size="12" SizeMD="6">
+            <RadzenText Text="Proformas cargadas" TextStyle="TextStyle.H4" TagName="TagName.H1" style="margin: 0" />
+        </RadzenColumn>
+        <RadzenColumn Size="12" SizeMD="6">
+            <RadzenStack Orientation="Orientation.Horizontal" AlignItems="AlignItems.Center" JustifyContent="JustifyContent.End">
+                <RadzenButton Icon="upload_file" Text="Cargar proforma" Visible="@CanLoad" Click="@OpenLoadDialogAsync" />
+            </RadzenStack>
+        </RadzenColumn>
+    </RadzenRow>
+    <RadzenAlert Shade="Shade.Lighter" Variant="Variant.Flat" Size="AlertSize.Small" AlertStyle="AlertStyle.Danger" @bind-Visible="@IsErrorVisible">
+        @Error
+    </RadzenAlert>
+    <RadzenRow AlignItems="AlignItems.End">
+        <RadzenColumn Size="12" SizeMD="3">
+            <RadzenFormField Text="Estado" Variant="Variant.Text" Style="width: 100%">
+                <RadzenDropDown Data="@StatusOptions" TextProperty="Text" ValueProperty="Value" @bind-Value="@Filter.Status" AllowClear="false" style="width: 100%" />
+            </RadzenFormField>
+        </RadzenColumn>
+        <RadzenColumn Size="6" SizeMD="3">
+            <RadzenFormField Text="Cargada desde" Variant="Variant.Text" Style="width: 100%">
+                <RadzenDatePicker TValue="DateTime?" @bind-Value="@Filter.CreationFrom" DateFormat="dd/MM/yyyy" AllowClear="true" style="width: 100%" />
+            </RadzenFormField>
+        </RadzenColumn>
+        <RadzenColumn Size="6" SizeMD="3">
+            <RadzenFormField Text="Cargada hasta" Variant="Variant.Text" Style="width: 100%">
+                <RadzenDatePicker TValue="DateTime?" @bind-Value="@Filter.CreationTo" DateFormat="dd/MM/yyyy" AllowClear="true" style="width: 100%" />
+            </RadzenFormField>
+        </RadzenColumn>
+        <RadzenColumn Size="12" SizeMD="3">
+            <RadzenButton Icon="search" Text="Consultar" Variant="Variant.Flat" BusyText="Consultando..." IsBusy="@IsLoading" Click="@SearchAsync" />
+        </RadzenColumn>
+    </RadzenRow>
+
+    <LocalizedDataGrid TItem="TemporaryPurchaseOrderSummary" Data="@Orders" IsLoading="@IsLoading" AllowPaging="true" PageSize="20" ShowPagingSummary="true"
+                       AllowSorting="true" AllowFiltering="true" FilterMode="FilterMode.Simple" FilterCaseSensitivity="FilterCaseSensitivity.CaseInsensitive" Density="Density.Compact">
+        <Columns>
+            <RadzenDataGridColumn TItem="TemporaryPurchaseOrderSummary" Property="TemporaryPurchaseOrderId" Title="N°" Width="80px" />
+            <RadzenDataGridColumn TItem="TemporaryPurchaseOrderSummary" Property="ProviderName" Title="Proveedor" Width="260px">
+                <Template Context="o">@(o.ProviderName ?? "No identificado")</Template>
+            </RadzenDataGridColumn>
+            <RadzenDataGridColumn TItem="TemporaryPurchaseOrderSummary" Property="ProformaNumber" Title="Proforma" Width="140px">
+                <Template Context="o">@(o.ProformaNumber ?? "-")</Template>
+            </RadzenDataGridColumn>
+            <RadzenDataGridColumn TItem="TemporaryPurchaseOrderSummary" Property="ProformaDate" Title="Fecha proforma" FormatString="{0:dd/MM/yyyy}" Width="120px" Filterable="false" />
+            <RadzenDataGridColumn TItem="TemporaryPurchaseOrderSummary" Property="OriginalFileName" Title="Archivo" Width="200px">
+                <Template Context="o">
+                    <RadzenLink Path="@($"proforma-files/{Uri.EscapeDataString(o.FileName)}")" Target="_blank" Text="@o.OriginalFileName" />
+                </Template>
+            </RadzenDataGridColumn>
+            <RadzenDataGridColumn TItem="TemporaryPurchaseOrderSummary" Property="CreationDate" Title="Cargada" FormatString="{0:dd/MM/yyyy HH:mm}" Width="140px" Filterable="false" />
+            <RadzenDataGridColumn TItem="TemporaryPurchaseOrderSummary" Property="EmployeeName" Title="Cargada por" Width="180px" />
+            <RadzenDataGridColumn TItem="TemporaryPurchaseOrderSummary" Property="StatusText" Title="Estado" Width="120px" Filterable="false">
+                <Template Context="o"><RadzenBadge BadgeStyle="@StatusStyle(o.Status)" Text="@o.StatusText" /></Template>
+            </RadzenDataGridColumn>
+            <RadzenDataGridColumn TItem="TemporaryPurchaseOrderSummary" Title="Líneas" Width="210px" Filterable="false" Sortable="false">
+                <Template Context="o">
+                    <span title="Identificadas">@o.IdentifiedLines ✔</span>
+                    @if (o.PendingLines > 0)
+                    {
+                        <span style="margin-left: 8px; color: var(--rz-warning-dark)" title="Por revisar, no encontradas o bloqueadas">@o.PendingLines con alerta</span>
+                    }
+                    @if (o.ExcludedLines > 0)
+                    {
+                        <span style="margin-left: 8px" title="Excluidas">@o.ExcludedLines excl.</span>
+                    }
+                </Template>
+            </RadzenDataGridColumn>
+            <RadzenDataGridColumn TItem="TemporaryPurchaseOrderSummary" Property="ProformaTotal" Title="Total leído" FormatString="{0:N4}" TextAlign="TextAlign.Right" Width="130px" Filterable="false" />
+            <RadzenDataGridColumn TItem="TemporaryPurchaseOrderSummary" Property="TotalValue" Title="Total calculado" FormatString="{0:N4}" TextAlign="TextAlign.Right" Width="130px" Filterable="false" />
+            <RadzenDataGridColumn TItem="TemporaryPurchaseOrderSummary" Property="PurchaseOrderNumber" Title="OC" Width="120px">
+                <Template Context="o">@(o.PurchaseOrderNumber ?? "-")</Template>
+            </RadzenDataGridColumn>
+        </Columns>
+    </LocalizedDataGrid>
+</RadzenStack>

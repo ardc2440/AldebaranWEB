@@ -12,5 +12,8 @@ namespace Aldebaran.DataAccess.Infraestructure.Repository.Proformas
 
         /// <summary>OC temporal con su proveedor y detalle (referencia y artículo), o null.</summary>
         Task<TemporaryPurchaseOrder?> FindAsync(int temporaryPurchaseOrderId, CancellationToken ct = default);
+
+        /// <summary>OC temporales por estado (null = todos) y fecha de cargue [desde, hasta), las más recientes primero.</summary>
+        Task<IReadOnlyList<TemporaryPurchaseOrderRow>> SearchAsync(string? status, DateTime? from, DateTime? toExclusive, CancellationToken ct = default);
     }
 }
