@@ -173,7 +173,7 @@ namespace Aldebaran.DataAccess.Infraestructure.Repository.Proformas
         {
             await ExecuteCommandAsync(async dbContext =>
             {
-                await using var transaction = await dbContext.Database.BeginTransactionAsync(ct);
+                // ExecuteCommandAsync ya abre la transacción (TransactionScope): no se abre otra aquí.
                 var order = await dbContext.TemporaryPurchaseOrders.FirstOrDefaultAsync(o => o.TemporaryPurchaseOrderId == temporaryPurchaseOrderId, ct)
                             ?? throw new KeyNotFoundException($"La orden de compra temporal {temporaryPurchaseOrderId} no existe.");
                 foreach (var variation in variations)
@@ -187,7 +187,6 @@ namespace Aldebaran.DataAccess.Infraestructure.Repository.Proformas
                 order.ClosedByEmployeeId = employeeId;
                 order.ClosingDate = DateTime.Now;
                 await dbContext.SaveChangesAsync(ct);
-                await transaction.CommitAsync(ct);
             }, ct);
         }
 
