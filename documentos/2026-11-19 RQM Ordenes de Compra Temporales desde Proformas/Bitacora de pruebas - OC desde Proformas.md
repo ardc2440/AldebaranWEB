@@ -12,7 +12,7 @@ Uso: se ejecuta completa (regresión acumulada) al cierre del requerimiento. Cad
 | # | Tarea | Caso | Pasos | Resultado esperado | Ejec. 1 (2026-11-26) |
 |---|---|---|---|---|---|
 | P01 | T4 | Costo obligatorio | Nueva OC > Nueva referencia con costo 0 > Guardar | "Costo unitario es requerido y debe ser mayor a cero"; no agrega la referencia | OK |
-| P02 | T4 | Costo con más de 4 decimales | Costo 0,29123, cantidad 1.000 > Guardar | Se acepta; se ve 0,2912; BD UNIT_COST = 0,29123; total 291,23 | Pendiente re-prueba (D01) |
+| P02 | T4 | Costo con más de 4 decimales | Costo 0,29123, cantidad 1.000 > Guardar | Se acepta; se ve 0,2912; BD UNIT_COST = 0,29123; total 291,23 | OK 26/11 (OC 0000001512: BD 0,29123000, total 291,2300) |
 | P03 | T4/T6 | Grilla de crear OC | Costo 0,2912, cantidad 1.000 | Columnas Costo unitario 0,2912 y Costo total 291,2000; Total al pie 291,2000 | OK |
 | P04 | T3 | Total guardado al crear | Guardar la OC (0000001511) | TOTAL_VALUE = 291,2 y UNIT_COST = 0,2912 en BD; ADDITIONAL_COST = 0 | OK |
 | P05 | T5 | Editar costo y cantidad | Editar OC > referencia: cantidad 2.000, costo 0,35 > Guardar con motivo | Grilla 700,0000; BD TOTAL_VALUE = 700, UNIT_COST = 0,35 | OK |
@@ -28,7 +28,7 @@ Uso: se ejecuta completa (regresión acumulada) al cierre del requerimiento. Cad
 | P15 | T7 | Reporte PDF e impresión | Acciones > PDF / Imprimir | Mismos datos; nombre de la referencia legible | Pendiente (Andrés) |
 | P16 | T9 | Parámetros de proformas | Administración > Proformas > Parámetros: Bodega Local > Guardar; volver a Zona Franca | SYSTEM_PARAMETERS = 1 y luego 2; registro en Track | OK |
 | P17 | T10 | Archivos de proforma protegidos | /externalimages/Proformas/… sin sesión | 404; solo se descarga por /proforma-files con rol | Pendiente (T14) |
-| P19 | O01 | Agrupación visual del costo | Reporte, consulta, crear/editar/confirmar OC | Grupo "Costo de la orden (cantidad solicitada × costo unitario)" con las 3 columnas; reporte con Valor referencias, Costos adicionales y Valor total OC; recibida aparte ("-" si no está confirmada) | Pendiente re-prueba |
+| P19 | O01 | Agrupación visual del costo | Reporte, consulta, crear/editar/confirmar OC | Grupo "Costo de la orden (cantidad solicitada × costo unitario)" con las 3 columnas; reporte con Valor referencias, Costos adicionales y Valor total OC; recibida aparte ("-" si no está confirmada) | OK 26/11 (OC 0000001512). Por bug de anchos de Radzen 4.34 con columnas agrupadas, en grillas el grupo se reemplazó por 3 columnas resaltadas (140px) y totales bajo la grilla; reporte conserva el grupo |
 | P18 | T11–T12 | Lectura e interpretación | Pruebas unitarias con las 6 muestras | Encabezado y líneas según "Prototipo lectura local de proformas - Resultados.md" | OK (Linux; OCR en Windows pendiente de Andrés) |
 
 ## Defectos y observaciones
