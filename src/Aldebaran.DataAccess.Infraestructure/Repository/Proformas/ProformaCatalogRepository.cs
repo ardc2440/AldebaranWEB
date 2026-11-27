@@ -33,5 +33,34 @@ namespace Aldebaran.DataAccess.Infraestructure.Repository.Proformas
                 await dbContext.Providers.AsNoTracking().Select(p => new { p.ProviderId, p.ProviderName }).ToListAsync(ct), ct);
             return providers.Select(p => (p.ProviderId, p.ProviderName)).ToList();
         }
+
+        public async Task<IReadOnlyList<ItemReference>> GetProviderReferencesAsync(int providerId, CancellationToken ct = default)
+        {
+            return await ExecuteQueryAsync(async dbContext =>
+                await dbContext.ItemReferences.AsNoTracking()
+                    .Where(r => r.ProviderReferences.Any(p => p.ProviderId == providerId))
+                    .Include(r => r.Item)
+                    .OrderBy(r => r.Item.InternalReference).ThenBy(r => r.ReferenceName)
+                    .ToListAsync(ct), ct);
+        }
+
+        public async Task<ItemReference?> FindReferenceAsync(int referenceId, CancellationToken ct = default)
+        {
+            return await ExecuteQueryAsync(async dbContext =>
+                await dbContext.ItemReferences.AsNoTracking()
+                    .Include(r => r.Item).Include(r => r.ProviderReferences)
+                    .FirstOrDefaultAsync(r => r.ReferenceId == referenceId, ct), ct);
+        }
+
+        public async Task AddDictionaryEntryAsync(string sourceTerm, string referenceName, CancellationToken ct = default)
+        {
+            await ExecuteCommandAsync(async dbContext =>
+            {
+                if (await dbContext.ProformaReferenceDictionaries.AnyAsync(d => d.IsActive && d.SourceTerm == sourceTerm && d.ReferenceName == referenceName, ct))
+                    return;
+                dbContext.ProformaReferenceDictionaries.Add(new ProformaReferenceDictionary { SourceTerm = sourceTerm, ReferenceName = referenceName, IsActive = true, CreationDate = DateTime.Now });
+                await dbContext.SaveChangesAsync(ct);
+            }, ct);
+        }
     }
 }

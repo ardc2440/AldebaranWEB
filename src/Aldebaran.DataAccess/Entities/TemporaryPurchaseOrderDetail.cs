@@ -25,6 +25,7 @@ namespace Aldebaran.DataAccess.Entities
         public string LineStatus { get; set; } = null!;
         public string? StatusNote { get; set; }
         public bool IsAddedByUser { get; set; }
+        public bool IsUserModified { get; set; }
         public TemporaryPurchaseOrder TemporaryPurchaseOrder { get; set; } = null!;
         public ItemReference? ItemReference { get; set; }
     }

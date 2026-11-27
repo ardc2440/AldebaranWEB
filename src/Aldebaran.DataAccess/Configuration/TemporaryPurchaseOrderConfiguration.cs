@@ -64,6 +64,7 @@ namespace Aldebaran.DataAccess.Configuration
             builder.Property(x => x.UnitCost).HasColumnName(@"UNIT_COST").HasColumnType("decimal(18,8)").HasPrecision(18, 8).IsRequired(false);
             builder.Property(x => x.LineStatus).HasColumnName(@"LINE_STATUS").HasColumnType("char(1)").IsUnicode(false).IsFixedLength().HasMaxLength(1).IsRequired();
             builder.Property(x => x.StatusNote).HasColumnName(@"STATUS_NOTE").HasColumnType("nvarchar(500)").HasMaxLength(500).IsRequired(false);
+            builder.Property(x => x.IsUserModified).HasColumnName(@"IS_USER_MODIFIED").HasColumnType("bit").IsRequired();
             builder.Property(x => x.IsAddedByUser).HasColumnName(@"IS_ADDED_BY_USER").HasColumnType("bit").IsRequired();
             builder.HasOne(x => x.TemporaryPurchaseOrder).WithMany(x => x.Details).HasForeignKey(x => x.TemporaryPurchaseOrderId).HasConstraintName("FK_TEMPORARY_PURCHASE_ORDER_DETAILS_ORDER");
             builder.HasOne(x => x.ItemReference).WithMany().HasForeignKey(x => x.ReferenceId).HasConstraintName("FK_TEMPORARY_PURCHASE_ORDER_DETAILS_REFERENCE");

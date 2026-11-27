@@ -13,5 +13,14 @@ namespace Aldebaran.DataAccess.Infraestructure.Repository.Proformas
 
         /// <summary>Proveedores (identificador y nombre) para detectar el proveedor de la proforma.</summary>
         Task<IReadOnlyList<(int ProviderId, string ProviderName)>> GetProvidersAsync(CancellationToken ct = default);
+
+        /// <summary>Referencias asociadas al proveedor, con su artículo.</summary>
+        Task<IReadOnlyList<ItemReference>> GetProviderReferencesAsync(int providerId, CancellationToken ct = default);
+
+        /// <summary>Referencia con su artículo y proveedores, o null.</summary>
+        Task<ItemReference?> FindReferenceAsync(int referenceId, CancellationToken ct = default);
+
+        /// <summary>Agrega una equivalencia activa al diccionario si no existe.</summary>
+        Task AddDictionaryEntryAsync(string sourceTerm, string referenceName, CancellationToken ct = default);
     }
 }

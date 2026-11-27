@@ -20,7 +20,9 @@ namespace Aldebaran.Application.Services.Tests.Proformas
                 return Task.FromResult(Rows);
             }
 
-            public Task<bool> ExistsActiveAsync(int providerId, string proformaNumber, CancellationToken ct = default) => Task.FromResult(false);
+            public Task<bool> ExistsActiveAsync(int providerId, string proformaNumber, CancellationToken ct = default, int? excludeId = null) => Task.FromResult(false);
+            public Task UpdateHeaderAsync(TemporaryPurchaseOrder values, CancellationToken ct = default) => Task.CompletedTask;
+            public Task SaveLineAsync(TemporaryPurchaseOrderDetail line, decimal totalValue, CancellationToken ct = default) => Task.CompletedTask;
             public Task<int> AddAsync(TemporaryPurchaseOrder order, CancellationToken ct = default) => Task.FromResult(0);
             public Task<TemporaryPurchaseOrder?> FindAsync(int temporaryPurchaseOrderId, CancellationToken ct = default) => Task.FromResult<TemporaryPurchaseOrder?>(null);
         }

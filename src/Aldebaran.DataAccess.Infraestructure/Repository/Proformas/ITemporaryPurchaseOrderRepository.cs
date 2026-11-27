@@ -5,7 +5,7 @@ namespace Aldebaran.DataAccess.Infraestructure.Repository.Proformas
     public interface ITemporaryPurchaseOrderRepository
     {
         /// <summary>Hay una OC temporal no descartada con ese proveedor y número de proforma.</summary>
-        Task<bool> ExistsActiveAsync(int providerId, string proformaNumber, CancellationToken ct = default);
+        Task<bool> ExistsActiveAsync(int providerId, string proformaNumber, CancellationToken ct = default, int? excludeId = null);
 
         /// <summary>Guarda la OC temporal con su detalle y devuelve el identificador asignado.</summary>
         Task<int> AddAsync(TemporaryPurchaseOrder order, CancellationToken ct = default);
@@ -14,6 +14,12 @@ namespace Aldebaran.DataAccess.Infraestructure.Repository.Proformas
         Task<TemporaryPurchaseOrder?> FindAsync(int temporaryPurchaseOrderId, CancellationToken ct = default);
 
         /// <summary>OC temporales por estado (null = todos) y fecha de cargue [desde, hasta), las más recientes primero.</summary>
+        /// <summary>Actualiza los datos editables del encabezado (proveedor, proforma, fechas, transporte, costos adicionales, total).</summary>
+        Task UpdateHeaderAsync(TemporaryPurchaseOrder values, CancellationToken ct = default);
+
+        /// <summary>Agrega o actualiza una línea y el total calculado del encabezado, en una sola transacción.</summary>
+        Task SaveLineAsync(TemporaryPurchaseOrderDetail line, decimal totalValue, CancellationToken ct = default);
+
         Task<IReadOnlyList<TemporaryPurchaseOrderRow>> SearchAsync(string? status, DateTime? from, DateTime? toExclusive, CancellationToken ct = default);
     }
 }

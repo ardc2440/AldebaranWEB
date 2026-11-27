@@ -11,11 +11,11 @@ namespace Aldebaran.DataAccess.Infraestructure.Repository.Proformas
         {
         }
 
-        public async Task<bool> ExistsActiveAsync(int providerId, string proformaNumber, CancellationToken ct = default)
+        public async Task<bool> ExistsActiveAsync(int providerId, string proformaNumber, CancellationToken ct = default, int? excludeId = null)
         {
             return await ExecuteQueryAsync(async dbContext =>
                 await dbContext.TemporaryPurchaseOrders.AsNoTracking()
-                    .AnyAsync(o => o.ProviderId == providerId && o.ProformaNumber == proformaNumber && o.Status != DiscardedStatus, ct), ct);
+                    .AnyAsync(o => o.ProviderId == providerId && o.ProformaNumber == proformaNumber && o.Status != DiscardedStatus && o.TemporaryPurchaseOrderId != excludeId, ct), ct);
         }
 
         public async Task<int> AddAsync(TemporaryPurchaseOrder order, CancellationToken ct = default)
@@ -36,6 +36,57 @@ namespace Aldebaran.DataAccess.Infraestructure.Repository.Proformas
                     .Include(o => o.Details).ThenInclude(d => d.ItemReference).ThenInclude(r => r!.Item)
                     .AsSplitQuery()
                     .FirstOrDefaultAsync(o => o.TemporaryPurchaseOrderId == temporaryPurchaseOrderId, ct), ct);
+        }
+
+        public async Task UpdateHeaderAsync(TemporaryPurchaseOrder values, CancellationToken ct = default)
+        {
+            await ExecuteCommandAsync(async dbContext =>
+            {
+                var order = await dbContext.TemporaryPurchaseOrders.FirstOrDefaultAsync(o => o.TemporaryPurchaseOrderId == values.TemporaryPurchaseOrderId, ct)
+                            ?? throw new KeyNotFoundException($"La orden de compra temporal {values.TemporaryPurchaseOrderId} no existe.");
+                order.ProviderId = values.ProviderId;
+                order.ProformaNumber = values.ProformaNumber;
+                order.ProformaDate = values.ProformaDate;
+                order.RequestDate = values.RequestDate;
+                order.ExpectedReceiptDate = values.ExpectedReceiptDate;
+                order.ForwarderAgentId = values.ForwarderAgentId;
+                order.ShipmentForwarderAgentMethodId = values.ShipmentForwarderAgentMethodId;
+                order.ImportNumber = values.ImportNumber;
+                order.EmbarkationPort = values.EmbarkationPort;
+                order.AdditionalCost = values.AdditionalCost;
+                order.TotalValue = values.TotalValue;
+                order.DifferenceAccepted = values.DifferenceAccepted;
+                await dbContext.SaveChangesAsync(ct);
+            }, ct);
+        }
+
+        public async Task SaveLineAsync(TemporaryPurchaseOrderDetail line, decimal totalValue, CancellationToken ct = default)
+        {
+            await ExecuteCommandAsync(async dbContext =>
+            {
+                var order = await dbContext.TemporaryPurchaseOrders.FirstOrDefaultAsync(o => o.TemporaryPurchaseOrderId == line.TemporaryPurchaseOrderId, ct)
+                            ?? throw new KeyNotFoundException($"La orden de compra temporal {line.TemporaryPurchaseOrderId} no existe.");
+                if (line.TemporaryPurchaseOrderDetailId == 0)
+                {
+                    line.LineNumber = (short)((await dbContext.TemporaryPurchaseOrderDetails.Where(d => d.TemporaryPurchaseOrderId == order.TemporaryPurchaseOrderId)
+                                                     .MaxAsync(d => (short?)d.LineNumber, ct) ?? 0) + 1);
+                    dbContext.TemporaryPurchaseOrderDetails.Add(line);
+                }
+                else
+                {
+                    var current = await dbContext.TemporaryPurchaseOrderDetails.FirstOrDefaultAsync(d => d.TemporaryPurchaseOrderDetailId == line.TemporaryPurchaseOrderDetailId && d.TemporaryPurchaseOrderId == order.TemporaryPurchaseOrderId, ct)
+                                  ?? throw new KeyNotFoundException("La línea no existe.");
+                    current.ReferenceId = line.ReferenceId;
+                    current.WarehouseId = line.WarehouseId;
+                    current.RequestedQuantity = line.RequestedQuantity;
+                    current.UnitCost = line.UnitCost;
+                    current.LineStatus = line.LineStatus;
+                    current.StatusNote = line.StatusNote;
+                    current.IsUserModified = line.IsUserModified;
+                }
+                order.TotalValue = totalValue;
+                await dbContext.SaveChangesAsync(ct);
+            }, ct);
         }
 
         public async Task<IReadOnlyList<TemporaryPurchaseOrderRow>> SearchAsync(string? status, DateTime? from, DateTime? toExclusive, CancellationToken ct = default)
