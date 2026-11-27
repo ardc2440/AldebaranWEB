@@ -19,6 +19,9 @@ namespace Aldebaran.Web.Pages.ProformaPages
         [Inject] protected IProformaReviewService ReviewService { get; set; }
         [Inject] protected IProviderService ProviderService { get; set; }
         [Inject] protected IShipmentForwarderAgentMethodService ShipmentForwarderAgentMethodService { get; set; }
+        [Inject] protected IProformaApprovalService ApprovalService { get; set; }
+        [Inject] protected IEmployeeService EmployeeService { get; set; }
+        [Inject] protected SecurityService Security { get; set; }
         #endregion
 
         [Parameter] public int TEMPORARY_PURCHASE_ORDER_ID { get; set; }
@@ -31,11 +34,14 @@ namespace Aldebaran.Web.Pages.ProformaPages
         protected LocalizedDataGrid<ProformaReviewLine> LinesGrid;
         protected IList<ProformaReviewLine> SelectedLines = new List<ProformaReviewLine>();
         protected int DocumentTab;
+        protected IReadOnlyList<string> Problems;
         protected bool IsLoading = true;
         protected bool IsSaving;
         protected bool IsErrorVisible;
         protected string Error;
         #endregion
+
+        protected bool CanApprove => Security.IsInRole("Administrador", "Aprobar órdenes de compra temporales");
 
         protected string FileUrl => $"proforma-files/{Uri.EscapeDataString(Review.FileName)}";
 
@@ -90,6 +96,52 @@ namespace Aldebaran.Web.Pages.ProformaPages
                 await ReviewService.UpdateHeaderAsync(Review.TemporaryPurchaseOrderId, Header);
                 await ReloadAsync();
                 Notify("Encabezado guardado.");
+            });
+        }
+
+        protected async Task VerifyAsync()
+        {
+            await RunAsync(async () =>
+            {
+                Problems = await ApprovalService.VerifyAsync(Review.TemporaryPurchaseOrderId);
+                await ReloadAsync();
+            });
+        }
+
+        protected async Task ApproveAsync()
+        {
+            if (await DialogService.Confirm("Se creará la orden de compra con las líneas identificadas, igual a esta orden temporal. ¿Continuar?", "Aprobar",
+                    new ConfirmOptions { OkButtonText = "Aprobar", CancelButtonText = "Cancelar" }) != true)
+                return;
+            await RunAsync(async () =>
+            {
+                var problems = await ApprovalService.VerifyAsync(Review.TemporaryPurchaseOrderId);
+                if (problems.Count > 0)
+                {
+                    Problems = problems;
+                    await ReloadAsync();
+                    return;
+                }
+                var employee = await EmployeeService.FindByLoginUserIdAsync(Security.User.Id) ?? throw new ArgumentException("El usuario no tiene un empleado asociado.");
+                var purchaseOrderId = await ApprovalService.ApproveAsync(Review.TemporaryPurchaseOrderId, employee.EmployeeId);
+                Problems = null;
+                await ReloadAsync();
+                Notify($"Se creó la orden de compra {Review.PurchaseOrderNumber}.");
+            });
+        }
+
+        protected async Task DiscardAsync()
+        {
+            var reason = await DialogService.OpenAsync<ProformaDiscardDialog>("Descartar la orden de compra temporal", null, new DialogOptions { Width = "520px" }) as string;
+            if (string.IsNullOrWhiteSpace(reason))
+                return;
+            await RunAsync(async () =>
+            {
+                var employee = await EmployeeService.FindByLoginUserIdAsync(Security.User.Id) ?? throw new ArgumentException("El usuario no tiene un empleado asociado.");
+                await ApprovalService.DiscardAsync(Review.TemporaryPurchaseOrderId, employee.EmployeeId, reason);
+                Problems = null;
+                await ReloadAsync();
+                Notify("Orden de compra temporal descartada.");
             });
         }
 

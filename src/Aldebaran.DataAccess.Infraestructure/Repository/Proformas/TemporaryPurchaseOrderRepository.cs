@@ -33,6 +33,7 @@ namespace Aldebaran.DataAccess.Infraestructure.Repository.Proformas
             return await ExecuteQueryAsync(async dbContext =>
                 await dbContext.TemporaryPurchaseOrders.AsNoTracking()
                     .Include(o => o.Provider)
+                    .Include(o => o.PurchaseOrder)
                     .Include(o => o.Details).ThenInclude(d => d.ItemReference).ThenInclude(r => r!.Item)
                     .AsSplitQuery()
                     .FirstOrDefaultAsync(o => o.TemporaryPurchaseOrderId == temporaryPurchaseOrderId, ct), ct);
@@ -85,6 +86,21 @@ namespace Aldebaran.DataAccess.Infraestructure.Repository.Proformas
                     current.IsUserModified = line.IsUserModified;
                 }
                 order.TotalValue = totalValue;
+                await dbContext.SaveChangesAsync(ct);
+            }, ct);
+        }
+
+        public async Task CloseAsync(int temporaryPurchaseOrderId, string status, int? purchaseOrderId, int employeeId, string? reason, CancellationToken ct = default)
+        {
+            await ExecuteCommandAsync(async dbContext =>
+            {
+                var order = await dbContext.TemporaryPurchaseOrders.FirstOrDefaultAsync(o => o.TemporaryPurchaseOrderId == temporaryPurchaseOrderId, ct)
+                            ?? throw new KeyNotFoundException($"La orden de compra temporal {temporaryPurchaseOrderId} no existe.");
+                order.Status = status;
+                order.PurchaseOrderId = purchaseOrderId;
+                order.ClosedByEmployeeId = employeeId;
+                order.ClosingDate = DateTime.Now;
+                order.ClosingReason = reason;
                 await dbContext.SaveChangesAsync(ct);
             }, ct);
         }

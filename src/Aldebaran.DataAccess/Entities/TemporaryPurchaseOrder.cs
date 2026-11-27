@@ -35,6 +35,7 @@ namespace Aldebaran.DataAccess.Entities
         public DateTime? ClosingDate { get; set; }
         public string? ClosingReason { get; set; }
         public Provider? Provider { get; set; }
+        public PurchaseOrder? PurchaseOrder { get; set; }
         public ICollection<TemporaryPurchaseOrderDetail> Details { get; set; } = new List<TemporaryPurchaseOrderDetail>();
     }
 }

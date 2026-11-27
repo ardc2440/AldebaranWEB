@@ -17,6 +17,9 @@ namespace Aldebaran.Application.Services.Models.Proformas
         public DateTime? ReadProformaDate { get; init; }
         public decimal? ProformaTotal { get; init; }
         public decimal TotalValue { get; init; }
+        public int? PurchaseOrderId { get; init; }
+        public string? PurchaseOrderNumber { get; init; }
+        public string? ClosingReason { get; init; }
         public List<ProformaReviewLine> Lines { get; } = new();
         public IReadOnlyList<IReadOnlyList<string>> Rows { get; init; } = Array.Empty<IReadOnlyList<string>>();
     }

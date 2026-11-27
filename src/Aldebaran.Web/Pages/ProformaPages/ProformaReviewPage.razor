@@ -18,12 +18,38 @@
                 </RadzenText>
             </RadzenColumn>
             <RadzenColumn Size="12" SizeMD="4">
-                <RadzenStack Orientation="Orientation.Horizontal" JustifyContent="JustifyContent.End">
+                <RadzenStack Orientation="Orientation.Horizontal" JustifyContent="JustifyContent.End" Wrap="FlexWrap.Wrap">
+                    @if (Review.IsEditable)
+                    {
+                        <RadzenButton Icon="fact_check" Text="Verificar" ButtonStyle="ButtonStyle.Info" IsBusy="@IsSaving" Click="@VerifyAsync" />
+                        <RadzenButton Icon="task_alt" Text="Aprobar" ButtonStyle="ButtonStyle.Success" Visible="@CanApprove" IsBusy="@IsSaving" BusyText="Creando la OC..." Click="@ApproveAsync" />
+                        <RadzenButton Icon="block" Text="Descartar" ButtonStyle="ButtonStyle.Danger" Variant="Variant.Outlined" IsBusy="@IsSaving" Click="@DiscardAsync" />
+                    }
                     <RadzenButton Icon="arrow_back" Text="Proformas cargadas" ButtonStyle="ButtonStyle.Light" Click="@(() => NavigationManager.NavigateTo("proforma-orders"))" />
                 </RadzenStack>
             </RadzenColumn>
         </RadzenRow>
         <RadzenAlert Shade="Shade.Lighter" Variant="Variant.Flat" Size="AlertSize.Small" AlertStyle="AlertStyle.Danger" @bind-Visible="@IsErrorVisible">@Error</RadzenAlert>
+        @if (Problems != null)
+        {
+            <RadzenAlert AlertStyle="@(Problems.Count == 0 ? AlertStyle.Success : AlertStyle.Warning)" Shade="Shade.Lighter" Variant="Variant.Flat" AllowClose="true"
+                         Title="@(Problems.Count == 0 ? "Re-verificación sin alertas: se puede aprobar." : $"Re-verificación: {Problems.Count} pendiente(s) antes de aprobar")">
+                @if (Problems.Count > 0)
+                {
+                    <ul style="margin: 0">@foreach (var p in Problems) { <li>@p</li> }</ul>
+                }
+            </RadzenAlert>
+        }
+        @if (!Review.IsEditable && Review.PurchaseOrderId != null)
+        {
+            <RadzenAlert AlertStyle="AlertStyle.Success" Shade="Shade.Lighter" Variant="Variant.Flat" AllowClose="false">
+                Aprobada: se creó la orden de compra <RadzenLink Path="@($"purchase-orders/{Review.PurchaseOrderId}")" Text="@Review.PurchaseOrderNumber" />.
+            </RadzenAlert>
+        }
+        @if (!Review.IsEditable && Review.ClosingReason != null)
+        {
+            <RadzenAlert AlertStyle="AlertStyle.Light" Shade="Shade.Lighter" Variant="Variant.Flat" AllowClose="false">Descartada. Motivo: @Review.ClosingReason</RadzenAlert>
+        }
 
         @* ---------- Encabezado: vigente (editable) y leído ---------- *@
         <RadzenFieldset Text="Encabezado" AllowCollapse="true">

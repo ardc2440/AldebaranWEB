@@ -40,6 +40,9 @@ namespace Aldebaran.Application.Services.Proformas
                 ReadProformaDate = order.ReadProformaDate,
                 ProformaTotal = order.ProformaTotal,
                 TotalValue = order.TotalValue,
+                PurchaseOrderId = order.PurchaseOrderId,
+                PurchaseOrderNumber = order.PurchaseOrder?.OrderNumber,
+                ClosingReason = order.ClosingReason,
                 Rows = rows,
                 Header = new ProformaReviewHeader
                 {

@@ -20,6 +20,9 @@ namespace Aldebaran.DataAccess.Infraestructure.Repository.Proformas
         /// <summary>Agrega o actualiza una línea y el total calculado del encabezado, en una sola transacción.</summary>
         Task SaveLineAsync(TemporaryPurchaseOrderDetail line, decimal totalValue, CancellationToken ct = default);
 
+        /// <summary>Cierra la OC temporal: A (aprobada, con la OC creada) o D (descartada, con motivo).</summary>
+        Task CloseAsync(int temporaryPurchaseOrderId, string status, int? purchaseOrderId, int employeeId, string? reason, CancellationToken ct = default);
+
         Task<IReadOnlyList<TemporaryPurchaseOrderRow>> SearchAsync(string? status, DateTime? from, DateTime? toExclusive, CancellationToken ct = default);
     }
 }
