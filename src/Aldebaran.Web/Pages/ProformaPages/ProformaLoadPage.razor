@@ -32,13 +32,13 @@
         @if (Result.IsDuplicate)
         {
             <RadzenAlert AlertStyle="AlertStyle.Warning" Shade="Shade.Lighter" Variant="Variant.Flat" AllowClose="false">
-                La proforma @Result.Validation.Reading.ProformaNumber de @Result.ProviderName ya fue cargada: no se creó otra orden de compra temporal.
+                No se creó la orden de compra temporal: @(Result.DuplicateReason ?? $"la proforma {Result.Validation.Reading.ProformaNumber} de {Result.ProviderName} ya fue cargada.")
             </RadzenAlert>
         }
         else
         {
             <RadzenAlert AlertStyle="@(Result.Validation.HasAlerts ? AlertStyle.Warning : AlertStyle.Success)" Shade="Shade.Lighter" Variant="Variant.Flat" AllowClose="false">
-                Se creó la orden de compra temporal N° @Result.TemporaryPurchaseOrderId.
+                Se creó la orden de compra temporal N° @Result.TemporaryPurchaseOrderId@(Result.AdjustsPurchaseOrderNumber != null ? $", versión {Result.VersionNumber} de la proforma: es un ajuste de la orden de compra {Result.AdjustsPurchaseOrderNumber} (en tránsito)" : string.Empty).
                 @(Result.Validation.HasAlerts ? "Tiene alertas por resolver antes de aprobarla." : "No tiene alertas.")
             </RadzenAlert>
         }

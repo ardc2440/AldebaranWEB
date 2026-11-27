@@ -42,6 +42,7 @@ namespace Aldebaran.DataAccess.Entities
         public string? ClosingReason { get; set; }
         public Provider? Provider { get; set; }
         public PurchaseOrder? PurchaseOrder { get; set; }
+        public PurchaseOrder? AdjustsPurchaseOrder { get; set; }
         public ICollection<TemporaryPurchaseOrderVariation> Variations { get; set; } = new List<TemporaryPurchaseOrderVariation>();
         public ICollection<TemporaryPurchaseOrderDetail> Details { get; set; } = new List<TemporaryPurchaseOrderDetail>();
     }

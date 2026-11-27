@@ -22,6 +22,8 @@ namespace Aldebaran.Web.Pages.ProformaPages
         [Inject] protected IProformaApprovalService ApprovalService { get; set; }
         [Inject] protected IEmployeeService EmployeeService { get; set; }
         [Inject] protected SecurityService Security { get; set; }
+        [Inject] protected IPurchaseOrderService PurchaseOrderService { get; set; }
+        [Inject] protected IPurchaseOrderNotificationService PurchaseOrderNotificationService { get; set; }
         #endregion
 
         [Parameter] public int TEMPORARY_PURCHASE_ORDER_ID { get; set; }
@@ -35,6 +37,8 @@ namespace Aldebaran.Web.Pages.ProformaPages
         protected IList<ProformaReviewLine> SelectedLines = new List<ProformaReviewLine>();
         protected int DocumentTab;
         protected IReadOnlyList<string> Problems;
+        protected IReadOnlyList<ProformaVariationView> Variations = Array.Empty<ProformaVariationView>();
+        protected IReadOnlyList<ProformaVersionView> Versions = Array.Empty<ProformaVersionView>();
         protected IReadOnlyList<Aldebaran.Application.Services.Models.TrackLogs.TrackEntry> History = Array.Empty<Aldebaran.Application.Services.Models.TrackLogs.TrackEntry>();
         protected bool IsLoading = true;
         protected bool IsSaving;
@@ -63,6 +67,8 @@ namespace Aldebaran.Web.Pages.ProformaPages
                     return;
                 }
                 Header = Copy(Review.Header);
+                if (Review.IsAdjustment)
+                    Variations = await ApprovalService.GetVariationsAsync(Review.TemporaryPurchaseOrderId);
                 var (providers, _) = await ProviderService.GetAsync();
                 Providers = providers.OrderBy(p => p.ProviderName).ToList();
                 await LoadShipmentMethodsAsync();
@@ -130,6 +136,37 @@ namespace Aldebaran.Web.Pages.ProformaPages
                 Notify($"Se creó la orden de compra {Review.PurchaseOrderNumber}.");
             });
         }
+
+        protected async Task ApplyAdjustmentAsync()
+        {
+            await RunAsync(async () =>
+            {
+                var problems = await ApprovalService.VerifyAsync(Review.TemporaryPurchaseOrderId);
+                if (problems.Count > 0)
+                {
+                    Problems = problems;
+                    await ReloadAsync();
+                    return;
+                }
+                var plan = await ApprovalService.PrepareAdjustmentAsync(Review.TemporaryPurchaseOrderId);
+                var po = plan.PurchaseOrder;
+                var ordersAffected = await PurchaseOrderService.GetAffectedCustomerOrders(po.PurchaseOrderId, po.ExpectedReceiptDate, po.PurchaseOrderDetails);
+                var reasonResult = await DialogService.OpenAsync<Aldebaran.Web.Pages.PurchaseOrderPages.Components.PurchaseOrderModificationReasonDialog>("Confirmar ajuste de la orden de compra",
+                    new Dictionary<string, object> { { "DOCUMENT_TYPE_CODE", "O" }, { "TITLE", $"¿Aplicar a la orden de compra {po.OrderNumber} las {plan.Variations.Count} variaciones de la proforma?" }, { "CUSTOMER_ORDERS", ordersAffected } },
+                    new DialogOptions { CloseDialogOnOverlayClick = false, Width = "800px" });
+                if (reasonResult is not Aldebaran.Application.Services.Models.Reason reason)
+                    return;
+                var employee = await EmployeeService.FindByLoginUserIdAsync(Security.User.Id) ?? throw new ArgumentException("El usuario no tiene un empleado asociado.");
+                var modifiedId = await ApprovalService.ApplyAdjustmentAsync(Review.TemporaryPurchaseOrderId, plan, reason, ordersAffected, employee.EmployeeId);
+                await PurchaseOrderNotificationService.NotifyToCustomers(modifiedId, NavigationManager.BaseUri);
+                Problems = null;
+                await ReloadAsync();
+                Notify($"Ajuste aplicado a la orden de compra {po.OrderNumber}.");
+            });
+        }
+
+        protected async Task LoadVersionsAsync() =>
+            await RunAsync(async () => Versions = await ApprovalService.GetVersionsAsync(Review.LinkedPurchaseOrderId!.Value));
 
         protected async Task DiscardAsync()
         {
@@ -202,6 +239,7 @@ namespace Aldebaran.Web.Pages.ProformaPages
         private async Task ReloadAsync(int? selectDetailId = null)
         {
             Review = await ReviewService.GetAsync(Review.TemporaryPurchaseOrderId);
+            Variations = Review.IsAdjustment ? await ApprovalService.GetVariationsAsync(Review.TemporaryPurchaseOrderId) : Array.Empty<ProformaVariationView>();
             Header = Copy(Review.Header);
             SelectLine(Review.Lines.FirstOrDefault(l => l.DetailId == selectDetailId));
         }

@@ -24,6 +24,9 @@ namespace Aldebaran.Application.Services.Models.Proformas
         public decimal? ProformaTotal { get; init; }
         public decimal TotalValue { get; init; }
         public string? PurchaseOrderNumber { get; init; }
+        public short VersionNumber { get; init; } = 1;
+        public string? AdjustsPurchaseOrderNumber { get; init; }
+        public string? VersionText => AdjustsPurchaseOrderNumber == null ? null : $"v{VersionNumber} · ajuste de OC {AdjustsPurchaseOrderNumber}";
         public int IdentifiedLines { get; init; }
         public int ToReviewLines { get; init; }
         public int NotFoundLines { get; init; }

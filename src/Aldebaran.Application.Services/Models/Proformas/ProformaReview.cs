@@ -20,6 +20,12 @@ namespace Aldebaran.Application.Services.Models.Proformas
         public int? PurchaseOrderId { get; init; }
         public string? PurchaseOrderNumber { get; init; }
         public string? ClosingReason { get; init; }
+        public int? AdjustsPurchaseOrderId { get; init; }
+        public string? AdjustsPurchaseOrderNumber { get; init; }
+        public short VersionNumber { get; init; } = 1;
+        public bool IsAdjustment => AdjustsPurchaseOrderId != null;
+        /// <summary>OC ligada (creada o ajustada) para mostrar el historial de versiones.</summary>
+        public int? LinkedPurchaseOrderId => AdjustsPurchaseOrderId ?? PurchaseOrderId;
         public List<ProformaReviewLine> Lines { get; } = new();
         public IReadOnlyList<IReadOnlyList<string>> Rows { get; init; } = Array.Empty<IReadOnlyList<string>>();
     }

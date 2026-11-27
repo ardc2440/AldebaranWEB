@@ -22,7 +22,8 @@
                     @if (Review.IsEditable)
                     {
                         <RadzenButton Icon="fact_check" Text="Verificar" ButtonStyle="ButtonStyle.Info" IsBusy="@IsSaving" Click="@VerifyAsync" />
-                        <RadzenButton Icon="task_alt" Text="Aprobar" ButtonStyle="ButtonStyle.Success" Visible="@CanApprove" IsBusy="@IsSaving" BusyText="Creando la OC..." Click="@ApproveAsync" />
+                        <RadzenButton Icon="task_alt" Text="Aprobar" ButtonStyle="ButtonStyle.Success" Visible="@(CanApprove && !Review.IsAdjustment)" IsBusy="@IsSaving" BusyText="Creando la OC..." Click="@ApproveAsync" />
+                        <RadzenButton Icon="published_with_changes" Text="Aplicar ajuste a la OC" ButtonStyle="ButtonStyle.Success" Visible="@(CanApprove && Review.IsAdjustment)" IsBusy="@IsSaving" BusyText="Aplicando el ajuste..." Click="@ApplyAdjustmentAsync" />
                         <RadzenButton Icon="block" Text="Descartar" ButtonStyle="ButtonStyle.Danger" Variant="Variant.Outlined" IsBusy="@IsSaving" Click="@DiscardAsync" />
                     }
                     <RadzenButton Icon="arrow_back" Text="Proformas cargadas" ButtonStyle="ButtonStyle.Light" Click="@(() => NavigationManager.NavigateTo("proforma-orders"))" />
@@ -40,7 +41,25 @@
                 }
             </RadzenAlert>
         }
-        @if (!Review.IsEditable && Review.PurchaseOrderId != null)
+        @if (Review.IsAdjustment)
+        {
+            <RadzenAlert AlertStyle="AlertStyle.Info" Shade="Shade.Lighter" Variant="Variant.Flat" AllowClose="false">
+                Versión @Review.VersionNumber de la proforma: ajuste de la orden de compra
+                <RadzenLink Path="@($"purchase-orders/{Review.AdjustsPurchaseOrderId}")" Text="@Review.AdjustsPurchaseOrderNumber" /> en tránsito.
+                @(Review.IsEditable ? "Revise las variaciones y aplique el ajuste con el flujo de modificación de la OC (motivo y pedidos afectados)." : string.Empty)
+            </RadzenAlert>
+            <RadzenFieldset Text="@($"Variaciones frente a la orden de compra ({Variations.Count})")" AllowCollapse="true">
+                @if (Variations.Count == 0)
+                {
+                    <RadzenText TextStyle="TextStyle.Body2">Sin variaciones: la proforma (líneas identificadas y costos adicionales) no cambia la orden de compra.</RadzenText>
+                }
+                else
+                {
+                    <ProformaVariationsGrid Variations="@Variations" />
+                }
+            </RadzenFieldset>
+        }
+        @if (!Review.IsEditable && Review.PurchaseOrderId != null && !Review.IsAdjustment)
         {
             <RadzenAlert AlertStyle="AlertStyle.Success" Shade="Shade.Lighter" Variant="Variant.Flat" AllowClose="false">
                 Aprobada: se creó la orden de compra <RadzenLink Path="@($"purchase-orders/{Review.PurchaseOrderId}")" Text="@Review.PurchaseOrderNumber" />.
@@ -224,6 +243,29 @@
                 </LocalizedDataGrid>
             </RadzenColumn>
         </RadzenRow>
+
+        @* ---------- Versiones de la proforma de la OC (control de cambios) ---------- *@
+        @if (Review.LinkedPurchaseOrderId != null)
+        {
+            <RadzenFieldset Text="Versiones de la proforma de la orden de compra" AllowCollapse="true" Collapsed="true" Expand="@LoadVersionsAsync">
+                @foreach (var v in Versions)
+                {
+                    <RadzenCard Variant="Variant.Outlined" class="rz-mb-2 rz-p-2">
+                        <RadzenText TextStyle="TextStyle.Body2">
+                            <b>Versión @v.VersionNumber</b> (@(v.IsAdjustment ? "ajuste" : "carga inicial")) · OC temporal
+                            <RadzenLink Path="@($"proforma-orders/{v.TemporaryPurchaseOrderId}")" Text="@($"N° {v.TemporaryPurchaseOrderId}")" /> ·
+                            <RadzenLink Path="@($"proforma-files/{Uri.EscapeDataString(v.FileName)}")" Target="_blank" Text="@v.OriginalFileName" /> ·
+                            cargada @v.CreationDate.ToString("dd/MM/yyyy HH:mm") · @v.StatusText @(v.ClosingDate?.ToString("dd/MM/yyyy HH:mm"))
+                            @(v.ClosingReason != null ? $" · Motivo: {v.ClosingReason}" : string.Empty)
+                        </RadzenText>
+                        @if (v.Variations.Count > 0)
+                        {
+                            <ProformaVariationsGrid Variations="@v.Variations" />
+                        }
+                    </RadzenCard>
+                }
+            </RadzenFieldset>
+        }
 
         @* ---------- Historial (Track) ---------- *@
         <RadzenFieldset Text="Historial de cambios" AllowCollapse="true" Collapsed="true" Expand="@LoadHistoryAsync">

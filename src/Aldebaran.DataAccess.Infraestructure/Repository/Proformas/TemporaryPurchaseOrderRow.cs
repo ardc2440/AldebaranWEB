@@ -15,6 +15,8 @@ namespace Aldebaran.DataAccess.Infraestructure.Repository.Proformas
         public decimal? ProformaTotal { get; init; }
         public decimal TotalValue { get; init; }
         public string? PurchaseOrderNumber { get; init; }
+        public short VersionNumber { get; init; } = 1;
+        public string? AdjustsPurchaseOrderNumber { get; init; }
         public IReadOnlyDictionary<string, int> LineCounts { get; init; } = new Dictionary<string, int>();
     }
 }

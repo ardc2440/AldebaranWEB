@@ -36,6 +36,8 @@ namespace Aldebaran.Application.Services.Proformas
                 ProformaTotal = r.ProformaTotal,
                 TotalValue = r.TotalValue,
                 PurchaseOrderNumber = r.PurchaseOrderNumber,
+                VersionNumber = r.VersionNumber,
+                AdjustsPurchaseOrderNumber = r.AdjustsPurchaseOrderNumber,
                 IdentifiedLines = r.LineCounts.GetValueOrDefault("I"),
                 ToReviewLines = r.LineCounts.GetValueOrDefault("R"),
                 NotFoundLines = r.LineCounts.GetValueOrDefault("N"),

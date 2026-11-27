@@ -4,7 +4,7 @@ namespace Aldebaran.DataAccess.Infraestructure.Repository.Proformas
 {
     public interface ITemporaryPurchaseOrderRepository
     {
-        /// <summary>Hay una OC temporal no descartada con ese proveedor y número de proforma.</summary>
+        /// <summary>Hay otra OC temporal pendiente con ese proveedor y número de proforma.</summary>
         Task<bool> ExistsActiveAsync(int providerId, string proformaNumber, CancellationToken ct = default, int? excludeId = null);
 
         /// <summary>Guarda la OC temporal con su detalle y devuelve el identificador asignado.</summary>
@@ -28,6 +28,18 @@ namespace Aldebaran.DataAccess.Infraestructure.Repository.Proformas
 
         /// <summary>La OC se creó desde una proforma (OC temporal aprobada).</summary>
         Task<bool> IsPurchaseOrderFromProformaAsync(int purchaseOrderId, CancellationToken ct = default);
+
+        /// <summary>Versiones de una proforma (proveedor + número) con su OC y el estado de la OC.</summary>
+        Task<IReadOnlyList<ProformaVersionRow>> GetProformaVersionsAsync(int providerId, string proformaNumber, CancellationToken ct = default);
+
+        /// <summary>Versiones cargadas de la proforma de una OC (carga inicial y ajustes), de la más antigua a la más reciente.</summary>
+        Task<IReadOnlyList<ProformaVersionRow>> GetPurchaseOrderVersionsAsync(int purchaseOrderId, CancellationToken ct = default);
+
+        /// <summary>Variaciones registradas al aprobar un ajuste.</summary>
+        Task<IReadOnlyList<TemporaryPurchaseOrderVariation>> GetVariationsAsync(int temporaryPurchaseOrderId, CancellationToken ct = default);
+
+        /// <summary>Registra las variaciones aplicadas y cierra la versión de ajuste como aprobada, en una transacción.</summary>
+        Task CloseAdjustmentAsync(int temporaryPurchaseOrderId, int purchaseOrderId, int employeeId, IReadOnlyList<TemporaryPurchaseOrderVariation> variations, CancellationToken ct = default);
 
         Task<IReadOnlyList<TemporaryPurchaseOrderRow>> SearchAsync(string? status, DateTime? from, DateTime? toExclusive, CancellationToken ct = default);
     }

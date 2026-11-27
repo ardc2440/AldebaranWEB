@@ -6,6 +6,8 @@ namespace Aldebaran.DataAccess.Infraestructure.Repository.Proformas
     public class TemporaryPurchaseOrderRepository : RepositoryBase<AldebaranDbContext>, ITemporaryPurchaseOrderRepository
     {
         public const string DiscardedStatus = "D";
+        /// <summary>Proforma única: un solo cargue pendiente por proveedor + número (índice UQ_TEMPORARY_PURCHASE_ORDERS_PROFORMA).</summary>
+        public const string PendingStatus = "P";
 
         public TemporaryPurchaseOrderRepository(IServiceProvider serviceProvider) : base(serviceProvider)
         {
@@ -15,7 +17,7 @@ namespace Aldebaran.DataAccess.Infraestructure.Repository.Proformas
         {
             return await ExecuteQueryAsync(async dbContext =>
                 await dbContext.TemporaryPurchaseOrders.AsNoTracking()
-                    .AnyAsync(o => o.ProviderId == providerId && o.ProformaNumber == proformaNumber && o.Status != DiscardedStatus && o.TemporaryPurchaseOrderId != excludeId, ct), ct);
+                    .AnyAsync(o => o.ProviderId == providerId && o.ProformaNumber == proformaNumber && o.Status == PendingStatus && o.TemporaryPurchaseOrderId != excludeId, ct), ct);
         }
 
         public async Task<int> AddAsync(TemporaryPurchaseOrder order, CancellationToken ct = default)
@@ -34,6 +36,7 @@ namespace Aldebaran.DataAccess.Infraestructure.Repository.Proformas
                 await dbContext.TemporaryPurchaseOrders.AsNoTracking()
                     .Include(o => o.Provider)
                     .Include(o => o.PurchaseOrder)
+                    .Include(o => o.AdjustsPurchaseOrder)
                     .Include(o => o.Details).ThenInclude(d => d.ItemReference).ThenInclude(r => r!.Item)
                     .AsSplitQuery()
                     .FirstOrDefaultAsync(o => o.TemporaryPurchaseOrderId == temporaryPurchaseOrderId, ct), ct);
@@ -127,6 +130,66 @@ namespace Aldebaran.DataAccess.Infraestructure.Repository.Proformas
             }, ct);
         }
 
+        public async Task<IReadOnlyList<ProformaVersionRow>> GetProformaVersionsAsync(int providerId, string proformaNumber, CancellationToken ct = default) =>
+            await GetVersionsAsync(o => o.ProviderId == providerId && o.ProformaNumber == proformaNumber, ct);
+
+        public async Task<IReadOnlyList<ProformaVersionRow>> GetPurchaseOrderVersionsAsync(int purchaseOrderId, CancellationToken ct = default) =>
+            await GetVersionsAsync(o => (o.PurchaseOrderId == purchaseOrderId && o.AdjustsPurchaseOrderId == null) || o.AdjustsPurchaseOrderId == purchaseOrderId, ct);
+
+        private async Task<IReadOnlyList<ProformaVersionRow>> GetVersionsAsync(System.Linq.Expressions.Expression<Func<TemporaryPurchaseOrder, bool>> filter, CancellationToken ct)
+        {
+            return await ExecuteQueryAsync(async dbContext =>
+            {
+                var rows = await dbContext.TemporaryPurchaseOrders.AsNoTracking().Where(filter)
+                    .Select(o => new
+                    {
+                        o.TemporaryPurchaseOrderId, o.Status, o.VersionNumber, o.PurchaseOrderId, o.AdjustsPurchaseOrderId,
+                        TargetId = o.AdjustsPurchaseOrderId ?? o.PurchaseOrderId,
+                        o.OriginalFileName, o.FileName, o.CreationDate, o.ClosingDate, o.ClosingReason
+                    })
+                    .OrderBy(o => o.VersionNumber).ThenBy(o => o.CreationDate)
+                    .ToListAsync(ct);
+                var targetIds = rows.Where(r => r.TargetId != null).Select(r => r.TargetId!.Value).Distinct().ToList();
+                var orders = await dbContext.PurchaseOrders.AsNoTracking().Where(p => targetIds.Contains(p.PurchaseOrderId))
+                    .Select(p => new { p.PurchaseOrderId, p.OrderNumber, StatusOrder = (int?)p.StatusDocumentType.StatusOrder, StatusName = p.StatusDocumentType.StatusDocumentTypeName })
+                    .ToDictionaryAsync(p => p.PurchaseOrderId, ct);
+                return (IReadOnlyList<ProformaVersionRow>)rows.Select(r =>
+                {
+                    var po = r.TargetId != null && orders.TryGetValue(r.TargetId.Value, out var p) ? p : null;
+                    return new ProformaVersionRow(r.TemporaryPurchaseOrderId, r.Status, r.VersionNumber, r.PurchaseOrderId, r.AdjustsPurchaseOrderId,
+                        po?.OrderNumber, po?.StatusOrder, po?.StatusName, r.OriginalFileName, r.FileName, r.CreationDate, r.ClosingDate, r.ClosingReason);
+                }).ToList();
+            }, ct);
+        }
+
+        public async Task<IReadOnlyList<TemporaryPurchaseOrderVariation>> GetVariationsAsync(int temporaryPurchaseOrderId, CancellationToken ct = default)
+        {
+            return await ExecuteQueryAsync(async dbContext =>
+                await dbContext.TemporaryPurchaseOrderVariations.AsNoTracking().Where(v => v.TemporaryPurchaseOrderId == temporaryPurchaseOrderId)
+                    .OrderBy(v => v.TemporaryPurchaseOrderVariationId).ToListAsync(ct), ct);
+        }
+
+        public async Task CloseAdjustmentAsync(int temporaryPurchaseOrderId, int purchaseOrderId, int employeeId, IReadOnlyList<TemporaryPurchaseOrderVariation> variations, CancellationToken ct = default)
+        {
+            await ExecuteCommandAsync(async dbContext =>
+            {
+                await using var transaction = await dbContext.Database.BeginTransactionAsync(ct);
+                var order = await dbContext.TemporaryPurchaseOrders.FirstOrDefaultAsync(o => o.TemporaryPurchaseOrderId == temporaryPurchaseOrderId, ct)
+                            ?? throw new KeyNotFoundException($"La orden de compra temporal {temporaryPurchaseOrderId} no existe.");
+                foreach (var variation in variations)
+                {
+                    variation.TemporaryPurchaseOrderId = temporaryPurchaseOrderId;
+                    dbContext.TemporaryPurchaseOrderVariations.Add(variation);
+                }
+                order.Status = "A";
+                order.PurchaseOrderId = purchaseOrderId;
+                order.ClosedByEmployeeId = employeeId;
+                order.ClosingDate = DateTime.Now;
+                await dbContext.SaveChangesAsync(ct);
+                await transaction.CommitAsync(ct);
+            }, ct);
+        }
+
         public async Task<bool> IsPurchaseOrderFromProformaAsync(int purchaseOrderId, CancellationToken ct = default)
         {
             return await ExecuteQueryAsync(async dbContext =>
@@ -161,6 +224,8 @@ namespace Aldebaran.DataAccess.Infraestructure.Repository.Proformas
                         o.ProformaTotal,
                         o.TotalValue,
                         PurchaseOrderNumber = dbContext.PurchaseOrders.Where(p => p.PurchaseOrderId == o.PurchaseOrderId).Select(p => p.OrderNumber).FirstOrDefault(),
+                        o.VersionNumber,
+                        AdjustsNumber = dbContext.PurchaseOrders.Where(p => p.PurchaseOrderId == o.AdjustsPurchaseOrderId).Select(p => p.OrderNumber).FirstOrDefault(),
                         Lines = o.Details.GroupBy(d => d.LineStatus).Select(g => new { g.Key, Count = g.Count() }).ToList()
                     })
                     .ToListAsync(ct);
@@ -179,6 +244,8 @@ namespace Aldebaran.DataAccess.Infraestructure.Repository.Proformas
                     ProformaTotal = r.ProformaTotal,
                     TotalValue = r.TotalValue,
                     PurchaseOrderNumber = r.PurchaseOrderNumber,
+                    VersionNumber = r.VersionNumber,
+                    AdjustsPurchaseOrderNumber = r.AdjustsNumber,
                     LineCounts = r.Lines.ToDictionary(l => l.Key, l => l.Count)
                 }).ToList();
             }, ct);

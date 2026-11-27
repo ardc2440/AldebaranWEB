@@ -43,6 +43,9 @@ namespace Aldebaran.Application.Services.Proformas
                 PurchaseOrderId = order.PurchaseOrderId,
                 PurchaseOrderNumber = order.PurchaseOrder?.OrderNumber,
                 ClosingReason = order.ClosingReason,
+                AdjustsPurchaseOrderId = order.AdjustsPurchaseOrderId,
+                AdjustsPurchaseOrderNumber = order.AdjustsPurchaseOrder?.OrderNumber,
+                VersionNumber = order.VersionNumber,
                 Rows = rows,
                 Header = new ProformaReviewHeader
                 {

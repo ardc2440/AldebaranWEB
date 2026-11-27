@@ -54,7 +54,7 @@
                 <Template Context="o">@(o.ProviderName ?? "No identificado")</Template>
             </RadzenDataGridColumn>
             <RadzenDataGridColumn TItem="TemporaryPurchaseOrderSummary" Property="ProformaNumber" Title="Proforma" Width="140px">
-                <Template Context="o">@(o.ProformaNumber ?? "-")</Template>
+                <Template Context="o">@(o.ProformaNumber ?? "-")@if (o.VersionText != null) { <br /><RadzenBadge BadgeStyle="BadgeStyle.Info" Text="@o.VersionText" IsPill="true" /> }</Template>
             </RadzenDataGridColumn>
             <RadzenDataGridColumn TItem="TemporaryPurchaseOrderSummary" Property="ProformaDate" Title="Fecha proforma" FormatString="{0:dd/MM/yyyy}" Width="120px" Filterable="false" />
             <RadzenDataGridColumn TItem="TemporaryPurchaseOrderSummary" Property="OriginalFileName" Title="Archivo" Width="200px">

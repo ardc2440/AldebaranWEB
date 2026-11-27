@@ -40,6 +40,7 @@ namespace Aldebaran.DataAccess.Configuration
             builder.Property(x => x.ClosingDate).HasColumnName(@"CLOSING_DATE").HasColumnType("datetime").IsRequired(false);
             builder.Property(x => x.ClosingReason).HasColumnName(@"CLOSING_REASON").HasColumnType("varchar(250)").IsUnicode(false).HasMaxLength(250).IsRequired(false);
             builder.HasOne(x => x.Provider).WithMany().HasForeignKey(x => x.ProviderId).HasConstraintName("FK_TEMPORARY_PURCHASE_ORDERS_PROVIDER");
+            builder.HasOne(x => x.AdjustsPurchaseOrder).WithMany().HasForeignKey(x => x.AdjustsPurchaseOrderId).HasConstraintName("FK_TEMPORARY_PURCHASE_ORDERS_ADJUSTS");
             builder.HasOne(x => x.PurchaseOrder).WithMany().HasForeignKey(x => x.PurchaseOrderId).HasConstraintName("FK_TEMPORARY_PURCHASE_ORDERS_PURCHASE_ORDER");
         }
     }

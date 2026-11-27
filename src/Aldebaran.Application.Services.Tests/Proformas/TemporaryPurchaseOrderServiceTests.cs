@@ -27,6 +27,10 @@ namespace Aldebaran.Application.Services.Tests.Proformas
                 Task.FromResult<IReadOnlyList<(long, string, string, string, DateTime, string)>>(Array.Empty<(long, string, string, string, DateTime, string)>());
             public bool FromProforma;
             public Task<bool> IsPurchaseOrderFromProformaAsync(int purchaseOrderId, CancellationToken ct = default) => Task.FromResult(FromProforma);
+            public Task<IReadOnlyList<ProformaVersionRow>> GetProformaVersionsAsync(int providerId, string proformaNumber, CancellationToken ct = default) => Task.FromResult<IReadOnlyList<ProformaVersionRow>>(Array.Empty<ProformaVersionRow>());
+            public Task<IReadOnlyList<ProformaVersionRow>> GetPurchaseOrderVersionsAsync(int purchaseOrderId, CancellationToken ct = default) => Task.FromResult<IReadOnlyList<ProformaVersionRow>>(Array.Empty<ProformaVersionRow>());
+            public Task<IReadOnlyList<TemporaryPurchaseOrderVariation>> GetVariationsAsync(int temporaryPurchaseOrderId, CancellationToken ct = default) => Task.FromResult<IReadOnlyList<TemporaryPurchaseOrderVariation>>(Array.Empty<TemporaryPurchaseOrderVariation>());
+            public Task CloseAdjustmentAsync(int temporaryPurchaseOrderId, int purchaseOrderId, int employeeId, IReadOnlyList<TemporaryPurchaseOrderVariation> variations, CancellationToken ct = default) => Task.CompletedTask;
             public Task CloseAsync(int temporaryPurchaseOrderId, string status, int? purchaseOrderId, int employeeId, string? reason, CancellationToken ct = default) => Task.CompletedTask;
             public Task<int> AddAsync(TemporaryPurchaseOrder order, CancellationToken ct = default) => Task.FromResult(0);
             public Task<TemporaryPurchaseOrder?> FindAsync(int temporaryPurchaseOrderId, CancellationToken ct = default) => Task.FromResult<TemporaryPurchaseOrder?>(null);
