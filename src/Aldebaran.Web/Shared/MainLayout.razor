@@ -71,7 +71,6 @@
                     <RadzenPanelMenuItem Text="Homologaciones" Path="competitor-homologations" />
                 </RadzenPanelMenuItem>
                 <RadzenPanelMenuItem Text="Proformas" Icon="description" Visible="@Security.IsInRole("Administrador", "Cargar proformas")">
-                    <RadzenPanelMenuItem Text="Cargar proforma" Path="proforma-load" />
                     <RadzenPanelMenuItem Text="Parámetros" Path="proforma-settings" />
                 </RadzenPanelMenuItem>
                 @if (Security.IsInRole("Administrador", "Administración de tolerancias de ajustes en órdenes de compra"))
@@ -91,7 +90,10 @@
                 }
             </RadzenPanelMenuItem>
             <RadzenPanelMenuItem Text="Movimientos de Inventario" Icon="extension">
-                <RadzenPanelMenuItem Text="Ordenes de compra" Path="purchase-orders" Visible=@Security.IsInRole("Administrador", "Consulta de órdenes de compra", "Creación de órdenes de compra", "Modificación de órdenes de compra", "Confirmación de órdenes de compra", "Cancelación de órdenes de compra") />
+                <RadzenPanelMenuItem Text="Ordenes de compra" Visible=@Security.IsInRole("Administrador", "Consulta de órdenes de compra", "Creación de órdenes de compra", "Modificación de órdenes de compra", "Confirmación de órdenes de compra", "Cancelación de órdenes de compra", "Cargar proformas")>
+                    <RadzenPanelMenuItem Text="Ordenes de compra" Path="purchase-orders" Visible=@Security.IsInRole("Administrador", "Consulta de órdenes de compra", "Creación de órdenes de compra", "Modificación de órdenes de compra", "Confirmación de órdenes de compra", "Cancelación de órdenes de compra") />
+                    <RadzenPanelMenuItem Text="Cargar proforma" Path="proforma-load" Visible=@Security.IsInRole("Administrador", "Cargar proformas") />
+                </RadzenPanelMenuItem>
                 <RadzenPanelMenuItem Text="Reserva de artículos" Path="customer-reservations" Visible=@Security.IsInRole("Administrador", "Consulta de reservas", "Modificación de reservas") />
                 <RadzenPanelMenuItem Text="Pedido de artículos" Path="customer-orders" Visible=@Security.IsInRole("Administrador", "Consulta de pedidos", "Modificación de pedidos", "Creación de pedidos", "Cierre de pedidos", "Cancelción de pedidos", "Descarga de formato de pedidos") />
                 <RadzenPanelMenuItem Text="Traslado de pedidos a proceso " Path="process-customer-orders" Visible=@Security.IsInRole("Administrador", "Consulta de pedidos en proceso", "Modificación de pedidos en proceso") />
