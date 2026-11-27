@@ -88,7 +88,7 @@ namespace Aldebaran.Web.Pages.ProformaPages
             : string.Join(" · ", Result.Validation.Lines.GroupBy(l => l.Status).OrderBy(g => g.Key)
                                        .Select(g => $"{g.Count()} {ProformaLineStatusText.Label(g.Key).ToLowerInvariant()}"));
 
-        protected static BadgeStyle BadgeStyleFor(ProformaLineStatus status) => status switch
+        public static BadgeStyle BadgeStyleFor(ProformaLineStatus status) => status switch
         {
             ProformaLineStatus.Identified => BadgeStyle.Success,
             ProformaLineStatus.ToReview => BadgeStyle.Warning,

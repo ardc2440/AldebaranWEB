@@ -43,6 +43,12 @@
     <LocalizedDataGrid TItem="TemporaryPurchaseOrderSummary" Data="@Orders" IsLoading="@IsLoading" AllowPaging="true" PageSize="20" ShowPagingSummary="true"
                        AllowSorting="true" AllowFiltering="true" FilterMode="FilterMode.Simple" FilterCaseSensitivity="FilterCaseSensitivity.CaseInsensitive" Density="Density.Compact">
         <Columns>
+            <RadzenDataGridColumn TItem="TemporaryPurchaseOrderSummary" Width="70px" Sortable="false" Filterable="false" Frozen="true">
+                <Template Context="o">
+                    <RadzenButton Icon="@(o.Status == "P" ? "rule" : "visibility")" ButtonStyle="ButtonStyle.Light" Size="ButtonSize.Small"
+                                  title="@(o.Status == "P" ? "Revisar" : "Ver")" Click="@(() => NavigationManager.NavigateTo($"proforma-orders/{o.TemporaryPurchaseOrderId}"))" />
+                </Template>
+            </RadzenDataGridColumn>
             <RadzenDataGridColumn TItem="TemporaryPurchaseOrderSummary" Property="TemporaryPurchaseOrderId" Title="N°" Width="80px" />
             <RadzenDataGridColumn TItem="TemporaryPurchaseOrderSummary" Property="ProviderName" Title="Proveedor" Width="260px">
                 <Template Context="o">@(o.ProviderName ?? "No identificado")</Template>

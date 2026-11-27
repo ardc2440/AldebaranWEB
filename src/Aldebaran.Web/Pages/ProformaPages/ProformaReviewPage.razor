@@ -1,0 +1,202 @@
+@page "/proforma-orders/{TEMPORARY_PURCHASE_ORDER_ID:int}"
+@attribute [Authorize(Roles = "Administrador,Cargar proformas,Aprobar órdenes de compra temporales")]
+@using Aldebaran.Application.Services.Models.Proformas
+@using Aldebaran.Application.Services.Proformas
+@using Aldebaran.Web.Resources.LocalizedControls
+
+<PageTitle>Revisar proforma</PageTitle>
+<LoadingData IsLoadingData="@IsLoading" />
+
+@if (!IsLoading && Review != null)
+{
+    <RadzenStack Gap="0.75rem">
+        <RadzenRow AlignItems="AlignItems.Center">
+            <RadzenColumn Size="12" SizeMD="8">
+                <RadzenText TextStyle="TextStyle.H4" TagName="TagName.H1" style="margin: 0">
+                    Revisar proforma · OC temporal N° @Review.TemporaryPurchaseOrderId
+                    <RadzenBadge BadgeStyle="@(Review.IsEditable ? BadgeStyle.Warning : BadgeStyle.Light)" Text="@TemporaryPurchaseOrderStatusText.Label(Review.Status)" />
+                </RadzenText>
+            </RadzenColumn>
+            <RadzenColumn Size="12" SizeMD="4">
+                <RadzenStack Orientation="Orientation.Horizontal" JustifyContent="JustifyContent.End">
+                    <RadzenButton Icon="arrow_back" Text="Proformas cargadas" ButtonStyle="ButtonStyle.Light" Click="@(() => NavigationManager.NavigateTo("proforma-orders"))" />
+                </RadzenStack>
+            </RadzenColumn>
+        </RadzenRow>
+        <RadzenAlert Shade="Shade.Lighter" Variant="Variant.Flat" Size="AlertSize.Small" AlertStyle="AlertStyle.Danger" @bind-Visible="@IsErrorVisible">@Error</RadzenAlert>
+
+        @* ---------- Encabezado: vigente (editable) y leído ---------- *@
+        <RadzenFieldset Text="Encabezado" AllowCollapse="true">
+            <RadzenTemplateForm TItem="ProformaReviewHeader" Data="@Header" Submit="@SaveHeaderAsync">
+                <RadzenRow>
+                    <RadzenColumn Size="12" SizeMD="4">
+                        <RadzenFormField Text="Proveedor" Variant="Variant.Text" Style="width: 100%">
+                            <RadzenDropDown Data="@Providers" TextProperty="ProviderName" ValueProperty="ProviderId" @bind-Value="@Header.ProviderId" AllowFiltering="true"
+                                            FilterCaseSensitivity="FilterCaseSensitivity.CaseInsensitive" Disabled="@(!Review.IsEditable)" style="width: 100%" />
+                        </RadzenFormField>
+                        <ReadValue Read="@Review.ReadProviderName" Changed="@(Header.ProviderId != Review.ReadProviderId)" />
+                    </RadzenColumn>
+                    <RadzenColumn Size="6" SizeMD="2">
+                        <RadzenFormField Text="Número de proforma" Variant="Variant.Text" Style="width: 100%">
+                            <RadzenTextBox @bind-Value="@Header.ProformaNumber" MaxLength="20" Disabled="@(!Review.IsEditable)" style="width: 100%" />
+                        </RadzenFormField>
+                        <ReadValue Read="@Review.ReadProformaNumber" Changed="@(Header.ProformaNumber != Review.ReadProformaNumber)" />
+                    </RadzenColumn>
+                    <RadzenColumn Size="6" SizeMD="2">
+                        <RadzenFormField Text="Fecha de la proforma" Variant="Variant.Text" Style="width: 100%">
+                            <RadzenDatePicker TValue="DateTime?" @bind-Value="@Header.ProformaDate" DateFormat="dd/MM/yyyy" Disabled="@(!Review.IsEditable)" style="width: 100%" />
+                        </RadzenFormField>
+                        <ReadValue Read="@(Review.ReadProformaDate?.ToString("dd/MM/yyyy"))" Changed="@(Header.ProformaDate != Review.ReadProformaDate)" />
+                    </RadzenColumn>
+                    <RadzenColumn Size="6" SizeMD="2">
+                        <RadzenFormField Text="Fecha de solicitud" Variant="Variant.Text" Style="width: 100%">
+                            <RadzenDatePicker TValue="DateTime?" @bind-Value="@Header.RequestDate" DateFormat="dd/MM/yyyy" Disabled="@(!Review.IsEditable)" style="width: 100%" />
+                        </RadzenFormField>
+                    </RadzenColumn>
+                    <RadzenColumn Size="6" SizeMD="2">
+                        <RadzenFormField Text="Fecha esperada de recepción" Variant="Variant.Text" Style="width: 100%">
+                            <RadzenDatePicker TValue="DateTime?" @bind-Value="@Header.ExpectedReceiptDate" DateFormat="dd/MM/yyyy" Disabled="@(!Review.IsEditable)" style="width: 100%" />
+                        </RadzenFormField>
+                    </RadzenColumn>
+                </RadzenRow>
+                <RadzenRow AlignItems="AlignItems.End">
+                    <RadzenColumn Size="12" SizeMD="4">
+                        <AgentForwarderPicker FORWARDER_AGENT_ID="@Header.ForwarderAgentId" OnChange="@AgentForwarderHandler" />
+                    </RadzenColumn>
+                    <RadzenColumn Size="6" SizeMD="2">
+                        <RadzenFormField Text="Método de envío" Variant="Variant.Text" Style="width: 100%">
+                            <RadzenDropDown Data="@ShipmentMethods" TextProperty="ShipmentMethod.ShipmentMethodName" ValueProperty="ShipmentForwarderAgentMethodId" AllowClear="true"
+                                            @bind-Value="@Header.ShipmentForwarderAgentMethodId" Disabled="@(!Review.IsEditable)" style="width: 100%" />
+                        </RadzenFormField>
+                    </RadzenColumn>
+                    <RadzenColumn Size="6" SizeMD="2">
+                        <RadzenFormField Text="Número de importación" Variant="Variant.Text" Style="width: 100%">
+                            <RadzenTextBox @bind-Value="@Header.ImportNumber" MaxLength="20" Disabled="@(!Review.IsEditable)" style="width: 100%" />
+                        </RadzenFormField>
+                    </RadzenColumn>
+                    <RadzenColumn Size="6" SizeMD="2">
+                        <RadzenFormField Text="Puerto de embarque" Variant="Variant.Text" Style="width: 100%">
+                            <RadzenTextBox @bind-Value="@Header.EmbarkationPort" MaxLength="50" Disabled="@(!Review.IsEditable)" style="width: 100%" />
+                        </RadzenFormField>
+                    </RadzenColumn>
+                    <RadzenColumn Size="6" SizeMD="2">
+                        <RadzenFormField Text="Costos adicionales" Variant="Variant.Text" Style="width: 100%">
+                            <RadzenNumeric TValue="decimal" @bind-Value="@Header.AdditionalCost" Min="0" Format="#,##0.####" Disabled="@(!Review.IsEditable)" style="width: 100%" />
+                        </RadzenFormField>
+                    </RadzenColumn>
+                </RadzenRow>
+                <RadzenRow AlignItems="AlignItems.Center" class="rz-mt-2">
+                    <RadzenColumn Size="12" SizeMD="8">
+                        <RadzenText TextStyle="TextStyle.Body2">
+                            Total de la proforma (leído): <b>@(Review.ProformaTotal?.ToString("N4") ?? "-")</b> &nbsp;|&nbsp;
+                            Total calculado (Σ cantidad × costo unitario + costos adicionales): <b>@CalculatedTotal.ToString("N4")</b>
+                            @if (Review.ProformaTotal != null && Review.ProformaTotal != CalculatedTotal)
+                            {
+                                <span style="color: var(--rz-danger)"> &nbsp;Diferencia: @((Review.ProformaTotal.Value - CalculatedTotal).ToString("N4"))</span>
+                                <RadzenCheckBox @bind-Value="@Header.DifferenceAccepted" Name="DifferenceAccepted" Disabled="@(!Review.IsEditable)" class="rz-ml-2" />
+                                <RadzenLabel Text="Aceptar la diferencia" Component="DifferenceAccepted" />
+                            }
+                        </RadzenText>
+                    </RadzenColumn>
+                    <RadzenColumn Size="12" SizeMD="4">
+                        <RadzenStack Orientation="Orientation.Horizontal" JustifyContent="JustifyContent.End">
+                            <RadzenButton ButtonType="ButtonType.Submit" Icon="save" Text="Guardar encabezado" Visible="@Review.IsEditable" IsBusy="@IsSaving" BusyText="Guardando..." />
+                        </RadzenStack>
+                    </RadzenColumn>
+                </RadzenRow>
+            </RadzenTemplateForm>
+        </RadzenFieldset>
+
+        @* ---------- Lado a lado: documento | líneas ---------- *@
+        <RadzenRow>
+            <RadzenColumn Size="12" SizeLG="5">
+                <RadzenTabs @bind-SelectedIndex="@DocumentTab">
+                    <Tabs>
+                        <RadzenTabsItem Text="Documento">
+                            @if (Review.IsPdf)
+                            {
+                                <iframe src="@FileUrl" style="width: 100%; height: 75vh; border: none"></iframe>
+                            }
+                            else if (Review.IsImage)
+                            {
+                                <div style="height: 75vh; overflow: auto"><img src="@FileUrl" style="width: 100%" alt="Proforma" /></div>
+                            }
+                            else
+                            {
+                                <RadzenText>El navegador no muestra este formato dentro de la página.</RadzenText>
+                                <RadzenLink Path="@FileUrl" Target="_blank" Text="@($"Abrir {Review.OriginalFileName}")" />
+                                <RadzenText TextStyle="TextStyle.Caption">Use la pestaña "Como se leyó" para comparar fila por fila.</RadzenText>
+                            }
+                        </RadzenTabsItem>
+                        <RadzenTabsItem Text="Como se leyó">
+                            <div style="height: 75vh; overflow: auto">
+                                <table class="proforma-read">
+                                    @for (var i = 0; i < Review.Rows.Count; i++)
+                                    {
+                                        var rowNumber = i + 1;
+                                        var line = LineOfRow(rowNumber);
+                                        <tr class="@RowClass(rowNumber, line)" @onclick="@(() => SelectLine(line))" title="@(line == null ? "Fila no usada como línea" : $"Línea {line.LineNumber}")">
+                                            <td class="proforma-read-tag">@(line == null ? rowNumber.ToString() : $"L{line.LineNumber}")</td>
+                                            @foreach (var cell in Review.Rows[i])
+                                            {
+                                                <td>@cell</td>
+                                            }
+                                        </tr>
+                                    }
+                                </table>
+                                @if (Review.Rows.Count == 0)
+                                {
+                                    <RadzenText>No se dispone del contenido leído de este documento.</RadzenText>
+                                }
+                            </div>
+                        </RadzenTabsItem>
+                    </Tabs>
+                </RadzenTabs>
+            </RadzenColumn>
+            <RadzenColumn Size="12" SizeLG="7">
+                <RadzenStack Orientation="Orientation.Horizontal" AlignItems="AlignItems.Center" JustifyContent="JustifyContent.SpaceBetween">
+                    <RadzenText TextStyle="TextStyle.Subtitle1">Líneas · @StatusSummary</RadzenText>
+                    <RadzenButton Icon="add_circle_outline" Text="Agregar línea" Size="ButtonSize.Small" Visible="@Review.IsEditable" Click="@AddLineAsync" />
+                </RadzenStack>
+                <LocalizedDataGrid @ref="LinesGrid" TItem="ProformaReviewLine" Data="@Review.Lines" AllowPaging="false" Density="Density.Compact" SelectionMode="DataGridSelectionMode.Single"
+                                   Value="@SelectedLines" ValueChanged="@(lines => SelectLine(lines?.FirstOrDefault()))" RowRender="@LineRowRender" style="height: 75vh">
+                    <Columns>
+                        <RadzenDataGridColumn TItem="ProformaReviewLine" Title="Línea" Width="70px">
+                            <Template Context="l">
+                                L@(l.LineNumber)
+                                @if (l.IsAddedByUser) { <RadzenBadge BadgeStyle="BadgeStyle.Info" Text="Nueva" IsPill="true" /> }
+                                else if (l.IsUserModified) { <span title="Modificada por el usuario">✎</span> }
+                            </Template>
+                        </RadzenDataGridColumn>
+                        <RadzenDataGridColumn TItem="ProformaReviewLine" Title="Estado" Width="115px">
+                            <Template Context="l"><RadzenBadge BadgeStyle="@ProformaLoadPage.BadgeStyleFor(l.Status)" Text="@ProformaLineStatusText.Label(l.Status)" /></Template>
+                        </RadzenDataGridColumn>
+                        <RadzenDataGridColumn TItem="ProformaReviewLine" Title="Leído" Width="200px">
+                            <Template Context="l"><span style="white-space: normal" title="@l.ReadDescription"><b>@l.ReadCode</b> @l.ReadReference</span></Template>
+                        </RadzenDataGridColumn>
+                        <RadzenDataGridColumn TItem="ProformaReviewLine" Title="Referencia Aldebaran" Width="200px">
+                            <Template Context="l"><span style="white-space: normal">@(l.ReferenceText ?? "-")</span></Template>
+                        </RadzenDataGridColumn>
+                        <RadzenDataGridColumn TItem="ProformaReviewLine" Title="Cantidad" Width="95px" TextAlign="TextAlign.Right" HeaderCssClass="oc-cost" CssClass="oc-cost">
+                            <Template Context="l"><span title="Leído: @l.ReadQuantity?.ToString("#,##0.####")">@(l.Quantity?.ToString("N0") ?? "-")</span></Template>
+                        </RadzenDataGridColumn>
+                        <RadzenDataGridColumn TItem="ProformaReviewLine" Title="Costo unitario" Width="105px" TextAlign="TextAlign.Right" HeaderCssClass="oc-cost" CssClass="oc-cost">
+                            <Template Context="l"><span title="Leído: @l.ReadUnitCost?.ToString("0.########")">@(l.UnitCost?.ToString("N4") ?? "-")</span></Template>
+                        </RadzenDataGridColumn>
+                        <RadzenDataGridColumn TItem="ProformaReviewLine" Title="Costo total" Width="115px" TextAlign="TextAlign.Right" HeaderCssClass="oc-cost" CssClass="oc-cost">
+                            <Template Context="l">@l.Amount.ToString("N4")</Template>
+                        </RadzenDataGridColumn>
+                        <RadzenDataGridColumn TItem="ProformaReviewLine" Title="Alerta">
+                            <Template Context="l"><span style="white-space: normal">@l.Note</span></Template>
+                        </RadzenDataGridColumn>
+                        <RadzenDataGridColumn TItem="ProformaReviewLine" Width="60px" Sortable="false" Filterable="false" Visible="@Review.IsEditable">
+                            <Template Context="l">
+                                <RadzenButton Icon="edit" ButtonStyle="ButtonStyle.Light" Size="ButtonSize.Small" Click="@(() => EditLineAsync(l))" @onclick:stopPropagation="true" />
+                            </Template>
+                        </RadzenDataGridColumn>
+                    </Columns>
+                </LocalizedDataGrid>
+            </RadzenColumn>
+        </RadzenRow>
+    </RadzenStack>
+}

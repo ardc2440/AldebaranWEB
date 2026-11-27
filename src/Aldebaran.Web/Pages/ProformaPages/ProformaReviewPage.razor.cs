@@ -1,0 +1,188 @@
+using Aldebaran.Application.Services;
+using Aldebaran.Application.Services.Models.Proformas;
+using Aldebaran.Application.Services.Proformas;
+using Aldebaran.Web.Resources.LocalizedControls;
+using Microsoft.AspNetCore.Components;
+using Radzen;
+using ServiceModel = Aldebaran.Application.Services.Models;
+
+namespace Aldebaran.Web.Pages.ProformaPages
+{
+    /// <summary>Revisión lado a lado de una OC temporal: documento y "como se leyó" a la izquierda, líneas a la derecha.</summary>
+    public partial class ProformaReviewPage : ComponentBase
+    {
+        #region Injections
+        [Inject] protected ILogger<ProformaReviewPage> Logger { get; set; }
+        [Inject] protected NavigationManager NavigationManager { get; set; }
+        [Inject] protected DialogService DialogService { get; set; }
+        [Inject] protected NotificationService NotificationService { get; set; }
+        [Inject] protected IProformaReviewService ReviewService { get; set; }
+        [Inject] protected IProviderService ProviderService { get; set; }
+        [Inject] protected IShipmentForwarderAgentMethodService ShipmentForwarderAgentMethodService { get; set; }
+        #endregion
+
+        [Parameter] public int TEMPORARY_PURCHASE_ORDER_ID { get; set; }
+
+        #region Variables
+        protected ProformaReview Review;
+        protected ProformaReviewHeader Header = new();
+        protected IEnumerable<ServiceModel.Provider> Providers = Array.Empty<ServiceModel.Provider>();
+        protected IEnumerable<ServiceModel.ShipmentForwarderAgentMethod> ShipmentMethods = Array.Empty<ServiceModel.ShipmentForwarderAgentMethod>();
+        protected LocalizedDataGrid<ProformaReviewLine> LinesGrid;
+        protected IList<ProformaReviewLine> SelectedLines = new List<ProformaReviewLine>();
+        protected int DocumentTab;
+        protected bool IsLoading = true;
+        protected bool IsSaving;
+        protected bool IsErrorVisible;
+        protected string Error;
+        #endregion
+
+        protected string FileUrl => $"proforma-files/{Uri.EscapeDataString(Review.FileName)}";
+
+        protected decimal CalculatedTotal => ProformaReviewRules.TotalValue(
+            Review.Lines.Select(l => (((char)l.Status).ToString(), l.Quantity, l.UnitCost)), Header.AdditionalCost);
+
+        protected string StatusSummary => string.Join(" · ", Review.Lines.GroupBy(l => l.Status).OrderBy(g => g.Key)
+            .Select(g => $"{g.Count()} {ProformaLineStatusText.Label(g.Key).ToLowerInvariant()}"));
+
+        protected override async Task OnInitializedAsync()
+        {
+            try
+            {
+                Review = await ReviewService.GetAsync(TEMPORARY_PURCHASE_ORDER_ID);
+                if (Review == null)
+                {
+                    ShowError("La orden de compra temporal no existe.");
+                    return;
+                }
+                Header = Copy(Review.Header);
+                var (providers, _) = await ProviderService.GetAsync();
+                Providers = providers.OrderBy(p => p.ProviderName).ToList();
+                await LoadShipmentMethodsAsync();
+            }
+            catch (Exception ex)
+            {
+                Logger.LogError(ex, nameof(OnInitializedAsync));
+                ShowError("No se pudo abrir la proforma.");
+            }
+            finally
+            {
+                IsLoading = false;
+            }
+        }
+
+        protected async Task AgentForwarderHandler(ServiceModel.ForwarderAgent agent)
+        {
+            Header.ForwarderAgentId = agent?.ForwarderAgentId;
+            Header.ShipmentForwarderAgentMethodId = null;
+            await LoadShipmentMethodsAsync();
+        }
+
+        private async Task LoadShipmentMethodsAsync() =>
+            ShipmentMethods = Header.ForwarderAgentId is > 0
+                ? await ShipmentForwarderAgentMethodService.GetByForwarderAgentIdAsync(Header.ForwarderAgentId.Value)
+                : Array.Empty<ServiceModel.ShipmentForwarderAgentMethod>();
+
+        protected async Task SaveHeaderAsync()
+        {
+            await RunAsync(async () =>
+            {
+                await ReviewService.UpdateHeaderAsync(Review.TemporaryPurchaseOrderId, Header);
+                await ReloadAsync();
+                Notify("Encabezado guardado.");
+            });
+        }
+
+        protected async Task EditLineAsync(ProformaReviewLine line)
+        {
+            SelectLine(line);
+            var saved = await DialogService.OpenAsync<ProformaLineDialog>($"Línea L{line.LineNumber}", new Dictionary<string, object>
+            {
+                { nameof(ProformaLineDialog.TemporaryPurchaseOrderId), Review.TemporaryPurchaseOrderId },
+                { nameof(ProformaLineDialog.ProviderId), Header.ProviderId },
+                { nameof(ProformaLineDialog.Line), line }
+            }, new DialogOptions { Width = "760px" });
+            if (saved is true)
+                await ReloadAsync(line.DetailId);
+        }
+
+        protected async Task AddLineAsync()
+        {
+            var saved = await DialogService.OpenAsync<ProformaLineDialog>("Agregar línea", new Dictionary<string, object>
+            {
+                { nameof(ProformaLineDialog.TemporaryPurchaseOrderId), Review.TemporaryPurchaseOrderId },
+                { nameof(ProformaLineDialog.ProviderId), Header.ProviderId }
+            }, new DialogOptions { Width = "760px" });
+            if (saved is true)
+                await ReloadAsync();
+        }
+
+        protected void SelectLine(ProformaReviewLine line)
+        {
+            SelectedLines = line == null ? new List<ProformaReviewLine>() : new List<ProformaReviewLine> { line };
+        }
+
+        protected ProformaReviewLine LineOfRow(int row) => Review.Lines.FirstOrDefault(l => l.SourceRows.Contains(row));
+
+        protected string RowClass(int row, ProformaReviewLine line)
+        {
+            if (line == null)
+                return "proforma-read-unused";
+            var selected = SelectedLines.FirstOrDefault();
+            var status = $"proforma-read-{char.ToLowerInvariant((char)line.Status)}";
+            return selected != null && selected.SourceRows.Contains(row) ? $"{status} proforma-read-selected" : status;
+        }
+
+        protected void LineRowRender(RowRenderEventArgs<ProformaReviewLine> args)
+        {
+            if (args.Data.Status == ProformaLineStatus.Excluded)
+                args.Attributes.Add("style", "opacity: 0.55");
+        }
+
+        private async Task ReloadAsync(int? selectDetailId = null)
+        {
+            Review = await ReviewService.GetAsync(Review.TemporaryPurchaseOrderId);
+            Header = Copy(Review.Header);
+            SelectLine(Review.Lines.FirstOrDefault(l => l.DetailId == selectDetailId));
+        }
+
+        private async Task RunAsync(Func<Task> action)
+        {
+            try
+            {
+                IsSaving = true;
+                IsErrorVisible = false;
+                await action();
+            }
+            catch (ArgumentException ex)
+            {
+                ShowError(ex.Message);
+            }
+            catch (Exception ex)
+            {
+                Logger.LogError(ex, nameof(RunAsync));
+                ShowError("No se pudo guardar. Intente de nuevo o contacte al administrador.");
+            }
+            finally
+            {
+                IsSaving = false;
+            }
+        }
+
+        private static ProformaReviewHeader Copy(ProformaReviewHeader h) => new()
+        {
+            ProviderId = h.ProviderId, ProformaNumber = h.ProformaNumber, ProformaDate = h.ProformaDate, RequestDate = h.RequestDate,
+            ExpectedReceiptDate = h.ExpectedReceiptDate, ForwarderAgentId = h.ForwarderAgentId, ShipmentForwarderAgentMethodId = h.ShipmentForwarderAgentMethodId,
+            ImportNumber = h.ImportNumber, EmbarkationPort = h.EmbarkationPort, AdditionalCost = h.AdditionalCost, DifferenceAccepted = h.DifferenceAccepted
+        };
+
+        private void Notify(string detail) =>
+            NotificationService.Notify(new NotificationMessage { Severity = NotificationSeverity.Success, Summary = "Revisar proforma", Detail = detail });
+
+        private void ShowError(string message)
+        {
+            Error = message;
+            IsErrorVisible = true;
+        }
+    }
+}

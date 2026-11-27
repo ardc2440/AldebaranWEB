@@ -19,6 +19,9 @@ namespace Aldebaran.Web.Pages.ProformaPages
         protected DialogService DialogService { get; set; }
 
         [Inject]
+        protected NavigationManager NavigationManager { get; set; }
+
+        [Inject]
         protected ITemporaryPurchaseOrderService TemporaryPurchaseOrderService { get; set; }
         #endregion
 
