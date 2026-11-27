@@ -11,6 +11,10 @@ namespace Aldebaran.Application.Services.Models.Proformas
         public List<ProformaReadLine> Lines { get; } = new();
         /// <summary>Filas del documento tal como se leyeron (para la vista "Como se leyó" de la revisión).</summary>
         public IReadOnlyList<IReadOnlyList<string>> Rows { get; set; } = Array.Empty<IReadOnlyList<string>>();
+        /// <summary>Forma en que se leyó el documento (Excel, Word, PDF, PDF escaneado (OCR), Imagen (OCR)).</summary>
+        public string Source { get; set; } = string.Empty;
+        /// <summary>Se leyó por OCR (imagen o PDF escaneado): la lectura puede traer errores y conviene revisarla con el documento.</summary>
+        public bool IsOcr => Source.Contains("OCR", StringComparison.OrdinalIgnoreCase);
     }
 
     /// <summary>Línea leída de la proforma.</summary>

@@ -82,5 +82,22 @@ namespace Aldebaran.Application.Services.Tests.Proformas
             Assert.Equal("Imagen (OCR)", doc.Source);
             Assert.Contains("BLUE", string.Join(" ", RowWith(doc, "MU-357")));
         }
+
+        [WindowsFact]
+        public void PdfEscaneado_LeeConOcr()
+        {
+            var doc = Read("formato1 escaneado.pdf");
+            Assert.Equal("PDF escaneado (OCR)", doc.Source);
+            Assert.Null(doc.Warning);
+            Assert.Contains("BLUE", string.Join(" ", RowWith(doc, "MU-357")));
+        }
+
+        [WindowsFact]
+        public void PdfEscaneadoDeVariasLineas_ReconstruyeFilas()
+        {
+            var doc = Read("BND escaneado.pdf");
+            Assert.Equal("PDF escaneado (OCR)", doc.Source);
+            Assert.Contains("2000", string.Join(" ", RowWith(doc, "VA-1302")));
+        }
     }
 }

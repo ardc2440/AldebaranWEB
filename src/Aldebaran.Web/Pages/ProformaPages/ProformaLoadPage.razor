@@ -41,6 +41,12 @@
                 Se creó la orden de compra temporal N° @Result.TemporaryPurchaseOrderId@(Result.AdjustsPurchaseOrderNumber != null ? $", versión {Result.VersionNumber} de la proforma: es un ajuste de la orden de compra {Result.AdjustsPurchaseOrderNumber} (en tránsito)" : string.Empty).
                 @(Result.Validation.HasAlerts ? "Tiene alertas por resolver antes de aprobarla." : "No tiene alertas.")
             </RadzenAlert>
+            @if (Result.Validation.Reading.IsOcr)
+            {
+                <RadzenAlert AlertStyle="AlertStyle.Info" Shade="Shade.Lighter" Variant="Variant.Flat" AllowClose="false">
+                    La proforma se leyó por OCR (@Result.Validation.Reading.Source): revise cantidades, costos y referencias contra el documento antes de aprobar.
+                </RadzenAlert>
+            }
         }
 
         <RadzenCard Variant="Variant.Outlined">

@@ -194,5 +194,18 @@ namespace Aldebaran.Application.Services.Tests.Proformas
         [Fact]
         public void Proveedor_SinCoincidenciaSuficiente_NoSeAdivina() =>
             Assert.Null(ProformaHeaderRules.DetectProvider(new[] { "NINGBO TRADING COMPANY" }, Providers));
+
+        [Theory]
+        [InlineData("PDF escaneado (OCR)", true)]
+        [InlineData("Imagen (OCR)", true)]
+        [InlineData("PDF", false)]
+        [InlineData("Excel", false)]
+        public void LecturaPorOcr_SeMarcaParaRevision(string source, bool isOcr)
+        {
+            var document = new ProformaDocument(source, Array.Empty<string>(), Array.Empty<IReadOnlyList<string>>(), null);
+            var reading = ProformaInterpreter.Interpret(document, Providers, IsKnown);
+            Assert.Equal(source, reading.Source);
+            Assert.Equal(isOcr, reading.IsOcr);
+        }
     }
 }

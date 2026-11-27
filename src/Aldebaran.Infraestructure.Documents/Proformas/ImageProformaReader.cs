@@ -22,15 +22,23 @@ namespace Aldebaran.Infraestructure.Documents.Proformas
             _tessdataPath = tessdataPath;
         }
 
-        public ProformaDocument Read(Stream content)
+        public ProformaDocument Read(Stream content) => Build("Imagen (OCR)", ReadWords(content, 1));
+
+        /// <summary>Arma el documento con las palabras leídas por OCR (de una imagen o de las páginas de un PDF escaneado).</summary>
+        public static ProformaDocument Build(string source, IReadOnlyList<PositionedWord> words)
+        {
+            var scale = WorkingWidth / 1000.0;
+            return WordLayoutBuilder.Build(source, words, lineTolerance: 13 * scale, cellGap: 28 * scale);
+        }
+
+        /// <summary>Palabras con posición de una imagen, marcadas con el número de página indicado.</summary>
+        public IReadOnlyList<PositionedWord> ReadWords(Stream content, int pageNumber)
         {
             var prepared = Prepare(content);
             using var engine = new TesseractEngine(_tessdataPath, "eng", EngineMode.Default);
             using var pix = Pix.LoadFromMemory(prepared);
             using var page = engine.Process(pix, PageSegMode.SingleBlock);
-            var words = ReadWords(page).ToList();
-            var scale = WorkingWidth / 1000.0;
-            return WordLayoutBuilder.Build("Imagen (OCR)", words, lineTolerance: 13 * scale, cellGap: 28 * scale);
+            return ReadWords(page, pageNumber).ToList();
         }
 
         private static byte[] Prepare(Stream content)
@@ -43,7 +51,7 @@ namespace Aldebaran.Infraestructure.Documents.Proformas
             return output.ToArray();
         }
 
-        private static IEnumerable<PositionedWord> ReadWords(Page page)
+        private static IEnumerable<PositionedWord> ReadWords(Page page, int pageNumber)
         {
             using var iterator = page.GetIterator();
             iterator.Begin();
@@ -54,7 +62,7 @@ namespace Aldebaran.Infraestructure.Documents.Proformas
                 var text = iterator.GetText(PageIteratorLevel.Word)?.Trim();
                 if (string.IsNullOrEmpty(text) || iterator.GetConfidence(PageIteratorLevel.Word) < MinConfidence)
                     continue;
-                yield return new PositionedWord(1, box.X1, box.Y1, box.Width, text);
+                yield return new PositionedWord(pageNumber, box.X1, box.Y1, box.Width, text);
             }
             while (iterator.Next(PageIteratorLevel.Word));
         }

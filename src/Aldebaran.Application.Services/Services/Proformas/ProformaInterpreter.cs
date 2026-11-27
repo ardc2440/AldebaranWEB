@@ -17,7 +17,8 @@ namespace Aldebaran.Application.Services.Proformas
                 ProformaNumber = ProformaHeaderRules.FindProformaNumber(document.TextLines),
                 ProformaDate = ProformaHeaderRules.FindProformaDate(document.TextLines),
                 ProformaTotal = ProformaHeaderRules.FindProformaTotal(document.Rows),
-                Rows = document.Rows
+                Rows = document.Rows,
+                Source = document.Source
             };
             foreach (var line in ReadLines(document.Rows, isKnownReferenceTerm))
             {

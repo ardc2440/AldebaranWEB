@@ -7,6 +7,7 @@ namespace Aldebaran.Infraestructure.Documents.Proformas
     public sealed class ProformaDocumentReader : IProformaDocumentReader
     {
         private readonly ImageProformaReader _imageReader;
+        private readonly PdfProformaReader _pdfReader;
 
         public ProformaDocumentReader() : this(Path.Combine(AppContext.BaseDirectory, "tessdata"))
         {
@@ -15,6 +16,7 @@ namespace Aldebaran.Infraestructure.Documents.Proformas
         public ProformaDocumentReader(string tessdataPath)
         {
             _imageReader = new ImageProformaReader(tessdataPath);
+            _pdfReader = new PdfProformaReader(_imageReader);
         }
 
         public ProformaDocument Read(Stream content, string fileName)
@@ -28,7 +30,7 @@ namespace Aldebaran.Infraestructure.Documents.Proformas
             {
                 ".xls" or ".xlsx" => ExcelProformaReader.Read(buffer),
                 ".docx" => WordProformaReader.Read(buffer),
-                ".pdf" => PdfProformaReader.Read(buffer),
+                ".pdf" => _pdfReader.Read(buffer),
                 ".jpg" or ".jpeg" => _imageReader.Read(buffer),
                 _ => throw new NotSupportedException($"Formato de proforma no admitido: {Path.GetExtension(fileName)}")
             };
