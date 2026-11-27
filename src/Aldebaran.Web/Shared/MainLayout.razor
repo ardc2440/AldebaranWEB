@@ -90,7 +90,7 @@
                 }
             </RadzenPanelMenuItem>
             <RadzenPanelMenuItem Text="Movimientos de Inventario" Icon="extension">
-                <RadzenPanelMenuItem Text="Ordenes de compra" Visible=@Security.IsInRole("Administrador", "Consulta de órdenes de compra", "Creación de órdenes de compra", "Modificación de órdenes de compra", "Confirmación de órdenes de compra", "Cancelación de órdenes de compra", "Cargar proformas")>
+                <RadzenPanelMenuItem Text="Gestionar Ordenes de Compra" Visible=@Security.IsInRole("Administrador", "Consulta de órdenes de compra", "Creación de órdenes de compra", "Modificación de órdenes de compra", "Confirmación de órdenes de compra", "Cancelación de órdenes de compra", "Cargar proformas")>
                     <RadzenPanelMenuItem Text="Ordenes de compra" Path="purchase-orders" Visible=@Security.IsInRole("Administrador", "Consulta de órdenes de compra", "Creación de órdenes de compra", "Modificación de órdenes de compra", "Confirmación de órdenes de compra", "Cancelación de órdenes de compra") />
                     <RadzenPanelMenuItem Text="Cargar proforma" Path="proforma-load" Visible=@Security.IsInRole("Administrador", "Cargar proformas") />
                 </RadzenPanelMenuItem>
