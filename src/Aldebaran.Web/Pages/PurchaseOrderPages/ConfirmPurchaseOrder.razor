@@ -142,9 +142,7 @@
                                             </RadzenFormField>
                                         </EditTemplate>
                                     </RadzenDataGridColumn>
-                                    <RadzenDataGridColumn Width="450px" TItem="ServiceModel.PurchaseOrderDetail" Title="Costo de la orden (cantidad solicitada × costo unitario)" TextAlign="TextAlign.Center" Sortable="false" Filterable="false">
-                                        <Columns>
-                                                                                <RadzenDataGridColumn Width="150px" TItem="ServiceModel.PurchaseOrderDetail" Title="Cantidad solicitada" TextAlign="TextAlign.Right">
+                                                                                <RadzenDataGridColumn Width="140px" HeaderCssClass="oc-cost" CssClass="oc-cost" TItem="ServiceModel.PurchaseOrderDetail" Title="Cantidad solicitada" TextAlign="TextAlign.Right">
                                                                                     <HeaderTemplate>
                                                                                         Cantidad<br>Solicitada
                                                                                     </HeaderTemplate>
@@ -152,7 +150,7 @@
                                                                                         @detail.RequestedQuantity.ToString("N0")
                                                                                     </Template>
                                                                                 </RadzenDataGridColumn>
-                                                                                <RadzenDataGridColumn Width="150px" TItem="ServiceModel.PurchaseOrderDetail" Property="UnitCost" Title="Costo unitario" TextAlign="TextAlign.Right">
+                                                                                <RadzenDataGridColumn Width="140px" HeaderCssClass="oc-cost" CssClass="oc-cost" TItem="ServiceModel.PurchaseOrderDetail" Property="UnitCost" Title="Costo unitario" TextAlign="TextAlign.Right">
                                                                                     <HeaderTemplate>
                                                                                         Costo<br>Unitario
                                                                                     </HeaderTemplate>
@@ -160,7 +158,7 @@
                                                                                         @detail.UnitCost.ToString("N4")
                                                                                     </Template>
                                                                                 </RadzenDataGridColumn>
-                                                                                <RadzenDataGridColumn Width="150px" TItem="ServiceModel.PurchaseOrderDetail" Title="Costo total" TextAlign="TextAlign.Right" Filterable="false">
+                                                                                <RadzenDataGridColumn Width="140px" HeaderCssClass="oc-cost" CssClass="oc-cost" TItem="ServiceModel.PurchaseOrderDetail" Title="Costo total" TextAlign="TextAlign.Right" Filterable="false">
                                                                                     <HeaderTemplate>
                                                                                         Costo<br>Total
                                                                                     </HeaderTemplate>
@@ -168,8 +166,6 @@
                                                                                         @Aldebaran.Application.Services.PurchaseOrderCostRules.CalculateLineValue(detail.UnitCost, detail.RequestedQuantity).ToString("N4")
                                                                                     </Template>
                                                                                 </RadzenDataGridColumn>
-                                        </Columns>
-                                    </RadzenDataGridColumn>
                                     <RadzenDataGridColumn TItem="ServiceModel.PurchaseOrderDetail" Filterable="false" Sortable="false" Width="90px" TextAlign="TextAlign.Center" Frozen="true" FrozenPosition="FrozenColumnPosition.Right">
                                         <Template Context="detail">
                                             <RadzenButton ButtonStyle="ButtonStyle.Light" Icon="edit" Size="ButtonSize.Medium" MouseEnter="@(args => ShowTooltip(args, "Editar", new TooltipOptions() { Position = TooltipPosition.Left }))"

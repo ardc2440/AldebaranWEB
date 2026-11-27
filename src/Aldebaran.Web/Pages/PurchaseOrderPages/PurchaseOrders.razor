@@ -113,25 +113,21 @@
                                                         </RadzenLabel>
                                                     </Template>
                                                 </RadzenDataGridColumn>
-                                                <RadzenDataGridColumn TItem="ServiceModel.PurchaseOrderDetail" Title="Costo de la orden (cantidad solicitada × costo unitario)" TextAlign="TextAlign.Center" Sortable="false" Filterable="false">
-                                                    <Columns>
-                                                                                                        <RadzenDataGridColumn Width="30%" TItem="ServiceModel.PurchaseOrderDetail" Title="Cantidad solicitada">
+                                                                                                        <RadzenDataGridColumn Width="140px" HeaderCssClass="oc-cost" CssClass="oc-cost" TItem="ServiceModel.PurchaseOrderDetail" Title="Cantidad solicitada">
                                                                                                             <Template Context="detail">
                                                                                                                 @detail.RequestedQuantity.ToString("N0")
                                                                                                             </Template>
                                                                                                         </RadzenDataGridColumn>
-                                                                                                        <RadzenDataGridColumn Width="30%" TItem="ServiceModel.PurchaseOrderDetail" Property="UnitCost" Title="Costo unitario" TextAlign="TextAlign.Right">
+                                                                                                        <RadzenDataGridColumn Width="140px" HeaderCssClass="oc-cost" CssClass="oc-cost" TItem="ServiceModel.PurchaseOrderDetail" Property="UnitCost" Title="Costo unitario" TextAlign="TextAlign.Right">
                                                                                                             <Template Context="detail">
                                                                                                                 @detail.UnitCost.ToString("N4")
                                                                                                             </Template>
                                                                                                         </RadzenDataGridColumn>
-                                                                                                        <RadzenDataGridColumn Width="30%" TItem="ServiceModel.PurchaseOrderDetail" Title="Costo total" TextAlign="TextAlign.Right" Filterable="false">
+                                                                                                        <RadzenDataGridColumn Width="140px" HeaderCssClass="oc-cost" CssClass="oc-cost" TItem="ServiceModel.PurchaseOrderDetail" Title="Costo total" TextAlign="TextAlign.Right" Filterable="false">
                                                                                                             <Template Context="detail">
                                                                                                                 @Aldebaran.Application.Services.PurchaseOrderCostRules.CalculateLineValue(detail.UnitCost, detail.RequestedQuantity).ToString("N4")
                                                                                                             </Template>
                                                                                                         </RadzenDataGridColumn>
-                                                    </Columns>
-                                                </RadzenDataGridColumn>
                                                 <RadzenDataGridColumn Width="30%" TItem="ServiceModel.PurchaseOrderDetail" Title="Cantidad recibida">
                                                     <Template Context="detail">
                                                         @detail.ReceivedQuantity?.ToString("N0")

@@ -440,3 +440,6 @@ i.rz-button-icon-left.rzi + span.rz-button-text {
     overflow-y: auto;
     overflow-x: hidden;
 }
+/* Columnas del costo de la orden (cantidad solicitada × costo unitario = costo total) */
+.rz-grid-table th.oc-cost, .rz-grid-table td.oc-cost { background-color: #fff4ec; }
+.rz-grid-table th.oc-cost { border-top: 3px solid #f86f15; }
