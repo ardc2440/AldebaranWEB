@@ -60,7 +60,7 @@ namespace Aldebaran.Web.Pages.ProformaPages
 
         protected async Task OpenLoadDialogAsync()
         {
-            await DialogService.OpenAsync<ProformaLoadPage>("Cargar proforma", null, new DialogOptions { Width = "1200px", Resizable = true, Draggable = true });
+            await DialogService.OpenAsync<ProformaLoadPage>("Cargar proforma", new Dictionary<string, object> { { nameof(ProformaLoadPage.InDialog), true } }, new DialogOptions { Width = "1200px", Resizable = true, Draggable = true });
             await SearchAsync();
         }
 

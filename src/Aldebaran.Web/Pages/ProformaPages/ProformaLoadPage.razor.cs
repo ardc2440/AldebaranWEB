@@ -25,6 +25,10 @@ namespace Aldebaran.Web.Pages.ProformaPages
         protected IProformaLoadService ProformaLoadService { get; set; }
         #endregion
 
+        /// <summary>Abierta como diálogo desde Proformas cargadas (el título lo muestra el diálogo).</summary>
+        [Parameter]
+        public bool InDialog { get; set; }
+
         #region Variables
         protected IBrowserFile SelectedFile;
         protected string OriginalFileName;

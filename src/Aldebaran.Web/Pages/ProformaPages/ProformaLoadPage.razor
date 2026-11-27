@@ -7,7 +7,10 @@
 <PageTitle>Cargar proforma</PageTitle>
 
 <RadzenStack>
-    <RadzenText Text="Cargar proforma" TextStyle="TextStyle.H4" TagName="TagName.H1" style="margin: 0" />
+    @if (!InDialog)
+    {
+        <RadzenText Text="Cargar proforma" TextStyle="TextStyle.H4" TagName="TagName.H1" style="margin: 0" />
+    }
     <RadzenText TextStyle="TextStyle.Body2">
         Seleccione el archivo de la proforma (PDF, Excel, Word o imagen JPG, máximo @(ProformaFileRules.MaxBytes / 1024 / 1024) MB).
         Se lee, se valida contra Aldebaran y se crea una orden de compra temporal para revisar y aprobar.
