@@ -19,7 +19,7 @@ namespace Aldebaran.DataAccess.Core.Triggers.Orders
             if (context.ChangeType == ChangeType.Deleted)
             {
                 await _builder.AddReleaseAsync(detail.CustomerOrderId, TransitOrderAlertRules.Decrease, detail.ReferenceId,
-                    TransitOrderAlertRules.PendingQuantity(detail.RequestedQuantity, detail.DeliveredQuantity), cancellationToken);
+                    TransitOrderAlertRules.PendingQuantity(detail.RequestedQuantity, detail.ProcessedQuantity, detail.DeliveredQuantity), cancellationToken);
                 return;
             }
             if (context.ChangeType != ChangeType.Modified || context.UnmodifiedEntity == null)
@@ -27,8 +27,8 @@ namespace Aldebaran.DataAccess.Core.Triggers.Orders
 
             var before = context.UnmodifiedEntity;
             var released = before.ReferenceId != detail.ReferenceId
-                ? TransitOrderAlertRules.PendingQuantity(before.RequestedQuantity, before.DeliveredQuantity)
-                : TransitOrderAlertRules.DecreasedQuantity(before.RequestedQuantity, detail.RequestedQuantity);
+                ? TransitOrderAlertRules.PendingQuantity(before.RequestedQuantity, before.ProcessedQuantity, before.DeliveredQuantity)
+                : TransitOrderAlertRules.DecreasedQuantity(before.RequestedQuantity, detail.RequestedQuantity, before.ProcessedQuantity, before.DeliveredQuantity);
             await _builder.AddReleaseAsync(detail.CustomerOrderId, TransitOrderAlertRules.Decrease, before.ReferenceId, released, cancellationToken);
         }
     }

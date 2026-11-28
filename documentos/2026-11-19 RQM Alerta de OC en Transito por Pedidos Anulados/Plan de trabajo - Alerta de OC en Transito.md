@@ -22,6 +22,7 @@ Criterios: los de Aldebaran.Web (Clean Architecture, tareas pequeñas implementa
 ## Decisiones (Andrés, 2026-11-27)
 1. OC en tránsito = solo estado **Pendiente** (aún no ha llegado). "Ajuste en aprobación" ya llegó incompleta: no aplica.
 2. Correo: a los funcionarios asignados a la alarma, en el correo de su **usuario** de Aldebaran (AspNetUsers.Email).
+3. Lógica inversa a la alarma de OC modificada con pedido afectado (SP_CUSTOMER_ORDERS_AFFECTED_BY_PURCHASE_ORDER_UPDATE), aplicada a cancelación, **cierre** y disminución: solo cuentan las OC Pendientes que llegan **en o antes de la fecha estimada de entrega del pedido** (las que lo respaldaban), y lo liberado es el **pendiente por atender** = solicitado − en proceso − entregado (en una disminución, la reducción sin pasar de ese pendiente).
 
 ## Tareas
 | # | Tarea | Estado |

@@ -5,7 +5,8 @@ namespace Aldebaran.DataAccess.Core.Triggers.Orders
 {
     /// <summary>
     /// Registra en el mismo SaveChanges la alerta de un pedido anulado: una alerta por pedido y tipo, con una línea por referencia
-    /// que tenga OC en tránsito (Pendiente) y la foto de esas OC. Si la referencia no tiene OC en tránsito no se registra nada.
+    /// que tenga OC en tránsito (Pendiente) que respaldaban el pedido (llegan en o antes de su fecha estimada de entrega) y la foto de esas OC.
+    /// Si no hay ninguna no se registra nada.
     /// </summary>
     public class TransitOrderAlertBuilder
     {
@@ -21,8 +22,13 @@ namespace Aldebaran.DataAccess.Core.Triggers.Orders
             if (releasedQuantity <= 0)
                 return;
 
+            var order = await _context.CustomerOrders.FindAsync(new object[] { customerOrderId }, ct);
+            if (order == null)
+                return;
+            var deliveryDate = order.EstimatedDeliveryDate.Date;
             var purchaseOrders = await _context.PurchaseOrderDetails.AsNoTracking()
                 .Where(d => d.ReferenceId == referenceId
+                            && d.PurchaseOrder.ExpectedReceiptDate <= deliveryDate
                             && d.PurchaseOrder.StatusDocumentType.StatusOrder == TransitOrderAlertRules.PendingPurchaseOrderStatus
                             && d.PurchaseOrder.StatusDocumentType.DocumentType.DocumentTypeCode == "O")
                 .Select(d => new { d.PurchaseOrderId, d.PurchaseOrder.RequestDate, d.PurchaseOrder.ExpectedReceiptDate, d.RequestedQuantity })

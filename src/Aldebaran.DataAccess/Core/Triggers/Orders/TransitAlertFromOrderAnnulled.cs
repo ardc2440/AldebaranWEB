@@ -3,7 +3,7 @@ using EntityFrameworkCore.Triggered;
 
 namespace Aldebaran.DataAccess.Core.Triggers.Orders
 {
-    /// <summary>Pedido cancelado o cerrado: libera lo solicitado no entregado de cada referencia.</summary>
+    /// <summary>Pedido cancelado o cerrado: libera el pendiente por atender de cada referencia (solicitado − en proceso − entregado).</summary>
     public class TransitAlertFromOrderAnnulled : IBeforeSaveTrigger<CustomerOrder>
     {
         private readonly AldebaranDbContext _context;
@@ -28,7 +28,7 @@ namespace Aldebaran.DataAccess.Core.Triggers.Orders
 
             foreach (var detail in context.Entity.CustomerOrderDetails)
                 await _builder.AddReleaseAsync(context.Entity.CustomerOrderId, type, detail.ReferenceId,
-                    TransitOrderAlertRules.PendingQuantity(detail.RequestedQuantity, detail.DeliveredQuantity), cancellationToken);
+                    TransitOrderAlertRules.PendingQuantity(detail.RequestedQuantity, detail.ProcessedQuantity, detail.DeliveredQuantity), cancellationToken);
         }
     }
 }
