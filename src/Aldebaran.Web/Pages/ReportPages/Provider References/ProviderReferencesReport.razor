@@ -198,6 +198,41 @@
                                                                                         </td>
                                                                                     }
                                                                                 </tr>
+                                                                                @if (Report.IncludeOtherPurchases && reference.HasOtherPurchases)
+                                                                                {
+                                                                                    @* Compras de la referencia a otros proveedores (Opción B). Va pegada a su referencia y puede
+                                                                                       partirse entre páginas cuando el detalle es largo; cada OC (fila) se mantiene completa. *@
+                                                                                    <tr class="other-purchases" style="page-break-before: avoid; break-before: avoid; page-break-inside: auto; break-inside: auto;">
+                                                                                        <td colspan="@(Report.IncludeInventory ? 6 : 3)" style="padding: 0.25em 1em 0.75em 2em !important;">
+                                                                                            <p class="m-0"><span class="bold">También comprada a: </span>@string.Join(", ", reference.OtherProviders)</p>
+                                                                                            <table class="edged mt-1 full no-color" style="page-break-inside: auto !important; break-inside: auto !important;">
+                                                                                                <thead>
+                                                                                                    <tr>
+                                                                                                        <th width="30%">Proveedor</th>
+                                                                                                        <th width="14%">Orden de compra</th>
+                                                                                                        <th width="12%">Fecha</th>
+                                                                                                        <th width="12%">Solicitada</th>
+                                                                                                        <th width="12%">Recibida</th>
+                                                                                                        <th width="20%">Estado</th>
+                                                                                                    </tr>
+                                                                                                </thead>
+                                                                                                <tbody>
+                                                                                                    @foreach (var purchase in reference.Purchases)
+                                                                                                    {
+                                                                                                        <tr style="page-break-inside: avoid; break-inside: avoid;">
+                                                                                                            <td width="30%">@purchase.OtherProviderName</td>
+                                                                                                            <td width="14%">@purchase.OrderNumber</td>
+                                                                                                            <td width="12%">@purchase.RequestDate.ToString(SharedLocalizer["date:format"])</td>
+                                                                                                            <td width="12%">@purchase.RequestedQuantity.ToString("N0")</td>
+                                                                                                            <td width="12%">@(purchase.ReceivedQuantity?.ToString("N0") ?? "")</td>
+                                                                                                            <td width="20%">@purchase.StatusName</td>
+                                                                                                        </tr>
+                                                                                                    }
+                                                                                                </tbody>
+                                                                                            </table>
+                                                                                        </td>
+                                                                                    </tr>
+                                                                                }
                                                                             }
                                                                         </tbody>
                                                                     </table>
