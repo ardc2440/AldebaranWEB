@@ -103,6 +103,10 @@ namespace Aldebaran.DataAccess
         public DbSet<PurchaseOrderNotification> PurchaseOrderNotifications { get; set; }
         public DbSet<PurchaseOrderTransitAlarm> PurchaseOrderTransitAlarms { get; set; }
         public DbSet<VisualizedPurchaseOrderTransitAlarm> VisualizedPurchaseOrderTransitAlarms { get; set; }
+        public DbSet<TransitOrderAlert> TransitOrderAlerts { get; set; }
+        public DbSet<TransitOrderAlertDetail> TransitOrderAlertDetails { get; set; }
+        public DbSet<TransitOrderAlertPurchaseOrder> TransitOrderAlertPurchaseOrders { get; set; }
+        public DbSet<VisualizedTransitOrderAlert> VisualizedTransitOrderAlerts { get; set; }
         public DbSet<CustomerOrderNotification> CustomerOrderNotifications { get; set; }
         public DbSet<CustomerReservationNotification> CustomerReservationNotifications { get; set; }
         public virtual DbSet<Track> Tracks { get; set; }
@@ -225,6 +229,10 @@ namespace Aldebaran.DataAccess
             modelBuilder.ApplyConfiguration(new PurchaseOrderNotificationConfiguration());
             modelBuilder.ApplyConfiguration(new PurchaseOrderTransitAlarmConfiguration());
             modelBuilder.ApplyConfiguration(new VisualizedPurchaseOrderTransitAlarmConfiguration());
+            modelBuilder.ApplyConfiguration(new TransitOrderAlertConfiguration());
+            modelBuilder.ApplyConfiguration(new TransitOrderAlertDetailConfiguration());
+            modelBuilder.ApplyConfiguration(new TransitOrderAlertPurchaseOrderConfiguration());
+            modelBuilder.ApplyConfiguration(new VisualizedTransitOrderAlertConfiguration());
             modelBuilder.ApplyConfiguration(new CustomerOrderNotificationConfiguration());
             modelBuilder.ApplyConfiguration(new CustomerReservationNotificationConfiguration());
             modelBuilder.ApplyConfiguration(new VisualizedMinimumQuantityAlarmConfiguration());

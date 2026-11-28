@@ -27,9 +27,9 @@ Criterios: los de Aldebaran.Web (Clean Architecture, tareas pequeñas implementa
 | # | Tarea | Estado |
 |---|---|---|
 | A1 | Script de base de datos (tablas, tipo de alarma, rol, Track) + reversa | Hecho: script 11 aplicado en desarrollo (tipo de alarma 7) |
-| A2 | Entidades, configuración EF y repositorio | Pendiente |
-| A3 | Reglas de cálculo (cantidad liberada, disponible resultante) + pruebas unitarias | Pendiente |
-| A4 | Detección en triggers de pedidos (cancelar, cerrar, disminuir, borrar línea) | Pendiente |
+| A2 | Entidades y configuración EF (repositorio en A5) | Hecho, compila |
+| A3 | Reglas de cálculo (cantidad liberada, disponible resultante) + pruebas unitarias | Hecho: TransitOrderAlertRules, 14 casos |
+| A4 | Detección en triggers de pedidos (cancelar, cerrar, disminuir, borrar línea) | Hecho, pendiente prueba en pantalla: TransitAlertFromOrderAnnulled y TransitAlertFromOrderDetailDecreased (BeforeSave, misma transacción; disponible con valores guardados) |
 | A5 | Pestaña del Tablero + detalle + ocultar | Pendiente |
 | A6 | Alarmas por funcionario y consulta de visualizaciones | Pendiente |
 | A7 | Correo a los funcionarios asignados | Pendiente |

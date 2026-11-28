@@ -162,6 +162,9 @@ namespace Aldebaran.Web.Extensions
                 triggerOptions.AddTrigger<AdjustInventoryFromNewOrderDetail>();
                 triggerOptions.AddTrigger<AdjustInventoryFromOrderCancelled>();
                 triggerOptions.AddTrigger<AdjustInventoryFromOrderClosed>();
+                // RQM Alerta de OC en tránsito por pedidos anulados
+                triggerOptions.AddTrigger<Aldebaran.DataAccess.Core.Triggers.Orders.TransitAlertFromOrderAnnulled>();
+                triggerOptions.AddTrigger<Aldebaran.DataAccess.Core.Triggers.Orders.TransitAlertFromOrderDetailDecreased>();
                 triggerOptions.AddTrigger<AdjustCustomerOrderDetailFromDeletedOrderInProcessDetail>();
                 triggerOptions.AddTrigger<AdjustCustomerOrderDetailFromModifiedOrderInProcessDetail>();
                 triggerOptions.AddTrigger<AdjustCustomerOrderDetailFromNewOrderInProcessDetail>();

@@ -1,0 +1,85 @@
+using Aldebaran.DataAccess.Entities;
+using Microsoft.EntityFrameworkCore;
+
+namespace Aldebaran.DataAccess.Core.Triggers.Orders
+{
+    /// <summary>
+    /// Registra en el mismo SaveChanges la alerta de un pedido anulado: una alerta por pedido y tipo, con una línea por referencia
+    /// que tenga OC en tránsito (Pendiente) y la foto de esas OC. Si la referencia no tiene OC en tránsito no se registra nada.
+    /// </summary>
+    public class TransitOrderAlertBuilder
+    {
+        private readonly AldebaranDbContext _context;
+
+        public TransitOrderAlertBuilder(AldebaranDbContext context)
+        {
+            _context = context ?? throw new ArgumentNullException(nameof(context));
+        }
+
+        public async Task AddReleaseAsync(int customerOrderId, string annulmentType, int referenceId, int releasedQuantity, CancellationToken ct)
+        {
+            if (releasedQuantity <= 0)
+                return;
+
+            var purchaseOrders = await _context.PurchaseOrderDetails.AsNoTracking()
+                .Where(d => d.ReferenceId == referenceId
+                            && d.PurchaseOrder.StatusDocumentType.StatusOrder == TransitOrderAlertRules.PendingPurchaseOrderStatus
+                            && d.PurchaseOrder.StatusDocumentType.DocumentType.DocumentTypeCode == "O")
+                .Select(d => new { d.PurchaseOrderId, d.PurchaseOrder.RequestDate, d.PurchaseOrder.ExpectedReceiptDate, d.RequestedQuantity })
+                .ToListAsync(ct);
+            if (purchaseOrders.Count == 0)
+                return;
+
+            var alert = FindPendingAlert(customerOrderId, annulmentType);
+            if (alert == null)
+            {
+                alert = new TransitOrderAlert { CustomerOrderId = customerOrderId, AnnulmentType = annulmentType, AlertDate = DateTime.Now };
+                _context.Add(alert);
+            }
+
+            var detail = alert.Details.FirstOrDefault(d => d.ReferenceId == referenceId);
+            if (detail != null)
+            {
+                detail.ReleasedQuantity += releasedQuantity;
+                detail.ResultingAvailable += releasedQuantity;
+                return;
+            }
+
+            detail = new TransitOrderAlertDetail
+            {
+                ReferenceId = referenceId,
+                ReleasedQuantity = releasedQuantity,
+                ResultingAvailable = await ResultingAvailableAsync(referenceId, releasedQuantity, ct)
+            };
+            foreach (var po in purchaseOrders)
+                detail.PurchaseOrders.Add(new TransitOrderAlertPurchaseOrder
+                {
+                    PurchaseOrderId = po.PurchaseOrderId, RequestDate = po.RequestDate, ExpectedReceiptDate = po.ExpectedReceiptDate, TransitQuantity = po.RequestedQuantity
+                });
+            alert.Details.Add(detail);
+        }
+
+        /// <summary>Alerta del mismo pedido y tipo que se está creando en este SaveChanges (varias líneas, un solo aviso).</summary>
+        private TransitOrderAlert? FindPendingAlert(int customerOrderId, string annulmentType) =>
+            _context.ChangeTracker.Entries<TransitOrderAlert>()
+                .Where(e => e.State == EntityState.Added && e.Entity.CustomerOrderId == customerOrderId && e.Entity.AnnulmentType == annulmentType)
+                .Select(e => e.Entity)
+                .FirstOrDefault();
+
+        /// <summary>Valores guardados (antes de este SaveChanges) para no depender del orden de los triggers de inventario.</summary>
+        private async Task<int> ResultingAvailableAsync(int referenceId, int releasedQuantity, CancellationToken ct)
+        {
+            var committed = await _context.ItemReferences.AsNoTracking().Where(r => r.ReferenceId == referenceId)
+                .Select(r => r.ReservedQuantity + r.OrderedQuantity).FirstOrDefaultAsync(ct);
+            var physical = await _context.ReferencesWarehouses.AsNoTracking()
+                .Where(w => w.ReferenceId == referenceId && (w.Warehouse.WarehouseCode == 1 || w.Warehouse.WarehouseCode == 2))
+                .SumAsync(w => (int?)w.Quantity, ct) ?? 0;
+            var transit = await _context.PurchaseOrderDetails.AsNoTracking()
+                .Where(d => d.ReferenceId == referenceId
+                            && (d.PurchaseOrder.StatusDocumentType.StatusOrder == 1 || d.PurchaseOrder.StatusDocumentType.StatusOrder == 4)
+                            && d.PurchaseOrder.StatusDocumentType.DocumentType.DocumentTypeCode == "O")
+                .SumAsync(d => (int?)d.RequestedQuantity, ct) ?? 0;
+            return TransitOrderAlertRules.ResultingAvailable(physical, transit, committed, releasedQuantity);
+        }
+    }
+}
