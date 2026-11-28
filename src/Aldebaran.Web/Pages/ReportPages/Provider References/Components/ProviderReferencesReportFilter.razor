@@ -1,5 +1,6 @@
 @using Aldebaran.Application.Services.Models.Reports
 @using Aldebaran.Web.Shared
+@inject Aldebaran.Infraestructure.Common.Utils.ISharedStringLocalizer SharedLocalizer
 
 <RadzenColumn SizeMD=12>
     <RadzenTemplateForm TItem="ProviderReferenceReportFilter" Data="Criteria" Submit="@FormSubmit">
@@ -44,6 +45,26 @@
                         <RadzenCheckBox TValue="bool" @bind-Value="@Criteria.IncludeInventory" Name="IncludeInventory" />
                         <RadzenLabel Text="Mostrar inventario y bodegas" Component="IncludeInventory" />
                     </RadzenStack>
+                    <RadzenStack Orientation="Orientation.Horizontal" AlignItems="AlignItems.Center" Gap="0.5rem" class="mb-1">
+                        <RadzenCheckBox TValue="bool" Value="@Criteria.IncludeOtherPurchases" ValueChanged="@((bool value) => OnIncludeOtherPurchasesChanged(value))" Name="IncludeOtherPurchases" />
+                        <RadzenLabel Text="Incluir compras a otros proveedores" Component="IncludeOtherPurchases" />
+                    </RadzenStack>
+                    @if (Criteria.IncludeOtherPurchases)
+                    {
+                        <RadzenText TextStyle="TextStyle.Caption" class="mt-1">Fecha de las órdenes de compra (opcional)</RadzenText>
+                        <RadzenRow Gap="0.5rem">
+                            <RadzenColumn SizeMD="6" SizeSM="12">
+                                <RadzenFormField Text="Desde" Variant="Variant.Text" Style="width: 100%;">
+                                    <RadzenDatePicker TValue="DateTime?" DateFormat="@SharedLocalizer["date:format"]" style="display: block; width: 100%" @bind-Value="@Criteria.PurchaseFrom" Name="PurchaseFrom" AllowClear="true" Change="@(_ => PurchaseRangeError = false)" />
+                                </RadzenFormField>
+                            </RadzenColumn>
+                            <RadzenColumn SizeMD="6" SizeSM="12">
+                                <RadzenFormField Text="Hasta" Variant="Variant.Text" Style="width: 100%;">
+                                    <RadzenDatePicker TValue="DateTime?" DateFormat="@SharedLocalizer["date:format"]" style="display: block; width: 100%" @bind-Value="@Criteria.PurchaseTo" Name="PurchaseTo" AllowClear="true" Min="@Criteria.PurchaseFrom" Change="@(_ => PurchaseRangeError = false)" />
+                                </RadzenFormField>
+                            </RadzenColumn>
+                        </RadzenRow>
+                    }
                 </RadzenCard>
             </RadzenColumn>
         </RadzenRow>
@@ -53,6 +74,10 @@
         @if (ValidationError)
         {
             <div class="rz-message rz-messages-error">Debe seleccionar al menos un filtro (proveedor, línea, artículo, referencia o una condición en Sí/No)</div>
+        }
+        @if (PurchaseRangeError)
+        {
+            <div class="rz-message rz-messages-error">La fecha inicial de las compras a otros proveedores no puede ser mayor que la fecha final</div>
         }
         <RadzenStack style="margin-top:1rem;" Orientation="Orientation.Horizontal" AlignItems="AlignItems.Center" JustifyContent="JustifyContent.End" Gap="0.5rem">
             <RadzenButton ButtonStyle="ButtonStyle.Primary" ButtonType="ButtonType.Submit" Icon="filter_alt" Text="Filtrar" Variant="Variant.Flat" BusyText="Procesando..." IsBusy="@IsSubmitInProgress" Disabled="@IsLoadingReferences" />
