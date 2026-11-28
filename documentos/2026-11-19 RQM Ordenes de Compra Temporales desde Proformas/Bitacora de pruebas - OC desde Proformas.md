@@ -45,6 +45,7 @@ Uso: se ejecuta completa (regresión acumulada) al cierre del requerimiento. Cad
 | P32 | T18 | Historial de cambios (re-prueba de P26) | Revisar OC temporal 5 > Historial de cambios | Movimientos de la OC temporal y sus líneas | OK 27/11: historial de la OC temporal 5 con movimientos de la OC y sus líneas (cierra P26) |
 | P33 | CC001 | Origen de la modificación de la OC | Consulta de Log > Log de órdenes, OC 0000001513 | Columna Origen: Manual (edición directa) / Proforma (ajuste desde proforma, con enlace a la versión) | OK 27/11: 9523 (edición manual) Manual, 9524 (ajuste v2) Proforma. La 9522 sale Manual: es del intento fallido de P29, anterior al cambio atómico |
 | P34 | T24b | PDF escaneado (OCR) | Cargar "formato1 escaneado.pdf" y "BND escaneado.pdf" | Se lee por OCR, aviso de lectura por OCR y mismas reglas que imagen | OK 27/11: OC temporal 9 (MU-357 y VA-985, igual que el JPG; sin total leído) y 10 (VA-1302 2.000 × 1,60 = 3.200, total leído; número de proforma no leído por OCR; línea Bloqueada por maestro, como en el PDF con texto) |
+| P35 | CC001 | Proforma sin cambios frente a la OC | Descartar la v3 vacía (OC temporal 8) y recargar "PROFORMA 26G0910-1 v2.xlsx" con la OC 0000001513 ya ajustada | No se crea la versión: "La proforma no cambia la orden de compra 0000001513: no hay nada que ajustar" | OK 27/11: OC temporal 8 descartada con motivo; la recarga se rechazó con el mensaje |
 
 ## Defectos y observaciones
 
