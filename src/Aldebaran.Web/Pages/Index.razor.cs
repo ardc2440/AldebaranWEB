@@ -44,11 +44,12 @@ namespace Aldebaran.Web.Pages
         protected bool purchaseOrderExpirationNotificationVisible;
         protected bool pendingApprovalPurchaseOrderNotificationVisible;
         protected bool purchaseOrderTransitAlarmNotificationsVisible;
+        protected bool transitOrderAlertNotificationsVisible;
         protected bool emailErrorNotificationsVisible;
         protected bool confirmedPurchaseOrderNotificationsVisible;
         protected bool automaticInProcessModificationNotificationsVisible;
 
-        /// <summary>Pesta馻 seleccionada al entrar: la primera que el usuario puede ver (-1 = ninguna).</summary>
+        /// <summary>Pesta帽a seleccionada al entrar: la primera que el usuario puede ver (-1 = ninguna).</summary>
         protected int selectedTabIndex = -1;
 
         protected bool minimumQuantityAlertVisible;
@@ -61,6 +62,7 @@ namespace Aldebaran.Web.Pages
         protected bool purchaseOrderExpirationAlertVisible;
         protected bool pendingApprovalPurchaseOrderAlertVisible;
         protected bool purchaseOrderTransitAlertVisible;
+        protected bool transitOrderAlertVisible;
         protected bool emailErrorAlertVisible;
         protected bool confirmedPurchaseOrderAlertVisible;
         protected bool automaticInProcessModificationAlertVisible;
@@ -75,6 +77,7 @@ namespace Aldebaran.Web.Pages
         protected PurchaseOrderExpirationNotifications purchaseOrderExpirationNotifications;
         protected PendingApprovalPurchaseOrderNotifications pendingApprovalPurchaseOrderNotifications;
         protected PurchaseOrderTransitAlarmNotifications purchaseOrderTransitAlarmNotifications;
+        protected TransitOrderAlertNotifications transitOrderAlertNotifications;
         protected EmailWithErrorNotifications emailWithErrorNotifications;
         protected ConfirmedPurchaseOrderNotifications confirmedPurchaseOrderNotifications;
         protected AutomaticInProcessModificationNotifications automaticInProcessModificationNotifications;
@@ -103,26 +106,27 @@ namespace Aldebaran.Web.Pages
         #region Events
         protected async Task SetPermissions()
         {
-            minimumQuantityNotificatioVisible = Security.IsInRole("Administrador", "Consulta de notificaciones por cantidades m韓imas");
-            minimumLocalWarehouseQuantityNotificatioVisible = Security.IsInRole("Administrador", "Consulta de notificaciones por cantidad m韓ima bodega local");
-            LocalWarehouseNotificatioVisible = Security.IsInRole("Administrador", "Consulta de notificaciones por ingreso de mercanc韆 a bodega local");
-            userAlarmNotificationVisible = Security.IsInRole("Administrador", "Consulta de notificaciones por alarmas del d韆");
-            outOfStockNotificatioVisible = Security.IsInRole("Administrador", "Consulta de notificaciones por art韈ulos sin disponible");
+            minimumQuantityNotificatioVisible = Security.IsInRole("Administrador", "Consulta de notificaciones por cantidades m铆nimas");
+            minimumLocalWarehouseQuantityNotificatioVisible = Security.IsInRole("Administrador", "Consulta de notificaciones por cantidad m铆nima bodega local");
+            LocalWarehouseNotificatioVisible = Security.IsInRole("Administrador", "Consulta de notificaciones por ingreso de mercanc铆a a bodega local");
+            userAlarmNotificationVisible = Security.IsInRole("Administrador", "Consulta de notificaciones por alarmas del d铆a");
+            outOfStockNotificatioVisible = Security.IsInRole("Administrador", "Consulta de notificaciones por art铆culos sin disponible");
             expiredReservationNotificationVisible = Security.IsInRole("Administrador", "Consulta de notificaciones por reservas vencidas");
             customerOrderExpirationNotificationVisible = Security.IsInRole("Administrador", "Consulta de notificaciones por pedidos vencidos");
-            purchaseOrderExpirationNotificationVisible = Security.IsInRole("Administrador", "Consulta de notificaciones por 髍denes pr髕imas a su vencimiento");
-            pendingApprovalPurchaseOrderNotificationVisible = Security.IsInRole("Administrador", "Aprobaci髇 de ajustes en 髍denes de compra");
-            purchaseOrderTransitAlarmNotificationsVisible = Security.IsInRole("Administrador", "Consulta de notificaciones por alarmas de 髍denes modificadas con afectaci髇 en pedido");
+            purchaseOrderExpirationNotificationVisible = Security.IsInRole("Administrador", "Consulta de notificaciones por 贸rdenes pr贸ximas a su vencimiento");
+            pendingApprovalPurchaseOrderNotificationVisible = Security.IsInRole("Administrador", "Aprobaci贸n de ajustes en 贸rdenes de compra");
+            transitOrderAlertNotificationsVisible = Security.IsInRole("Administrador", "Consulta de notificaciones por OC en tr谩nsito afectadas por pedidos anulados");
+            purchaseOrderTransitAlarmNotificationsVisible = Security.IsInRole("Administrador", "Consulta de notificaciones por alarmas de 贸rdenes modificadas con afectaci贸n en pedido");
             emailErrorNotificationsVisible = Security.IsInRole("Administrador", "Consulta de notificaciones por envio de correo con error");
-            confirmedPurchaseOrderNotificationsVisible = Security.IsInRole("Administrador", "Consulta de notificaciones por creaci髇 autom醫ica de traslados a proceso");
-            automaticInProcessModificationNotificationsVisible = Security.IsInRole("Administrador", "Consulta de notificaciones por modificaciones autom醫icas de traslados a proceso");
+            confirmedPurchaseOrderNotificationsVisible = Security.IsInRole("Administrador", "Consulta de notificaciones por creaci贸n autom谩tica de traslados a proceso");
+            automaticInProcessModificationNotificationsVisible = Security.IsInRole("Administrador", "Consulta de notificaciones por modificaciones autom谩ticas de traslados a proceso");
 
             selectedTabIndex = GetFirstVisibleTabIndex();
         }
 
         /// <summary>
-        /// 蚽dice de la primera pesta馻 visible para el usuario, en el mismo orden en que se declaran en Index.razor.
-        /// Sin pesta馻s visibles devuelve -1 (no se muestra ning鷑 tablero).
+        /// 脥ndice de la primera pesta帽a visible para el usuario, en el mismo orden en que se declaran en Index.razor.
+        /// Sin pesta帽as visibles devuelve -1 (no se muestra ning煤n tablero).
         /// </summary>
         private int GetFirstVisibleTabIndex()
         {
@@ -140,6 +144,7 @@ namespace Aldebaran.Web.Pages
                 automaticInProcessModificationNotificationsVisible,
                 purchaseOrderExpirationNotificationVisible,
                 purchaseOrderTransitAlarmNotificationsVisible,
+                transitOrderAlertNotificationsVisible,
                 emailErrorNotificationsVisible
             };
 
@@ -163,9 +168,9 @@ namespace Aldebaran.Web.Pages
                         Logger.LogError(ex, "Unable to update data for Dashboard Data");
                         NotificationService.Notify(new NotificationMessage
                         {
-                            Summary = "Actualizaci髇 de informaci髇",
+                            Summary = "Actualizaci贸n de informaci贸n",
                             Severity = NotificationSeverity.Error,
-                            Detail = $"No se ha podido actualizar la informaci髇, favor intente manualmente."
+                            Detail = $"No se ha podido actualizar la informaci贸n, favor intente manualmente."
                         });
                     }
                     finally
@@ -191,6 +196,7 @@ namespace Aldebaran.Web.Pages
             if (purchaseOrderExpirationNotificationVisible) await purchaseOrderExpirationNotifications.Update();
             if (pendingApprovalPurchaseOrderNotificationVisible) await pendingApprovalPurchaseOrderNotifications.Update();
             if (purchaseOrderTransitAlarmNotificationsVisible) await purchaseOrderTransitAlarmNotifications.Update();
+            if (transitOrderAlertNotificationsVisible) await transitOrderAlertNotifications.Update();
             if (emailErrorNotificationsVisible) await emailWithErrorNotifications.Update();
             if (confirmedPurchaseOrderNotificationsVisible) await confirmedPurchaseOrderNotifications.Update();
             if (automaticInProcessModificationNotificationsVisible) await automaticInProcessModificationNotifications.Update();
@@ -258,6 +264,9 @@ namespace Aldebaran.Web.Pages
                     break;
                 case 13:
                     pendingApprovalPurchaseOrderAlertVisible = value;
+                    break;
+                case TransitOrderAlertNotifications.AlertId:
+                    transitOrderAlertVisible = value;
                     break;
                 default:
                     break;

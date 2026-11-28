@@ -10,6 +10,9 @@ namespace Aldebaran.DataAccess.Core.Triggers.Orders
         public const string Closure = "X";
         public const string Decrease = "D";
 
+        /// <summary>Tipo de alarma (alarm_types.NAME, script 11) que se asigna en Alarmas por funcionario.</summary>
+        public const string AlarmTypeName = "OC en tránsito por anulación";
+
         /// <summary>Estados del pedido (STATUS_ORDER, documento P) que anulan lo pendiente.</summary>
         public const short ClosedOrderStatus = 5;
         public const short CancelledOrderStatus = 6;

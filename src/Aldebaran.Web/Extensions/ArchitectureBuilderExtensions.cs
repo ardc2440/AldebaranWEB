@@ -346,6 +346,9 @@ namespace Aldebaran.Web.Extensions
             services.AddTransient<Aldebaran.Application.Services.Proformas.IProformaValidationService, Aldebaran.Application.Services.Proformas.ProformaValidationService>();
             services.AddTransient<Aldebaran.Application.Services.Proformas.IProformaLoadService, Aldebaran.Application.Services.Proformas.ProformaLoadService>();
             services.AddTransient<Aldebaran.Application.Services.Proformas.ITemporaryPurchaseOrderService, Aldebaran.Application.Services.Proformas.TemporaryPurchaseOrderService>();
+            // RQM Alerta de OC en tránsito por pedidos anulados
+            services.AddTransient<Aldebaran.Application.Services.TransitOrderAlerts.ITransitOrderAlertService, Aldebaran.Application.Services.TransitOrderAlerts.TransitOrderAlertService>();
+            services.AddTransient<Aldebaran.DataAccess.Infraestructure.Repository.TransitOrderAlerts.ITransitOrderAlertRepository, Aldebaran.DataAccess.Infraestructure.Repository.TransitOrderAlerts.TransitOrderAlertRepository>();
             services.AddTransient<Aldebaran.Application.Services.Proformas.IProformaReviewService, Aldebaran.Application.Services.Proformas.ProformaReviewService>();
             services.AddTransient<Aldebaran.Application.Services.Proformas.IProformaApprovalService, Aldebaran.Application.Services.Proformas.ProformaApprovalService>();
             services.AddTransient<Aldebaran.Application.Services.Proformas.IProformaDictionaryService, Aldebaran.Application.Services.Proformas.ProformaDictionaryService>();
