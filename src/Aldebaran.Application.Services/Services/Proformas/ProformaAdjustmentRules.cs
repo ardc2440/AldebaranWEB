@@ -18,6 +18,16 @@ namespace Aldebaran.Application.Services.Proformas
     {
         public const int PendingStatusOrder = 1;
 
+        /// <summary>
+        /// La versión no cambia nada de la OC: sin variaciones y sin líneas por resolver (todas identificadas o excluidas).
+        /// Con líneas por revisar no se decide aún, porque al corregirlas pueden aparecer variaciones.
+        /// </summary>
+        public static bool HasNothingToAdjust(IReadOnlyCollection<ProformaVariation> variations, IEnumerable<string> lineStatuses) =>
+            variations.Count == 0 && lineStatuses.All(s => s == "I" || s == "X");
+
+        public static string NothingToAdjustReason(string? purchaseOrderNumber) =>
+            $"La proforma no cambia la orden de compra {purchaseOrderNumber}: no hay nada que ajustar.";
+
         public static ProformaLoadDecision Decide(IReadOnlyList<ProformaVersionRow> versions)
         {
             ArgumentNullException.ThrowIfNull(versions);

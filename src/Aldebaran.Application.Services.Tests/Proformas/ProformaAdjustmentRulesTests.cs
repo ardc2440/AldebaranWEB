@@ -42,5 +42,25 @@ namespace Aldebaran.Application.Services.Tests.Proformas
             Assert.True(d.IsDuplicate);
             Assert.Contains("no admite ajuste", d.Reason);
         }
+
+        [Fact]
+        public void SinVariacionesNiLineasPorResolver_NoHayNadaQueAjustar()
+        {
+            Assert.True(ProformaAdjustmentRules.HasNothingToAdjust(Array.Empty<ProformaVariation>(), new[] { "I", "X" }));
+        }
+
+        [Fact]
+        public void ConLineasPorResolver_SeCreaLaVersion()
+        {
+            Assert.False(ProformaAdjustmentRules.HasNothingToAdjust(Array.Empty<ProformaVariation>(), new[] { "I", "R" }));
+            Assert.False(ProformaAdjustmentRules.HasNothingToAdjust(Array.Empty<ProformaVariation>(), new[] { "B" }));
+        }
+
+        [Fact]
+        public void ConVariaciones_SeCreaLaVersion()
+        {
+            var variation = new ProformaVariation(ProformaVariationType.Quantity, 1, 1000, 1200, null, null);
+            Assert.False(ProformaAdjustmentRules.HasNothingToAdjust(new[] { variation }, new[] { "I" }));
+        }
     }
 }
