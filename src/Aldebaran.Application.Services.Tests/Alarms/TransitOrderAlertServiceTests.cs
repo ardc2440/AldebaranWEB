@@ -50,5 +50,25 @@ namespace Aldebaran.Application.Services.Tests.Alarms
         [InlineData("X", "Cierre con pendiente")]
         [InlineData("D", "Disminución")]
         public void TiposDeAnulacion(string code, string text) => Assert.Equal(text, TransitOrderAlertTexts.AnnulmentType(code));
+
+        [Fact]
+        public void Correo_ConPedidoReferenciaYOc()
+        {
+            var body = TransitOrderAlertEmail.Body(new[] { TransitOrderAlertService.ToView(Alert()) });
+            Assert.Contains("Pedido 0000012345 · ANDRES PRUEBA", body);
+            Assert.Contains("Cierre con pendiente", body);
+            Assert.Contains("[MU-496] BOTILITO - Negro", body);
+            Assert.Contains("0000001513", body);
+            Assert.Contains("1.700", body);
+            Assert.Contains("10/12/2026", body);
+        }
+
+        [Fact]
+        public void Correo_EscapaHtml()
+        {
+            var alert = Alert();
+            alert.CustomerOrder.Customer.CustomerName = "<b>X</b>";
+            Assert.Contains("&lt;b&gt;X&lt;/b&gt;", TransitOrderAlertEmail.Body(new[] { TransitOrderAlertService.ToView(alert) }));
+        }
     }
 }

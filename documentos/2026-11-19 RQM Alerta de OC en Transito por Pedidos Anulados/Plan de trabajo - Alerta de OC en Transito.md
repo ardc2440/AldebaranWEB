@@ -32,7 +32,7 @@ Criterios: los de Aldebaran.Web (Clean Architecture, tareas pequeñas implementa
 | A3 | Reglas de cálculo (cantidad liberada, disponible resultante) + pruebas unitarias | Hecho: TransitOrderAlertRules, 14 casos |
 | A4 | Detección en triggers de pedidos (cancelar, cerrar, disminuir, borrar línea) | Hecho, pendiente prueba en pantalla: TransitAlertFromOrderAnnulled y TransitAlertFromOrderDetailDecreased (BeforeSave, misma transacción; disponible con valores guardados) |
 | A5 | Pestaña del Tablero + detalle + ocultar | Hecho, pendiente prueba en pantalla: TransitOrderAlertNotifications (rol de consulta + asignado al tipo de alarma), detalle por referencia con las OC, ocultar una o varias; Index.razor(.cs) pasados de ISO-8859 a UTF-8 |
-| A6 | Alarmas por funcionario y consulta de visualizaciones | Pendiente |
-| A7 | Correo a los funcionarios asignados | Pendiente |
-| A8 | Notificación de escritorio con clic al detalle | Pendiente |
+| A6 | Alarmas por funcionario y consulta de visualizaciones | Hecho: el tipo de alarma aparece solo en Alarmas por funcionario; script 12 agrega TRANSIT_ORDER_ALERT a Consulta de Log > Log de inventarios > Visualización de alarmas |
+| A7 | Correo a los funcionarios asignados | Hecho, pendiente prueba: TransitOrderAlertEmailWorker (cada minuto) envía las alertas nuevas al correo del usuario de los asignados con la plantilla TransitOrderAlert:Created (script 13) y marca EMAIL_SENT_DATE |
+| A8 | Notificación de escritorio con clic al detalle | Hecho, pendiente prueba: notification_definition (script 13, rol de consulta, cada 2 min); el clic abre /?alerta=oc-transito en la pestaña de la alerta |
 | A9 | Pruebas integrales, regresión de pedidos, manuales, despliegue y videos | Pendiente |

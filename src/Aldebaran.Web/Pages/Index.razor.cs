@@ -27,6 +27,13 @@ namespace Aldebaran.Web.Pages
         protected SecurityService Security { get; set; }
         #endregion
                 
+        /// <summary>Notificación de escritorio (notification_definitions.NAME, script 13) y valor de ?alerta= que abre su pestaña.</summary>
+        public const string TransitOrderAlertNotificationName = "OC en tránsito afectadas por pedidos anulados";
+        public const string TransitOrderAlertQueryValue = "oc-transito";
+
+        [SupplyParameterFromQuery(Name = "alerta")]
+        public string? Alerta { get; set; }
+
         #region Global Variables
         protected StatusDocumentType pendingStatusOrder;
         List<DataTimer> Timers;
@@ -122,15 +129,22 @@ namespace Aldebaran.Web.Pages
             automaticInProcessModificationNotificationsVisible = Security.IsInRole("Administrador", "Consulta de notificaciones por modificaciones automáticas de traslados a proceso");
 
             selectedTabIndex = GetFirstVisibleTabIndex();
+            if (Alerta == TransitOrderAlertQueryValue && transitOrderAlertNotificationsVisible)
+                selectedTabIndex = TransitOrderAlertTabIndex;
         }
+
+        /// <summary>Posición de la pestaña de alertas de OC en tránsito en Index.razor (mismo orden que TabsVisibility).</summary>
+        private const int TransitOrderAlertTabIndex = 12;
 
         /// <summary>
         /// Índice de la primera pestaña visible para el usuario, en el mismo orden en que se declaran en Index.razor.
         /// Sin pestañas visibles devuelve -1 (no se muestra ningún tablero).
         /// </summary>
-        private int GetFirstVisibleTabIndex()
+        private int GetFirstVisibleTabIndex() => Array.IndexOf(TabsVisibility(), true);
+
+        private bool[] TabsVisibility()
         {
-            var tabsVisibility = new[]
+            return new[]
             {
                 pendingApprovalPurchaseOrderNotificationVisible,
                 minimumQuantityNotificatioVisible,
@@ -147,8 +161,6 @@ namespace Aldebaran.Web.Pages
                 transitOrderAlertNotificationsVisible,
                 emailErrorNotificationsVisible
             };
-
-            return Array.IndexOf(tabsVisibility, true);
         }
 
         async Task InitializeGridTimers()

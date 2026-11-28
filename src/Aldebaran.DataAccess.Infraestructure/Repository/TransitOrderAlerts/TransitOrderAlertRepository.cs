@@ -28,6 +28,42 @@ namespace Aldebaran.DataAccess.Infraestructure.Repository.TransitOrderAlerts
             }, ct);
         }
 
+        public async Task<IReadOnlyList<TransitOrderAlert>> GetPendingEmailAsync(int take, CancellationToken ct = default)
+        {
+            return await ExecuteQueryAsync(async dbContext =>
+                await dbContext.TransitOrderAlerts.AsNoTracking().AsSplitQuery()
+                    .Include(a => a.CustomerOrder.Customer)
+                    .Include(a => a.Details).ThenInclude(d => d.ItemReference.Item)
+                    .Include(a => a.Details).ThenInclude(d => d.PurchaseOrders).ThenInclude(p => p.PurchaseOrder.Provider)
+                    .Where(a => a.EmailSentDate == null)
+                    .OrderBy(a => a.TransitOrderAlertId)
+                    .Take(take)
+                    .ToListAsync(ct), ct);
+        }
+
+        public async Task<IReadOnlyList<string>> GetAssignedEmailsAsync(CancellationToken ct = default)
+        {
+            return await ExecuteQueryAsync(async dbContext =>
+                await dbContext.Database.SqlQuery<string>($@"
+                    SELECT DISTINCT u.Email AS Value
+                      FROM dbo.users_alarm_type ua
+                      JOIN dbo.alarm_types t ON t.ALARM_TYPE_ID = ua.ALARM_TYPE_ID AND t.NAME = {TransitOrderAlertRules.AlarmTypeName}
+                      JOIN dbo.employees e ON e.EMPLOYEE_ID = ua.EMPLOYEE_ID
+                      JOIN dbo.AspNetUsers u ON u.Id = e.LOGIN_USER_ID
+                     WHERE ua.VISUALIZE = 1 AND u.Email IS NOT NULL AND u.Email <> ''").ToListAsync(ct), ct);
+        }
+
+        public async Task MarkEmailSentAsync(IReadOnlyCollection<int> transitOrderAlertIds, DateTime sentDate, CancellationToken ct = default)
+        {
+            await ExecuteCommandAsync(async dbContext =>
+            {
+                var alerts = await dbContext.TransitOrderAlerts.Where(a => transitOrderAlertIds.Contains(a.TransitOrderAlertId)).ToListAsync(ct);
+                foreach (var alert in alerts)
+                    alert.EmailSentDate = sentDate;
+                await dbContext.SaveChangesAsync(ct);
+            }, ct);
+        }
+
         public async Task VisualizeAsync(IReadOnlyCollection<int> transitOrderAlertIds, int employeeId, CancellationToken ct = default)
         {
             await ExecuteCommandAsync(async dbContext =>

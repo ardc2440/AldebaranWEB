@@ -1,3 +1,5 @@
+using Aldebaran.Application.Services.Notificator;
+using Aldebaran.Application.Services.Notificator.Model;
 using Aldebaran.DataAccess.Entities;
 using Aldebaran.DataAccess.Infraestructure.Repository.TransitOrderAlerts;
 
@@ -5,11 +7,34 @@ namespace Aldebaran.Application.Services.TransitOrderAlerts
 {
     public class TransitOrderAlertService : ITransitOrderAlertService
     {
+        private const int EmailBatch = 50;
         private readonly ITransitOrderAlertRepository _repository;
+        private readonly INotificationService _notificationService;
 
-        public TransitOrderAlertService(ITransitOrderAlertRepository repository)
+        public TransitOrderAlertService(ITransitOrderAlertRepository repository, INotificationService notificationService)
         {
             _repository = repository ?? throw new ArgumentNullException(nameof(repository));
+            _notificationService = notificationService ?? throw new ArgumentNullException(nameof(notificationService));
+        }
+
+        public async Task<int> SendPendingEmailsAsync(CancellationToken ct = default)
+        {
+            var alerts = await _repository.GetPendingEmailAsync(EmailBatch, ct);
+            if (alerts.Count == 0)
+                return 0;
+            var emails = await _repository.GetAssignedEmailsAsync(ct);
+            if (emails.Count > 0)
+            {
+                var message = new MessageModel
+                {
+                    Header = new MessageModel.EnvelopeHeader { MessageUid = Guid.NewGuid().ToString(), ReceiverUrn = emails.ToArray(), Subject = TransitOrderAlertEmail.ProviderSubject },
+                    Body = new MessageModel.EnvelopeBody { Template = TransitOrderAlertEmail.TemplateName }
+                };
+                await _notificationService.Send(message, TransitOrderAlertEmail.Body(alerts.Select(ToView)), ct);
+            }
+            // Sin funcionarios asignados también se marcan: la alerta queda en el Tablero y no se reintenta.
+            await _repository.MarkEmailSentAsync(alerts.Select(a => a.TransitOrderAlertId).ToList(), DateTime.Now, ct);
+            return alerts.Count;
         }
 
         public async Task<IReadOnlyList<TransitOrderAlertView>> GetPendingForEmployeeAsync(int employeeId, string? search = null, CancellationToken ct = default)

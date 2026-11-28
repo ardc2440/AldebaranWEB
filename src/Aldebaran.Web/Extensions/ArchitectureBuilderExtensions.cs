@@ -448,6 +448,7 @@ namespace Aldebaran.Web.Extensions
             services.AddSingleton<NotificationWebService.INotificationStore, NotificationWebService.NotificationStore>();
             services.AddSingleton<IEncryptionService, EncryptionService>();
             services.AddHostedService<NotificationWebService.NotificationWorker>();
+            services.AddHostedService<Aldebaran.Web.Services.TransitOrderAlerts.TransitOrderAlertEmailWorker>();
             services.AddHostedService<InventoryMinimumAlertWebService.NotificationWorker>();
             // Data Protection: las claves se persisten en disco para que los enlaces cifrados
             // (p. ej. "Marcar alarmas como leídas") y las cookies sobrevivan a reinicios del pool.

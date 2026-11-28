@@ -1,4 +1,4 @@
-﻿window.aldebaranNotifications = {
+window.aldebaranNotifications = {
 
     async requestPermission() {
 
@@ -11,12 +11,20 @@
         return permission === "granted";
     },
 
-    show(title, message) {
+    show(title, message, url) {
 
         if (!("Notification" in window)) return;
 
         if (Notification.permission !== "granted") return;
 
-        new Notification(title, { body: message, icon: '/favicon.ico' });
+        const notification = new Notification(title, { body: message, icon: '/favicon.ico' });
+
+        if (url) {
+            notification.onclick = () => {
+                window.focus();
+                window.location.href = url;
+                notification.close();
+            };
+        }
     }
 };
