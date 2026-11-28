@@ -48,6 +48,9 @@ namespace Aldebaran.Web.Shared
             if (selectedForwarderAgent == null)
                 return;
             FORWARDER_ID = selectedForwarderAgent.ForwarderId;
+            // Los parámetros pueden llegar antes de que OnInitializedAsync cargue las transportadoras (p. ej. al recrearse el componente).
+            if (!Forwarders.Any())
+                Forwarders = await ForwarderService.GetAsync();
             await OnForwarderChange(selectedForwarderAgent.ForwarderId);
             await OnForwarderAgentChange(selectedForwarderAgent.ForwarderAgentId);
         }

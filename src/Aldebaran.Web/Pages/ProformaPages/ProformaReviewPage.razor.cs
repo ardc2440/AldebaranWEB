@@ -86,8 +86,12 @@ namespace Aldebaran.Web.Pages.ProformaPages
 
         protected async Task AgentForwarderHandler(ServiceModel.ForwarderAgent agent)
         {
-            Header.ForwarderAgentId = agent?.ForwarderAgentId;
-            Header.ShipmentForwarderAgentMethodId = null;
+            // El selector también avisa al cargar el agente vigente: solo se limpia el método si el agente cambió.
+            if (Header.ForwarderAgentId != agent?.ForwarderAgentId)
+            {
+                Header.ForwarderAgentId = agent?.ForwarderAgentId;
+                Header.ShipmentForwarderAgentMethodId = null;
+            }
             await LoadShipmentMethodsAsync();
         }
 
