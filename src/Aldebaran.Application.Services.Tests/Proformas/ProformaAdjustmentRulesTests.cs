@@ -29,7 +29,7 @@ namespace Aldebaran.Application.Services.Tests.Proformas
         {
             var d = ProformaAdjustmentRules.Decide(new[] { V(2, "A", 1, po: 1525, statusOrder: 1), V(7, "A", 2, po: 1525, adjusts: 1525, statusOrder: 1), V(8, "D", 3, adjusts: 1525) });
             Assert.False(d.IsDuplicate);
-            Assert.Equal((1525, (short)3), (d.AdjustsPurchaseOrderId!.Value, d.VersionNumber));
+            Assert.Equal((1525, (short)4), (d.AdjustsPurchaseOrderId!.Value, d.VersionNumber)); // la v3 descartada conserva su número
         }
 
         [Theory]

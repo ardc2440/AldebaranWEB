@@ -39,7 +39,8 @@ namespace Aldebaran.Application.Services.Proformas
             if (initial == null)
                 return ProformaLoadDecision.New;
 
-            var next = (short)(versions.Where(v => v.Status != "D").Max(v => v.VersionNumber) + 1);
+            // Las descartadas también cuentan: cada carga conserva su número en la historia de versiones.
+            var next = (short)(versions.Max(v => v.VersionNumber) + 1);
             return initial.PurchaseOrderStatusOrder switch
             {
                 PendingStatusOrder => new ProformaLoadDecision(false, null, initial.PurchaseOrderId, initial.PurchaseOrderNumber, next),
