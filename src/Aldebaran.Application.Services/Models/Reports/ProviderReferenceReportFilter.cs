@@ -26,5 +26,10 @@ namespace Aldebaran.Application.Services.Models.Reports
 
         /// <summary>Opción "Mostrar inventario y bodegas" (Sí por defecto). No filtra registros, solo la presentación.</summary>
         public bool IncludeInventory { get; set; } = true;
+        /// <summary>Opción "Incluir compras a otros proveedores" (No por defecto).</summary>
+        public bool IncludeOtherPurchases { get; set; }
+        /// <summary>Rango opcional sobre la fecha de solicitud de las OC a otros proveedores.</summary>
+        public DateTime? PurchaseFrom { get; set; }
+        public DateTime? PurchaseTo { get; set; }
     }
 }

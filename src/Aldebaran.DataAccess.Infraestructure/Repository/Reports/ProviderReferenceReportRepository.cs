@@ -37,6 +37,24 @@ namespace Aldebaran.DataAccess.Infraestructure.Repository.Reports
             }, ct);
         }
 
+        public async Task<IEnumerable<ProviderReferenceOtherPurchase>> GetOtherPurchasesAsync(ProviderReferenceReportFilter filter, CancellationToken ct = default)
+        {
+            filter ??= new ProviderReferenceReportFilter();
+
+            return await ExecuteQueryAsync(async dbContext =>
+            {
+                var command = new StoredProcedureCommand("dbo.SP_GET_PROVIDER_REFERENCE_OTHER_PURCHASES")
+                    .Int("@ProviderId", filter.ProviderId)
+                    .Date("@PurchaseFrom", filter.PurchaseFrom)
+                    .Date("@PurchaseTo", filter.PurchaseTo);
+
+                return await dbContext.Set<ProviderReferenceOtherPurchase>()
+                    .FromSqlRaw(command.Sql, command.Parameters)
+                    .AsNoTracking()
+                    .ToListAsync(ct);
+            }, ct);
+        }
+
         /// <summary>Lista de Ids separada por coma; sin Ids no se envía (el SP lo interpreta como "sin filtro").</summary>
         private static string? Ids<T>(IEnumerable<T>? ids) => ids?.Any() == true ? string.Join(",", ids.Distinct()) : null;
     }
