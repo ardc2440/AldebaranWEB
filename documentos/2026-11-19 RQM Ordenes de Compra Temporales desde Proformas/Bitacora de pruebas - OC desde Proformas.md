@@ -65,6 +65,14 @@ Sobre la versión con costo a 8 decimales, ajuste atómico, origen en el log, OC
 Observación: en el diálogo Descartar, el primer clic en el botón solo saca el foco del motivo; hay que pulsarlo de nuevo (informativo).
 Capturas del manual de usuario tomadas en esta corrida.
 
+### Pendientes de re-prueba tras compilar (correcciones de la corrida integral)
+
+| # | Caso | Resultado esperado | Estado |
+|---|---|---|---|
+| P36 | Descartar una OC temporal escribiendo el motivo | Un solo clic en Descartar | Pendiente |
+| P37 | Revisión con transportadora y método guardados > recargar > Guardar encabezado | Sin error; transportadora y método se conservan (antes: excepción en AgentForwarderPicker y método en blanco) | Pendiente |
+| P38 | Cargar ajuste después de una versión descartada | Toma el número siguiente al mayor (la descartada conserva el suyo) | Pendiente (dato corregido: OC temporal 12 = versión 4) |
+
 ## Defectos y observaciones
 
 | Id | Tipo | Descripción | Estado |
