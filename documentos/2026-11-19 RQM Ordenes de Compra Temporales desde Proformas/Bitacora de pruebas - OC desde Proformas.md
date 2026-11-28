@@ -47,6 +47,24 @@ Uso: se ejecuta completa (regresión acumulada) al cierre del requerimiento. Cad
 | P34 | T24b | PDF escaneado (OCR) | Cargar "formato1 escaneado.pdf" y "BND escaneado.pdf" | Se lee por OCR, aviso de lectura por OCR y mismas reglas que imagen | OK 27/11: OC temporal 9 (MU-357 y VA-985, igual que el JPG; sin total leído) y 10 (VA-1302 2.000 × 1,60 = 3.200, total leído; número de proforma no leído por OCR; línea Bloqueada por maestro, como en el PDF con texto) |
 | P35 | CC001 | Proforma sin cambios frente a la OC | Descartar la v3 vacía (OC temporal 8) y recargar "PROFORMA 26G0910-1 v2.xlsx" con la OC 0000001513 ya ajustada | No se crea la versión: "La proforma no cambia la orden de compra 0000001513: no hay nada que ajustar" | OK 27/11: OC temporal 8 descartada con motivo; la recarga se rechazó con el mensaje |
 
+## Corrida integral (2026-11-27, versión final)
+
+Sobre la versión con costo a 8 decimales, ajuste atómico, origen en el log, OCR de PDF escaneado y rechazo de versión sin cambios. 354 pruebas unitarias OK (Windows).
+
+| Casos | Resultado |
+|---|---|
+| P02, P12, P13 | OK: OC 0000001512 muestra costo 0,2912 (guardado 0,29123); consulta con Valor total; pestaña Referencias de la 0000001511 con 0,3500 / 700,0000 y totales Referencias, Adicionales y Total OC |
+| P07 | OK: editar la 0000001510 sin costos: "Todas las referencias deben tener un costo unitario mayor a cero" |
+| P08 | Cubierto por la misma regla de P07 y sus pruebas unitarias (la confirmación exige antes fecha real, puerto, importación y cantidades recibidas) |
+| P14 | OK: reporte de la 0000001513 con Valor referencias 4.740, Costos adicionales 0, Valor total OC 4.740 y el grupo Costo de la orden |
+| P16, P17 | OK: Parámetros carga Zona Franca; /proforma-files 200, /externalimages/Proformas 404, ruta con .. 404 |
+| P21–P24 | OK: carga de formato1.jpg (OC temporal 11) con aviso OCR; revisión, Como se leyó, edición de L1 (pasa a Identificada), Verificar con 3 pendientes de encabezado y Descartar con motivo |
+| P25, P31, P33 | OK: diccionario, versiones 1–3 de la proforma 26G0910 y columna Origen (Manual / Proforma) |
+| P28–P35 | OK el mismo día (ver casos) |
+
+Observación: en el diálogo Descartar, el primer clic en el botón solo saca el foco del motivo; hay que pulsarlo de nuevo (informativo).
+Capturas del manual de usuario tomadas en esta corrida.
+
 ## Defectos y observaciones
 
 | Id | Tipo | Descripción | Estado |
