@@ -1,7 +1,7 @@
 <RadzenStack Gap="0.75rem">
     <RadzenText TextStyle="TextStyle.Body2">La proforma no pasará a una orden de compra y su número quedará libre para cargarla de nuevo.</RadzenText>
     <RadzenFormField Text="Motivo" Variant="Variant.Text" Style="width: 100%">
-        <RadzenTextArea @bind-Value="@Reason" MaxLength="250" Rows="3" style="width: 100%" />
+        <RadzenTextArea Value="@Reason" @oninput="@(e => Reason = e.Value?.ToString())" MaxLength="250" Rows="3" style="width: 100%" />
     </RadzenFormField>
     <RadzenStack Orientation="Orientation.Horizontal" JustifyContent="JustifyContent.End">
         <RadzenButton Icon="block" Text="Descartar" ButtonStyle="ButtonStyle.Danger" Disabled="@string.IsNullOrWhiteSpace(Reason)" Click="@(() => DialogService.Close(Reason.Trim()))" />
