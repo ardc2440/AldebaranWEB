@@ -31,6 +31,8 @@ namespace Aldebaran.Web.Pages
         public const string TransitOrderAlertNotificationName = "OC en tránsito afectadas por pedidos anulados";
         public const string TransitOrderAlertQueryValue = "oc-transito";
 
+        /// <summary>En .NET 7 SupplyParameterFromQuery solo se aplica junto con [Parameter].</summary>
+        [Parameter]
         [SupplyParameterFromQuery(Name = "alerta")]
         public string? Alerta { get; set; }
 

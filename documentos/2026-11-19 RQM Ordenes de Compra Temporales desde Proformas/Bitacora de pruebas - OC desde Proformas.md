@@ -69,9 +69,9 @@ Capturas del manual de usuario tomadas en esta corrida.
 
 | # | Caso | Resultado esperado | Estado |
 |---|---|---|---|
-| P36 | Descartar una OC temporal escribiendo el motivo | Un solo clic en Descartar | Pendiente |
-| P37 | Revisión con transportadora y método guardados > recargar > Guardar encabezado | Sin error; transportadora y método se conservan (antes: excepción en AgentForwarderPicker y método en blanco) | Pendiente |
-| P38 | Cargar ajuste después de una versión descartada | Toma el número siguiente al mayor (la descartada conserva el suyo) | Pendiente (dato corregido: OC temporal 12 = versión 4) |
+| P36 | Descartar una OC temporal escribiendo el motivo | Un solo clic en Descartar | OK 28/11: OC temporal 10 descartada con un clic tras escribir el motivo (también 13 y 14) |
+| P37 | Revisión con transportadora y método guardados > recargar > Guardar encabezado | Sin error; transportadora y método se conservan (antes: excepción en AgentForwarderPicker y método en blanco) | OK 28/11: OC temporal 3 con Cargex/Magnun (agente 2) y Aéreo (método 7); se conservan al recargar y el segundo Guardar encabezado no falla |
+| P38 | Cargar ajuste después de una versión descartada | Toma el número siguiente al mayor (la descartada conserva el suyo) | OK 28/11: con la OC 0000001513 Pendiente, carga de la v2 = versión 5 (OC temporal 13), descartada; nueva carga = versión 6 (OC temporal 14), descartada al cerrar la prueba |
 
 ## Defectos y observaciones
 

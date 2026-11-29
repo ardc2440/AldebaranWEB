@@ -39,7 +39,11 @@ namespace Aldebaran.DataAccess.Core.Triggers.Orders
             var alert = FindPendingAlert(customerOrderId, annulmentType);
             if (alert == null)
             {
-                alert = new TransitOrderAlert { CustomerOrderId = customerOrderId, AnnulmentType = annulmentType, AlertDate = DateTime.Now };
+                alert = new TransitOrderAlert
+                {
+                    CustomerOrderId = customerOrderId, AnnulmentType = annulmentType, AlertDate = DateTime.Now,
+                    EmployeeId = await AnnulledByAsync(customerOrderId, annulmentType, ct)
+                };
                 _context.Add(alert);
             }
 
@@ -71,6 +75,32 @@ namespace Aldebaran.DataAccess.Core.Triggers.Orders
                 .Where(e => e.State == EntityState.Added && e.Entity.CustomerOrderId == customerOrderId && e.Entity.AnnulmentType == annulmentType)
                 .Select(e => e.Entity)
                 .FirstOrDefault();
+
+        /// <summary>
+        /// Empleado que anuló el pedido: el del registro de cancelación, cierre o modificación que se guarda en este SaveChanges
+        /// o, si el flujo lo guardó antes, el más reciente del pedido. Null si no hay registro.
+        /// </summary>
+        private async Task<int?> AnnulledByAsync(int customerOrderId, string annulmentType, CancellationToken ct)
+        {
+            switch (annulmentType)
+            {
+                case TransitOrderAlertRules.Cancellation:
+                    return Added<CanceledCustomerOrder>(e => e.CustomerOrderId == customerOrderId)?.EmployeeId
+                        ?? await _context.CanceledCustomerOrders.AsNoTracking().Where(e => e.CustomerOrderId == customerOrderId)
+                            .OrderByDescending(e => e.CancellationDate).Select(e => (int?)e.EmployeeId).FirstOrDefaultAsync(ct);
+                case TransitOrderAlertRules.Closure:
+                    return Added<ClosedCustomerOrder>(e => e.CustomerOrderId == customerOrderId)?.EmployeeId
+                        ?? await _context.ClosedCustomerOrders.AsNoTracking().Where(e => e.CustomerOrderId == customerOrderId)
+                            .OrderByDescending(e => e.CloseDate).Select(e => (int?)e.EmployeeId).FirstOrDefaultAsync(ct);
+                default:
+                    return Added<ModifiedCustomerOrder>(e => e.CustomerOrderId == customerOrderId)?.EmployeeId
+                        ?? await _context.ModifiedCustomerOrders.AsNoTracking().Where(e => e.CustomerOrderId == customerOrderId)
+                            .OrderByDescending(e => e.ModificationDate).Select(e => (int?)e.EmployeeId).FirstOrDefaultAsync(ct);
+            }
+        }
+
+        private TEntity? Added<TEntity>(Func<TEntity, bool> predicate) where TEntity : class =>
+            _context.ChangeTracker.Entries<TEntity>().Where(e => e.State == EntityState.Added).Select(e => e.Entity).FirstOrDefault(predicate);
 
         /// <summary>Valores guardados (antes de este SaveChanges) para no depender del orden de los triggers de inventario.</summary>
         private async Task<int> ResultingAvailableAsync(int referenceId, int releasedQuantity, CancellationToken ct)

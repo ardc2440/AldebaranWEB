@@ -1,10 +1,14 @@
 RQM Ordenes de Compra desde Proforma - Despliegue a produccion (etapa 1, etapa 2 y control de cambios 001)
+incluye: RQM Alerta de OC en Transito por Pedidos Anulados (scripts 11-13) y
+         RQM Compras a Otros Proveedores en Reporte Referencias x Proveedor (script 14)
 ================================================================================================================
 Rama: RQM-OrdenesCompra_Proforma
 Manuales (documentos\2026-11-19 RQM Ordenes de Compra Temporales desde Proformas):
   - MANUAL TECNICO - Costos en Ordenes de Compra.docx            (etapa 1)
   - MANUAL TECNICO - Ordenes de Compra desde Proformas.docx       (etapa 2 y control de cambios 001)
   - MANUAL DE USUARIO - Ordenes de Compra desde Proformas.docx
+Manuales de los adicionales (documentos\2026-11-19 RQM Alerta de OC en Transito por Pedidos Anulados y
+documentos\2026-11-19 RQM Compras a Otros Proveedores en Reporte Referencias x Proveedor).
 
 REQUISITOS
 ----------
@@ -30,13 +34,23 @@ ORDEN
    08 - Pareo con el documento.sql                READ_CONTENT, SOURCE_ROWS, IS_USER_MODIFIED
    09 - Rol modificar OC desde proforma.sql       Rol Modificacion de ordenes de compra desde proforma
    10 - Ajuste de OC desde proforma.sql           Versiones de ajuste, variaciones y enlace con la modificacion de la OC
+   11 - Alerta de OC en transito.sql              Tablas de la alerta, tipo de alarma 'OC en transito por anulacion',
+                                                  rol de consulta y nombres para el Track
+   12 - Log de alerta de OC en transito.sql       Consulta de Log > Log de inventarios > Visualizacion de alarmas
+                                                  (altera VW_ALARM_LOG y VW_ALARM_LOG_VISUALIZATIONS sin reescribir los demas tipos)
+   13 - Notificaciones de alerta de OC en transito.sql  Plantilla de correo TransitOrderAlert:Created y notificacion de escritorio
+   14 - Compras a otros proveedores.sql           SP_GET_PROVIDER_REFERENCE_OTHER_PURCHASES (no modifica el SP del reporte)
 3. Publicar la aplicacion Aldebaran.Web (esta version). No se reemplaza appsettings.json.
    Verificar que la publicacion incluya tessdata\eng.traineddata y la carpeta x64 con las librerias de Tesseract.
 4. Iniciar el sitio y asignar los roles en la administracion de usuarios:
    - Cargar proformas
    - Aprobar ordenes de compra temporales
    - Modificacion de ordenes de compra desde proforma (solo quien deba editar directamente OC creadas desde proforma)
+   - Consulta de notificaciones por OC en transito afectadas por pedidos anulados (pestana del Tablero)
+   Y en Administracion > Alarmas por funcionario: asignar el tipo 'OC en transito por anulacion' a quienes deben
+   ver la alerta en el Tablero y recibir el correo (se envia al correo de su usuario de Aldebaran).
 5. No cambian: FileWritingService, NotificationProcessor, AutomataExistencias, ArchivosTotvs ni los CSV de la Interfaz.
+   El correo de la alerta lo encola el sitio (cada minuto) y lo envia el NotificationProcessor actual.
 
 IMPACTO PARA LOS USUARIOS
 -------------------------
@@ -46,6 +60,11 @@ IMPACTO PARA LOS USUARIOS
   Administracion > Proformas > Diccionario de colores / Parametros.
 - Las OC creadas desde proforma solo las modifica directamente quien tenga el rol Modificacion de ordenes de compra
   desde proforma (o Administrador).
+- Al cancelar, cerrar con pendiente o disminuir un pedido cuyas referencias tienen OC Pendientes que llegan en o antes
+  de la entrega pactada, se genera la alerta: pestana 'Ordenes en transito afectadas por pedidos anulados' del Tablero,
+  correo a los asignados y notificacion de escritorio (abre el Tablero en esa pestana).
+- Reportes > Proveedores > Referencias del proveedor: nueva opcion 'Incluir compras a otros proveedores' (No por
+  defecto; sin ella el reporte queda igual) con rango de fechas opcional.
 
 VERIFICACION DESPUES DEL DESPLIEGUE
 -----------------------------------
@@ -56,11 +75,17 @@ VERIFICACION DESPUES DEL DESPLIEGUE
   Visual C++ Redistributable y tessdata).
 - Abrir el archivo de la proforma desde Proformas cargadas (prueba el permiso de la carpeta Proformas).
 - Consulta de Log > Log de ordenes > Modificacion: columna Origen.
+- Disminuir un pedido de una referencia con OC Pendiente: aparece la alerta en el Tablero (con el rol y el tipo de
+  alarma asignados), llega el correo y, con 'Habilitar notificaciones', la notificacion de escritorio.
+- Reporte Referencias del proveedor con 'Incluir compras a otros proveedores': 'Tambien comprada a' y la tabla de OC.
 
 REVERSA
 -------
 1. Publicar la version anterior de la aplicacion.
-2. Ejecutar Reversa\ en orden inverso: 10, 09, 08, 07, 06, 04 (incluye la 05), 03, 02, 01.
+2. Ejecutar Reversa\ en orden inverso: 14, 13, 12, 11, 10, 09, 08, 07, 06, 04 (incluye la 05), 03, 02, 01.
+   - 11 a 13 ELIMINAN las alertas de OC en transito, sus visualizaciones, el tipo de alarma, el rol, la plantilla
+     y la notificacion de escritorio; 12 quita el bloque de la alerta de las vistas del log.
+   - 14 elimina el SP de compras a otros proveedores (el reporte vuelve a su comportamiento sin la opcion).
    - 04 a 10 ELIMINAN las ordenes temporales, sus versiones y variaciones, el diccionario y los roles nuevos.
    - 03 restaura el SP original desde RQM_OC_PROFORMA_OBJECT_BACKUP (debe ir antes de la 01).
    - 01 ELIMINA las columnas y los costos registrados.
