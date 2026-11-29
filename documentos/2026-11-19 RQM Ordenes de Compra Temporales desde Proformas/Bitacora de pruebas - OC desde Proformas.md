@@ -108,3 +108,17 @@ Rama main con el merge de RQM-OrdenesCompra_Proforma (68bd6d4) y la versión 7.0
 | E15 | Cierre | Borrar src/Aldebaran.Web/wwwroot/tmp-proforma-samples | OK (carpeta no versionada) |
 
 Observación O-E01 (ambiente): en esta prueba las páginas tardaron entre 10 y 50 segundos en cargar (Revisar proforma ~50 s, agregar referencia al pedido ~30 s) mientras el equipo corría las pruebas de Holos en paralelo. No se registraron errores en log.logs. Medir en producción después del despliegue; si se repite, revisar las consultas de carga de esas páginas.
+
+### FileWritingService con el DataAccess nuevo (main v7.0.0) — 29/11/2026
+
+Comparte Aldebaran.DataAccess y DataAccess.Infraestructure con la Web, y esos proyectos cambiaron con las nuevas columnas y tablas de OC y proformas. Su propio código y SP_GET_INVENTORY_REPORT no cambian. Se probó con FileZilla Server local (127.0.0.1:21, usuario test) y las conexiones FTP reales desactivadas en la base de pruebas.
+
+| Caso | Paso | Resultado |
+|------|------|-----------|
+| F01 | Arranque (Iniciar sin depurar) con CronExpression */5 | OK: los dos workers programados, sin filewritingservice-startup-error.txt. Sin CronExpression no arranca (KeyNotFoundException), porque el appsettings.json del repositorio no trae esas claves: en producción se conserva el appsettings.json actual |
+| F02 | Excel 10:25 y 10:30 | OK: Inventarios_Xls.xlsx subido a 127.0.0.1 (14 s y 3 s); 10.878 filas |
+| F03 | PDF 10:25 y 10:30 | OK: Inventarios_Pdf.pdf subido (98 s con el arranque de Chromium, 47 s después); 1.757 páginas |
+| F04 | Contenido contra SP_GET_INVENTORY_REPORT (MU-357, VA-985, MU-496) | OK: igual al SP; incluye la OC 0000001515 creada desde proforma (4.000 al 15/01/2027), la 0000001513 ajustada (1.200) y el disponible de MU-357 Azul (690) después de la cancelación |
+| F05 | Errores de EF por el modelo nuevo | OK: sin advertencias ni errores en log.logs |
+
+Observación O-F01 (preexistente, no es de este cambio): en el PDF las fechas salen como MM/dd/yyyy y los miles con coma (01/15/2027, 4,000), según la cultura del equipo donde corre el servicio. Comparar con el PDF de producción; si allá salen en formato colombiano, es configuración regional del servidor.
