@@ -21,7 +21,7 @@ Valores esperados: EXEC dbo.SP_GET_PROVIDER_REFERENCE_OTHER_PURCHASES @ProviderI
 | C07 | C4 | OC Pendientes | LET RIGHT con la opción | Pendiente con recibida vacía; confirmadas con recibida | OK: 10 OC idénticas al SP (0000001500 y 0000001434 Pendientes sin recibida) |
 | C08 | C5 | Excel | Exportar con el rango 2025 | Columnas actuales al inicio; una fila por OC; referencia sin compras con columnas de OC vacías | OK: 4 filas (Azul vacía, Negro 908 y 597, Rojo 597); columnas Código proveedor OC, Proveedor OC, Número OC, Fecha OC, Cantidad solicitada, Cantidad recibida, Estado OC |
 | C09 | C4 | PDF | Acciones > Guardar PDF con el rango 2025 | Mismo contenido; tabla anidada; saltos de página correctos | OK: 2 páginas horizontales; el bloque de Rojo pasa completo a la página 2 con encabezado del proveedor (captura C6-03) |
-| C10 | C4 | Imprimir | Acciones > Imprimir | Misma vista que pantalla con print.css | Usa el mismo contenedor HTML que pantalla y PDF; impresión física por confirmar (Andrés) |
+| C10 | C4 | Imprimir | Acciones > Imprimir | Misma vista que pantalla con print.css | OK 29/11 (Andrés): Acciones > Imprimir con referencias [VA-196] Abanico (proveedores BND LTD y PROMOFACTORY) en los 3 casos: sin la opción (igual al actual), con la opción sin rango ("También comprada a" y tabla de OC) y con rango 01/01/2025 – 31/12/2025 (condición en el encabezado) |
 
 ## Defectos y observaciones
 Sin defectos. Observación: el menú de Acciones queda pegado al borde derecho en pantallas angostas (comportamiento existente del reporte).
