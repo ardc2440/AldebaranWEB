@@ -23,7 +23,7 @@
             </RadzenStack>
             <RadzenStack Orientation="Orientation.Horizontal" AlignItems="AlignItems.End" Gap="1rem" Wrap="FlexWrap.Wrap" JustifyContent="JustifyContent.End" class="pt-1">
                 <p class="p-0 m-0 text-end fw-lighter text-muted">
-                    �ltima actualizaci�n: @GridTimer.LastUpdate.ToString(SharedLocalizer["datetime:format"])
+                    Última actualización: @GridTimer.LastUpdate.ToString(SharedLocalizer["datetime:format"])
                 </p>
             </RadzenStack>
         </RadzenColumn>
@@ -36,7 +36,7 @@
                 <RadzenTabsItem Visible="@(pendingApprovalPurchaseOrderNotificationVisible)">
                     <Template>
                         <div class="notification-tab">
-                            <RadzenImage Click="@(() => AlertClick(12))" Visible="@pendingApprovalPurchaseOrderAlertVisible" Path="images/alert.gif" Style="width: 25px; height: 20px; vertical-align: middle; margin-right: 8px;" />Aprobaci�n de ajustes<br>en �rdenes<br>de compra
+                            <RadzenImage Click="@(() => AlertClick(12))" Visible="@pendingApprovalPurchaseOrderAlertVisible" Path="images/alert.gif" Style="width: 25px; height: 20px; vertical-align: middle; margin-right: 8px;" />Aprobación de ajustes<br>en órdenes<br>de compra
                         </div>
                     </Template>
                     <ChildContent>
@@ -49,7 +49,7 @@
                 <RadzenTabsItem Visible="@(minimumQuantityNotificatioVisible)">
                     <Template>
                         <div class="notification-tab">
-                            <RadzenImage Click="@(() => AlertClick(1))" Visible="@minimumQuantityAlertVisible" Path="images/alert.gif" Style="width: 25px; height: 20px; vertical-align: middle; margin-right: 8px;" />Sobrepaso de<br>cantidades m�nimas<br>por referencia
+                            <RadzenImage Click="@(() => AlertClick(1))" Visible="@minimumQuantityAlertVisible" Path="images/alert.gif" Style="width: 25px; height: 20px; vertical-align: middle; margin-right: 8px;" />Sobrepaso de<br>cantidades mínimas<br>por referencia
                         </div>
                     </Template>
                     <ChildContent>
@@ -75,7 +75,7 @@
                 <RadzenTabsItem Visible="@(LocalWarehouseNotificatioVisible)">
                     <Template>
                         <div class="notification-tab">
-                            <RadzenImage Click="@(() => AlertClick(10))" Visible="@LocalWarehouseAlertVisible" Path="images/alert.gif" Style="width: 25px; height: 20px; vertical-align: middle; margin-right: 8px;" />Ingreso de<br>mercanc�a a<br>bodega local
+                            <RadzenImage Click="@(() => AlertClick(10))" Visible="@LocalWarehouseAlertVisible" Path="images/alert.gif" Style="width: 25px; height: 20px; vertical-align: middle; margin-right: 8px;" />Ingreso de<br>mercancía a<br>bodega local
                         </div>
                     </Template>
                     <ChildContent>
@@ -88,7 +88,7 @@
                 <RadzenTabsItem Visible="@(userAlarmNotificationVisible)">
                     <Template>
                         <div class="notification-tab">
-                            <RadzenImage Click="@(() => AlertClick(3))" Visible="@userAlarmAlertVisible" Path="images/alert.gif" Style="width: 25px; height: 20px; vertical-align: middle; margin-right: 8px;" />Alarmas del d�a
+                            <RadzenImage Click="@(() => AlertClick(3))" Visible="@userAlarmAlertVisible" Path="images/alert.gif" Style="width: 25px; height: 20px; vertical-align: middle; margin-right: 8px;" />Alarmas del día
                         </div>
                     </Template>
                     <ChildContent>
@@ -101,7 +101,7 @@
                 <RadzenTabsItem Visible="@(minimumLocalWarehouseQuantityNotificatioVisible)">
                     <Template>
                         <div class="notification-tab">
-                            <RadzenImage Click="@(() => AlertClick(9))" Visible="@minimumLocalWarehouseQuantityAlertVisible" Path="images/alert.gif" Style="width: 25px; height: 20px; vertical-align: middle; margin-right: 8px;" />Sobrepaso de<br>cantidades m�nimas<br>en bodega local
+                            <RadzenImage Click="@(() => AlertClick(9))" Visible="@minimumLocalWarehouseQuantityAlertVisible" Path="images/alert.gif" Style="width: 25px; height: 20px; vertical-align: middle; margin-right: 8px;" />Sobrepaso de<br>cantidades mínimas<br>en bodega local
                         </div>
                     </Template>
                     <ChildContent>
@@ -127,7 +127,7 @@
                 <RadzenTabsItem Visible="@(confirmedPurchaseOrderNotificationsVisible)">
                     <Template>
                         <div class="notification-tab">
-                            <RadzenImage Click="@(() => AlertClick(11))" Visible="@confirmedPurchaseOrderAlertVisible" Path="images/alert.gif" Style="width: 25px; height: 20px; vertical-align: middle; margin-right: 8px;" />Creaci�n autom�tica<br>de traslados<br>a proceso
+                            <RadzenImage Click="@(() => AlertClick(11))" Visible="@confirmedPurchaseOrderAlertVisible" Path="images/alert.gif" Style="width: 25px; height: 20px; vertical-align: middle; margin-right: 8px;" />Creación automática<br>de traslados<br>a proceso
                         </div>
                     </Template>
                     <ChildContent>
@@ -153,7 +153,7 @@
                 <RadzenTabsItem Visible="@(automaticInProcessModificationNotificationsVisible)">
                     <Template>
                         <div class="notification-tab">
-                            <RadzenImage Click="@(() => AlertClick(12))" Visible="@automaticInProcessModificationAlertVisible" Path="images/alert.gif" Style="width: 25px; height: 20px; vertical-align: middle; margin-right: 8px;" />Modificaciones de<br>traslados a proceso<br>autom�ticos
+                            <RadzenImage Click="@(() => AlertClick(12))" Visible="@automaticInProcessModificationAlertVisible" Path="images/alert.gif" Style="width: 25px; height: 20px; vertical-align: middle; margin-right: 8px;" />Modificaciones de<br>traslados a proceso<br>automáticos
                         </div>
                     </Template>
                     <ChildContent>
@@ -189,10 +189,23 @@
                     </ChildContent>
                 </RadzenTabsItem>
 
+                <RadzenTabsItem Visible="@(transitOrderAlertNotificationsVisible)">
+                    <Template>
+                        <div class="notification-tab">
+                            <RadzenImage Click="@(() => AlertClick(TransitOrderAlertNotifications.AlertId))" Visible="@transitOrderAlertVisible" Path="images/alert.gif" Style="width: 25px; height: 20px; vertical-align: middle; margin-right: 8px;" />Ordenes en tránsito<br>afectadas por<br>pedidos anulados
+                        </div>
+                    </Template>
+                    <ChildContent>
+                        <RadzenRow class="mb-2">
+                            <TransitOrderAlertNotifications @ref="transitOrderAlertNotifications" OnAlertVisibleChanged="@UpdateAlert" />
+                        </RadzenRow>
+                    </ChildContent>
+                </RadzenTabsItem>
+
                 <RadzenTabsItem Visible="@(emailErrorNotificationsVisible)">
                     <Template>
                         <div class="notification-tab">
-                            <RadzenImage Click="@(() => AlertClick(8))" Visible="@emailErrorAlertVisible" Path="images/alert.gif" Style="width: 25px; height: 20px; vertical-align: middle; margin-right: 8px;" />Correos con error<br>de env�o
+                            <RadzenImage Click="@(() => AlertClick(8))" Visible="@emailErrorAlertVisible" Path="images/alert.gif" Style="width: 25px; height: 20px; vertical-align: middle; margin-right: 8px;" />Correos con error<br>de envío
                         </div>
                     </Template>
                     <ChildContent>

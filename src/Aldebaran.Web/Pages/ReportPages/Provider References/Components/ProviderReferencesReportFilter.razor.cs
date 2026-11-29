@@ -15,7 +15,8 @@ namespace Aldebaran.Web.Pages.ReportPages.Provider_References.Components
     /// Diálogo de filtros del reporte de Referencias del Proveedor.
     /// Proveedor, jerarquía Línea -> Artículo -> Referencia (sin nivel obligatorio), condiciones de Artículo y
     /// Referencia Sí/No/Todos (mismas reglas del reporte de Artículos y Referencias, sin cantidades mínimas)
-    /// y la opción de presentación "Mostrar inventario y bodegas". Las condiciones acotan el catálogo del selector
+    /// y las opciones de presentación "Mostrar inventario y bodegas" e "Incluir compras a otros proveedores"
+    /// (No por defecto, con rango opcional de fechas de las OC). Las condiciones acotan el catálogo del selector
     /// conservando la selección válida. Devuelve un <see cref="ProviderReferencesFilter"/> o null si se cancela.
     /// </summary>
     public partial class ProviderReferencesReportFilter
@@ -46,6 +47,7 @@ namespace Aldebaran.Web.Pages.ReportPages.Provider_References.Components
         protected bool IsLoadingReferences = true;
         protected bool IsSubmitInProgress;
         protected bool ValidationError;
+        protected bool PurchaseRangeError;
 
         /// <summary>Copia de trabajo; el filtro vigente no se altera si se cancela.</summary>
         protected ProviderReferenceReportFilter Criteria = new();
@@ -144,6 +146,9 @@ namespace Aldebaran.Web.Pages.ReportPages.Provider_References.Components
             target.IsReferenceActive = source.IsReferenceActive;
             target.IsSoldOut = source.IsSoldOut;
             target.IncludeInventory = source.IncludeInventory;
+            target.IncludeOtherPurchases = source.IncludeOtherPurchases;
+            target.PurchaseFrom = source.IncludeOtherPurchases ? source.PurchaseFrom?.Date : null;
+            target.PurchaseTo = source.IncludeOtherPurchases ? source.PurchaseTo?.Date : null;
             return target;
         }
 
@@ -162,6 +167,37 @@ namespace Aldebaran.Web.Pages.ReportPages.Provider_References.Components
             IsReferenceActive = Criteria.IsReferenceActive,
             IsSoldOut = Criteria.IsSoldOut
         };
+
+        /// <summary>Al desactivar la opción se limpian las fechas: no aplican sin compras a otros proveedores.</summary>
+        protected void OnIncludeOtherPurchasesChanged(bool value)
+        {
+            Criteria.IncludeOtherPurchases = value;
+            PurchaseRangeError = false;
+            if (!value)
+            {
+                Criteria.PurchaseFrom = null;
+                Criteria.PurchaseTo = null;
+            }
+        }
+
+        /// <summary>El rango de fechas de las OC es opcional; si vienen ambas, la inicial no puede ser mayor que la final.</summary>
+        internal static bool IsValidPurchaseRange(ProviderReferenceReportFilter c) =>
+            !c.IncludeOtherPurchases || c.PurchaseFrom == null || c.PurchaseTo == null || c.PurchaseFrom.Value.Date <= c.PurchaseTo.Value.Date;
+
+        /// <summary>Texto del resumen de filtros para la opción de compras a otros proveedores (null si no está activa).</summary>
+        internal static string? OtherPurchasesSummary(ProviderReferenceReportFilter c, string dateFormat)
+        {
+            if (!c.IncludeOtherPurchases)
+                return null;
+            var range = (c.PurchaseFrom, c.PurchaseTo) switch
+            {
+                (null, null) => string.Empty,
+                ({ } from, null) => $" (desde {from.ToString(dateFormat)})",
+                (null, { } to) => $" (hasta {to.ToString(dateFormat)})",
+                ({ } from, { } to) => $" ({from.ToString(dateFormat)} - {to.ToString(dateFormat)})"
+            };
+            return $"Compras a otros proveedores: Sí{range}";
+        }
 
         /// <summary>Condición de tres estados: null = Todos, true = Sí, false = No.</summary>
         protected sealed record ConditionOption(string Label, Func<bool?> Get, Action<bool?> Set);
@@ -195,6 +231,11 @@ namespace Aldebaran.Web.Pages.ReportPages.Provider_References.Components
                 if (!HasAnyFilter(criteria))
                 {
                     ValidationError = true;
+                    return;
+                }
+                if (!IsValidPurchaseRange(criteria))
+                {
+                    PurchaseRangeError = true;
                     return;
                 }
                 var provider = await GetSelectedProviderAsync();
@@ -233,6 +274,9 @@ namespace Aldebaran.Web.Pages.ReportPages.Provider_References.Components
                                            .ToList();
             if (!criteria.IncludeInventory)
                 conditions.Add("Mostrar inventario y bodegas: No");
+            var otherPurchases = OtherPurchasesSummary(criteria, SharedLocalizer["date:format"]);
+            if (otherPurchases != null)
+                conditions.Add(otherPurchases);
             return ItemReferencesReportFilterSummaryBuilder.Build(hierarchy, _catalog, conditions);
         }
         #endregion

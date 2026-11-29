@@ -1,0 +1,102 @@
+RQM Ordenes de Compra desde Proforma - Despliegue a produccion (etapa 1, etapa 2 y control de cambios 001)
+incluye: RQM Alerta de OC en Transito por Pedidos Anulados (scripts 11-13) y
+         RQM Compras a Otros Proveedores en Reporte Referencias x Proveedor (script 14)
+================================================================================================================
+Rama: RQM-OrdenesCompra_Proforma
+Manuales (documentos\2026-11-19 RQM Ordenes de Compra Temporales desde Proformas):
+  - MANUAL TECNICO - Costos en Ordenes de Compra.docx            (etapa 1)
+  - MANUAL TECNICO - Ordenes de Compra desde Proformas.docx       (etapa 2 y control de cambios 001)
+  - MANUAL DE USUARIO - Ordenes de Compra desde Proformas.docx
+Manuales de los adicionales (documentos\2026-11-19 RQM Alerta de OC en Transito por Pedidos Anulados y
+documentos\2026-11-19 RQM Compras a Otros Proveedores en Reporte Referencias x Proveedor).
+
+REQUISITOS
+----------
+- RQM Complemento Consulta de Logs desplegado (tabla LOG_TRACK_FIELD_NAMES):
+    SELECT OBJECT_ID('dbo.LOG_TRACK_FIELD_NAMES');  -- no NULL
+- Servidor web Windows x64 con Microsoft Visual C++ Redistributable 2015-2022 (x64): lo exigen las librerias
+  nativas del OCR (Tesseract) para leer JPG y PDF escaneados.
+- La cuenta del sitio (grupo de aplicaciones de IIS) debe poder escribir en AppSettings:ImageRepositoryPath:
+  los archivos de proforma se guardan en la subcarpeta Proformas (se crea sola).
+
+ORDEN
+-----
+1. Respaldo de la BD Aldebaran.
+2. Detener el sitio. Scripts sobre la BD Aldebaran (todos re-ejecutables), en orden:
+   01 - Costos en ordenes de compra.sql           UNIT_COST decimal(18,8), TOTAL_VALUE y ADDITIONAL_COST (ordenes existentes en 0)
+   02 - Nombres de costos en Track.sql            Nombres de los campos de costo en Consulta de Log > Track
+   03 - Costos en reporte de ordenes de compra.sql SP_GET_PURCHASE_ORDER_REPORT; respalda el SP vigente en RQM_OC_PROFORMA_OBJECT_BACKUP
+   04 - Ordenes de compra temporales.sql          Tablas de la OC temporal y del diccionario; roles Cargar proformas y
+                                                  Aprobar ordenes de compra temporales; nombres para el Track
+   05 - Precarga diccionario de referencias.sql   Colores, materiales y variantes (solo inserta lo que no existe)
+   06 - Parametro bodega de proformas.sql         PROFORMA_DEFAULT_WAREHOUSE_ID = Zona Franca
+   07 - Datos leidos y proforma unica.sql         Valores leidos, lineas de origen y proforma unica
+   08 - Pareo con el documento.sql                READ_CONTENT, SOURCE_ROWS, IS_USER_MODIFIED
+   09 - Rol modificar OC desde proforma.sql       Rol Modificacion de ordenes de compra desde proforma
+   10 - Ajuste de OC desde proforma.sql           Versiones de ajuste, variaciones y enlace con la modificacion de la OC
+   11 - Alerta de OC en transito.sql              Tablas de la alerta, tipo de alarma 'OC en transito por anulacion',
+                                                  rol de consulta y nombres para el Track
+   12 - Log de alerta de OC en transito.sql       Consulta de Log > Log de inventarios > Visualizacion de alarmas
+                                                  (altera VW_ALARM_LOG y VW_ALARM_LOG_VISUALIZATIONS sin reescribir los demas tipos)
+   13 - Notificaciones de alerta de OC en transito.sql  Plantilla de correo TransitOrderAlert:Created y notificacion de escritorio
+   14 - Compras a otros proveedores.sql           SP_GET_PROVIDER_REFERENCE_OTHER_PURCHASES (no modifica el SP del reporte)
+3. Publicar la aplicacion Aldebaran.Web (esta version). No se reemplaza appsettings.json.
+   Verificar que la publicacion incluya tessdata\eng.traineddata y la carpeta x64 con las librerias de Tesseract.
+4. Iniciar el sitio y asignar los roles en la administracion de usuarios:
+   - Cargar proformas
+   - Aprobar ordenes de compra temporales
+   - Modificacion de ordenes de compra desde proforma (solo quien deba editar directamente OC creadas desde proforma)
+   - Consulta de notificaciones por OC en transito afectadas por pedidos anulados (pestana del Tablero)
+   Y en Administracion > Alarmas por funcionario: asignar el tipo 'OC en transito por anulacion' a quienes deben
+   ver la alerta en el Tablero y recibir el correo (se envia al correo de su usuario de Aldebaran).
+5. No cambian: FileWritingService, NotificationProcessor, AutomataExistencias, ArchivosTotvs ni los CSV de la Interfaz.
+   El correo de la alerta lo encola el sitio (cada minuto) y lo envia el NotificationProcessor actual.
+
+IMPACTO PARA LOS USUARIOS
+-------------------------
+- Las ordenes de compra existentes quedan con costo 0. Para modificarlas o confirmarlas hay que registrar primero
+  el costo unitario de todas sus referencias (Modificar la orden).
+- Nuevo menu Movimientos de Inventario > Ordenes de Compra > Gestionar Ordenes de Compra / Proformas cargadas, y
+  Administracion > Proformas > Diccionario de colores / Parametros.
+- Las OC creadas desde proforma solo las modifica directamente quien tenga el rol Modificacion de ordenes de compra
+  desde proforma (o Administrador).
+- Al cancelar, cerrar con pendiente o disminuir un pedido cuyas referencias tienen OC Pendientes que llegan en o antes
+  de la entrega pactada, se genera la alerta: pestana 'Ordenes en transito afectadas por pedidos anulados' del Tablero,
+  correo a los asignados y notificacion de escritorio (abre el Tablero en esa pestana).
+- Reportes > Proveedores > Referencias del proveedor: nueva opcion 'Incluir compras a otros proveedores' (No por
+  defecto; sin ella el reporte queda igual) con rango de fechas opcional.
+
+VERIFICACION ANTES DEL DESPLIEGUE
+---------------------------------
+- Guardar el resultado de esta consulta en produccion ANTES de ejecutar los scripts:
+    SELECT 'F', FIELD_NAME FROM dbo.LOG_TRACK_FIELD_NAMES WHERE ENTITY_NAME = ''
+       AND FIELD_NAME IN ('UnitCost','TotalValue','AdditionalCost','ParameterKey','ParameterValue','UpdateDate')
+    UNION ALL SELECT 'E', ENTITY_NAME FROM dbo.LOG_TRACK_ENTITY_NAMES WHERE ENTITY_NAME = 'SystemParameter';
+  Los scripts 02 y 06 solo insertan lo que falta, pero las reversas 02 y 06 borran esos nombres. Si la consulta
+  devuelve filas, quitar esos nombres de las reversas antes de usarlas, para no borrar datos previos al despliegue.
+- Respaldo completo de la base de datos antes de ejecutar los scripts.
+
+VERIFICACION DESPUES DEL DESPLIEGUE
+-----------------------------------
+- Crear una orden con costos: el total al pie coincide con la columna Valor total de la consulta.
+- Reportes > Proveedores > Ordenes de compra: Valor referencias, Costos adicionales y Valor total OC.
+- Proformas cargadas > Cargar proforma con un Excel o PDF con texto: crea la OC temporal con sus lineas.
+- Cargar un JPG o PDF escaneado: aparece el aviso "La proforma se leyo por OCR" (si falla, revisar el
+  Visual C++ Redistributable y tessdata).
+- Abrir el archivo de la proforma desde Proformas cargadas (prueba el permiso de la carpeta Proformas).
+- Consulta de Log > Log de ordenes > Modificacion: columna Origen.
+- Disminuir un pedido de una referencia con OC Pendiente: aparece la alerta en el Tablero (con el rol y el tipo de
+  alarma asignados), llega el correo y, con 'Habilitar notificaciones', la notificacion de escritorio.
+- Reporte Referencias del proveedor con 'Incluir compras a otros proveedores': 'Tambien comprada a' y la tabla de OC.
+
+REVERSA
+-------
+1. Publicar la version anterior de la aplicacion.
+2. Ejecutar Reversa\ en orden inverso: 14, 13, 12, 11, 10, 09, 08, 07, 06, 04 (incluye la 05), 03, 02, 01.
+   - 11 a 13 ELIMINAN las alertas de OC en transito, sus visualizaciones, el tipo de alarma, el rol, la plantilla
+     y la notificacion de escritorio; 12 quita el bloque de la alerta de las vistas del log.
+   - 14 elimina el SP de compras a otros proveedores (el reporte vuelve a su comportamiento sin la opcion).
+   - 04 a 10 ELIMINAN las ordenes temporales, sus versiones y variaciones, el diccionario y los roles nuevos.
+   - 03 restaura el SP original desde RQM_OC_PROFORMA_OBJECT_BACKUP (debe ir antes de la 01).
+   - 01 ELIMINA las columnas y los costos registrados.
+3. Los archivos de la subcarpeta Proformas no se borran: eliminarlos a mano si se desea.

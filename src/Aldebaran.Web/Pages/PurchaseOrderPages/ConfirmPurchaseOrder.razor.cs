@@ -146,6 +146,9 @@ namespace Aldebaran.Web.Pages.PurchaseOrderPages
                 if (PurchaseOrder.ProformaNumber == null)
                     throw new Exception("La orden de compra no tiene 'Número de Proforma'. Para agregarlo, debe ingresar a modificar la orden antes de usar la opción de confirmación");
 
+                if (!Aldebaran.Application.Services.PurchaseOrderCostRules.AllLinesHaveValidUnitCost(PurchaseOrderDetails.Select(d => d.UnitCost)))
+                    throw new Exception("Todas las referencias deben tener un costo unitario mayor a cero. Para registrarlo, debe ingresar a modificar la orden antes de usar la opción de confirmación");
+
                 IsSubmitInProgress = true;
                 Submitted = true;
 
@@ -161,6 +164,7 @@ namespace Aldebaran.Web.Pages.PurchaseOrderPages
                     {
                         PurchaseOrderDetailId = s.PurchaseOrderDetailId,
                         RequestedQuantity = s.RequestedQuantity,
+                        UnitCost = s.UnitCost,
                         ReceivedQuantity = s.ReceivedQuantity,
                         WarehouseId = s.WarehouseId
                     }).ToList();

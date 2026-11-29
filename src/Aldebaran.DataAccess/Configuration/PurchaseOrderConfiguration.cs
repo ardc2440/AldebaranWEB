@@ -24,6 +24,8 @@ namespace Aldebaran.DataAccess.Configuration
             builder.Property(x => x.EmbarkationPort).HasColumnName(@"EMBARKATION_PORT").HasColumnType("varchar(50)").IsRequired().IsUnicode(false).HasMaxLength(50);
             builder.Property(x => x.ProformaNumber).HasColumnName(@"PROFORMA_NUMBER").HasColumnType("varchar(20)").IsRequired().IsUnicode(false).HasMaxLength(20);
             builder.Property(x => x.CreationDate).HasColumnName(@"CREATION_DATE").HasColumnType("datetime").IsRequired();
+            builder.Property(x => x.TotalValue).HasColumnName(@"TOTAL_VALUE").HasColumnType("decimal(18,4)").HasPrecision(18, 4).IsRequired();
+            builder.Property(x => x.AdditionalCost).HasColumnName(@"ADDITIONAL_COST").HasColumnType("decimal(18,4)").HasPrecision(18, 4).IsRequired();
             // Foreign keys
             builder.HasOne(a => a.Employee).WithMany(b => b.PurchaseOrders).HasForeignKey(c => c.EmployeeId).OnDelete(DeleteBehavior.ClientSetNull).HasConstraintName("FK_PURCHASE_ORDER_EMPLOYEE");
             builder.HasOne(a => a.ForwarderAgent).WithMany(b => b.PurchaseOrders).HasForeignKey(c => c.ForwarderAgentId).OnDelete(DeleteBehavior.ClientSetNull).HasConstraintName("FK_PURCHASE_ORDER_FORWARDER_AGENT");

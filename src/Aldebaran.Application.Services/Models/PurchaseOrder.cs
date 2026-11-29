@@ -16,6 +16,8 @@ namespace Aldebaran.Application.Services.Models
         public string EmbarkationPort { get; set; } = null!;
         public string ProformaNumber { get; set; } = null!;
         public DateTime CreationDate { get; set; }
+        public decimal TotalValue { get; set; }
+        public decimal AdditionalCost { get; set; }
         // Reverse navigation
         public ICollection<ModifiedPurchaseOrder> ModifiedPurchaseOrders { get; set; }
         public ICollection<PurchaseOrderActivity> PurchaseOrderActivities { get; set; }

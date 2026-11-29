@@ -230,3 +230,5 @@ project.lock.json
 debug
 bin
 obj
+# Grabaciones de reuniones: superan el límite de 100 MB de GitHub (se guardan fuera del repositorio)
+documentos/**/*Recording.mp4

@@ -42,5 +42,9 @@ namespace Aldebaran.Application.Services.Models.Reports
         public double Volume { get; set; }
         public double Weight { get; set; }
         public int RequestedAmount { get; set; }
+        public decimal UnitCost { get; set; }
+        public decimal TotalValue { get; set; }
+        public decimal AdditionalCost { get; set; }
+        public short StatusOrder { get; set; }
     }
 }

@@ -1,0 +1,34 @@
+@page "/proforma-settings"
+@attribute [Authorize(Roles = "Administrador,Cargar proformas")]
+@using Aldebaran.Application.Services.Models.Proformas
+
+<PageTitle>Parámetros de proformas</PageTitle>
+<LoadingData IsLoadingData="@IsLoading" />
+
+@if (!IsLoading)
+{
+    <RadzenStack>
+        <RadzenText Text="Parámetros de proformas" TextStyle="TextStyle.H4" TagName="TagName.H1" style="margin: 0" />
+        <RadzenAlert Shade="Shade.Lighter" Variant="Variant.Flat" Size="AlertSize.Small" AlertStyle="AlertStyle.Danger" @bind-Visible="@IsErrorVisible">
+            @Error
+        </RadzenAlert>
+        <RadzenTemplateForm TItem="ProformaSettings" Data="@Settings" Submit="@SaveAsync">
+            <RadzenRow AlignItems="AlignItems.End">
+                <RadzenColumn Size="12" SizeMD="6">
+                    <RadzenFormField Text="Bodega por defecto de las órdenes de compra desde proformas" Variant="Variant.Text" Style="width: 100%">
+                        <ChildContent>
+                            <RadzenDropDown Data="@Warehouses" TextProperty="WarehouseName" ValueProperty="WarehouseId" @bind-Value="@Settings.DefaultWarehouseId" Name="DefaultWarehouseId" style="width: 100%" />
+                        </ChildContent>
+                        <Helper>
+                            <RadzenNumericRangeValidator Component="DefaultWarehouseId" Min="1" Text="La bodega es requerida" />
+                        </Helper>
+                    </RadzenFormField>
+                </RadzenColumn>
+                <RadzenColumn Size="12" SizeMD="6">
+                    <RadzenButton ButtonType="ButtonType.Submit" Icon="save" Text="Guardar" Variant="Variant.Flat" BusyText="Guardando..." IsBusy="@IsSaving" />
+                </RadzenColumn>
+            </RadzenRow>
+        </RadzenTemplateForm>
+        <RadzenText TextStyle="TextStyle.Caption">La bodega se asigna a las líneas de la orden de compra temporal al cargar la proforma y puede cambiarse en la revisión.</RadzenText>
+    </RadzenStack>
+}

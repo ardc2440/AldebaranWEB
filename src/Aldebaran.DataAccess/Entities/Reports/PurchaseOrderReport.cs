@@ -42,5 +42,9 @@ namespace Aldebaran.DataAccess.Entities.Reports
         public double Weight { get; set; }
 
         public int RequestedAmount { get; set; }
+        public decimal UnitCost { get; set; }
+        public decimal TotalValue { get; set; }
+        public decimal AdditionalCost { get; set; }
+        public short StatusOrder { get; set; }
     }
 }

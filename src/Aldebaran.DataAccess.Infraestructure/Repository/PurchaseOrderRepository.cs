@@ -228,17 +228,7 @@ namespace Aldebaran.DataAccess.Infraestructure.Repository
         {
             return await ExecuteCommandAsync(async dbContext =>
             {
-                var entity = await dbContext.PurchaseOrders
-                    .Include(x => x.PurchaseOrderDetails)
-                    .FirstOrDefaultAsync(x => x.PurchaseOrderId == purchaseOrderId, ct) ?? throw new KeyNotFoundException($"Orden con id {purchaseOrderId} no existe.");
-
-                var oldExpectedReceiptDate = entity.ExpectedReceiptDate;
-
-                UpdateHeader(entity, purchaseOrder);
-
-                SynchronizeDetails(dbContext, entity, purchaseOrder, purchaseOrderId);
-
-                var reasonEntity = CreateModificationReason(dbContext, purchaseOrderId, reason, ordersAffected, oldExpectedReceiptDate);
+                var (_, reasonEntity) = await ApplyUpdateAsync(dbContext, purchaseOrderId, purchaseOrder, reason, ordersAffected, ct);
 
                 try
                 {
@@ -258,6 +248,54 @@ namespace Aldebaran.DataAccess.Infraestructure.Repository
             }, ct);
         }
 
+        public async Task<int> UpdateFromProformaAsync(int purchaseOrderId, PurchaseOrder purchaseOrder, Reason reason, IEnumerable<CustomerOrderAffectedByPurchaseOrderUpdate> ordersAffected,
+                                                       int temporaryPurchaseOrderId, int employeeId, IReadOnlyList<TemporaryPurchaseOrderVariation> variations, CancellationToken ct = default)
+        {
+            // Un solo ExecuteCommandAsync = una sola transacción: si algo falla no queda la OC ajustada con la versión pendiente.
+            return await ExecuteCommandAsync(async dbContext =>
+            {
+                var temporary = await dbContext.TemporaryPurchaseOrders.FirstOrDefaultAsync(o => o.TemporaryPurchaseOrderId == temporaryPurchaseOrderId, ct)
+                                ?? throw new KeyNotFoundException($"La orden de compra temporal {temporaryPurchaseOrderId} no existe.");
+                if (temporary.Status != "P")
+                    throw new InvalidOperationException($"La orden de compra temporal {temporaryPurchaseOrderId} ya fue cerrada.");
+
+                var (entity, reasonEntity) = await ApplyUpdateAsync(dbContext, purchaseOrderId, purchaseOrder, reason, ordersAffected, ct);
+                entity.AdditionalCost = purchaseOrder.AdditionalCost; // la modificación manual no lo cambia; el ajuste sí (variación X)
+                dbContext.ModifiedPurchaseOrders.Add(reasonEntity);
+                await dbContext.SaveChangesAsync(ct);
+
+                foreach (var variation in variations)
+                {
+                    variation.TemporaryPurchaseOrderId = temporaryPurchaseOrderId;
+                    dbContext.TemporaryPurchaseOrderVariations.Add(variation);
+                }
+                temporary.Status = "A";
+                temporary.PurchaseOrderId = purchaseOrderId;
+                temporary.ModifiedPurchaseOrderId = reasonEntity.ModifiedPurchaseOrderId;
+                temporary.ClosedByEmployeeId = employeeId;
+                temporary.ClosingDate = DateTime.Now;
+                await dbContext.SaveChangesAsync(ct);
+                return reasonEntity.ModifiedPurchaseOrderId;
+            }, ct);
+        }
+
+        /// <summary>Carga la OC y le aplica encabezado, detalles y motivo de modificación (sin guardar).</summary>
+        private static async Task<(PurchaseOrder Entity, ModifiedPurchaseOrder Reason)> ApplyUpdateAsync(AldebaranDbContext dbContext, int purchaseOrderId, PurchaseOrder purchaseOrder,
+                                                                                                        Reason reason, IEnumerable<CustomerOrderAffectedByPurchaseOrderUpdate> ordersAffected, CancellationToken ct)
+        {
+            var entity = await dbContext.PurchaseOrders
+                .Include(x => x.PurchaseOrderDetails)
+                .FirstOrDefaultAsync(x => x.PurchaseOrderId == purchaseOrderId, ct) ?? throw new KeyNotFoundException($"Orden con id {purchaseOrderId} no existe.");
+
+            var oldExpectedReceiptDate = entity.ExpectedReceiptDate;
+
+            UpdateHeader(entity, purchaseOrder);
+
+            SynchronizeDetails(dbContext, entity, purchaseOrder, purchaseOrderId);
+
+            return (entity, CreateModificationReason(dbContext, purchaseOrderId, reason, ordersAffected, oldExpectedReceiptDate));
+        }
+
         private static void UpdateHeader(PurchaseOrder entity, PurchaseOrder purchaseOrder)
         {
             entity.RequestDate = purchaseOrder.RequestDate;
@@ -266,6 +304,7 @@ namespace Aldebaran.DataAccess.Infraestructure.Repository
             entity.ForwarderAgentId = purchaseOrder.ForwarderAgentId;
             entity.ShipmentForwarderAgentMethodId = purchaseOrder.ShipmentForwarderAgentMethodId;
             entity.ProformaNumber = purchaseOrder.ProformaNumber;
+            entity.TotalValue = purchaseOrder.TotalValue;
 
             if (entity.StatusDocumentTypeId != purchaseOrder.StatusDocumentTypeId)
             {
@@ -296,6 +335,7 @@ namespace Aldebaran.DataAccess.Infraestructure.Repository
                     continue;
 
                 currentDetail.RequestedQuantity = incomingDetail.RequestedQuantity;
+                currentDetail.UnitCost = incomingDetail.UnitCost;
                 currentDetail.ReceivedQuantity = incomingDetail.ReceivedQuantity;
                 currentDetail.WarehouseId = incomingDetail.WarehouseId;
             }

@@ -1,4 +1,4 @@
-﻿<Project Sdk="Microsoft.NET.Sdk.Web">
+<Project Sdk="Microsoft.NET.Sdk.Web">
   <PropertyGroup>
     <NoWarn>CS0168,CS1998,BL9993,CS0649,CS0436,0436</NoWarn>
     <TargetFramework>net7.0</TargetFramework>
@@ -62,6 +62,7 @@
     <ProjectReference Include="..\Aldebaran.Application.Services\Aldebaran.Application.Services.csproj" />
     <ProjectReference Include="..\Aldebaran.Infraestructure.Core\Aldebaran.Infraestructure.Core.csproj" />
     <ProjectReference Include="..\Aldebaran.DataAccess.Infraestructure\Aldebaran.DataAccess.Infraestructure.csproj" />
+    <ProjectReference Include="..\Aldebaran.Infraestructure.Documents\Aldebaran.Infraestructure.Documents.csproj" />
   </ItemGroup>
   <ItemGroup>
     <Compile Update="Mappings\ViewModelProfile.cs">

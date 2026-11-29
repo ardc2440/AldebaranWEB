@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+	<PropertyGroup>
+		<TargetFramework>net7.0</TargetFramework>
+		<ImplicitUsings>enable</ImplicitUsings>
+		<Nullable>enable</Nullable>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<PackageReference Include="DocumentFormat.OpenXml" Version="2.20.0" />
+		<PackageReference Include="NPOI" Version="2.7.1" />
+		<PackageReference Include="PdfPig" Version="0.1.9" />
+		<PackageReference Include="SixLabors.ImageSharp" Version="3.1.4" />
+		<PackageReference Include="Tesseract" Version="5.2.0" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<ProjectReference Include="..\Aldebaran.Application.Services\Aldebaran.Application.Services.csproj" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<!-- Modelo de idioma inglés del OCR (tessdata_fast, Apache 2.0) -->
+		<None Update="tessdata\eng.traineddata" CopyToOutputDirectory="PreserveNewest" />
+	</ItemGroup>
+
+</Project>

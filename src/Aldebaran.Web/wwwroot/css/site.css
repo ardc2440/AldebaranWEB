@@ -440,3 +440,18 @@ i.rz-button-icon-left.rzi + span.rz-button-text {
     overflow-y: auto;
     overflow-x: hidden;
 }
+/* Columnas del costo de la orden (cantidad solicitada × costo unitario = costo total) */
+.rz-grid-table th.oc-cost, .rz-grid-table td.oc-cost { background-color: #fff4ec; }
+.rz-grid-table th.oc-cost { border-top: 3px solid #f86f15; }
+.rz-grid-table th.oc-cost .rz-column-title-content { white-space: normal; }
+
+/* Revisión de proformas: tabla "Como se leyó" */
+table.proforma-read { border-collapse: collapse; width: 100%; font-size: 0.8rem; }
+table.proforma-read td { border: 1px solid var(--rz-base-300); padding: 2px 6px; vertical-align: top; cursor: pointer; }
+table.proforma-read td.proforma-read-tag { font-weight: 600; white-space: nowrap; width: 1%; }
+table.proforma-read tr.proforma-read-unused td { color: var(--rz-text-disabled-color); background: var(--rz-base-100); cursor: default; }
+table.proforma-read tr.proforma-read-i td.proforma-read-tag { background: var(--rz-success-lighter); }
+table.proforma-read tr.proforma-read-r td.proforma-read-tag { background: var(--rz-warning-lighter); }
+table.proforma-read tr.proforma-read-n td.proforma-read-tag, table.proforma-read tr.proforma-read-b td.proforma-read-tag { background: var(--rz-danger-lighter); }
+table.proforma-read tr.proforma-read-x td { text-decoration: line-through; opacity: 0.6; }
+table.proforma-read tr.proforma-read-selected td { background: #fff4ec; outline: 2px solid #f86f15; }

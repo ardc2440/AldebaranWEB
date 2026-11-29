@@ -54,9 +54,13 @@ namespace Aldebaran.Web.Shared
                 if (!ApplyToCurrentUser(notification))
                     continue;
 
-                await JS.InvokeVoidAsync("aldebaranNotifications.show", notification.Name, notification.NotificationMessage);
+                await JS.InvokeVoidAsync("aldebaranNotifications.show", notification.Name, notification.NotificationMessage, ClickUrl(notification));
             }
         }
+
+        /// <summary>Al hacer clic: la alerta de OC en tránsito abre su pestaña del Tablero; las demás no navegan.</summary>
+        private static string? ClickUrl(NotificationEvent notification) =>
+            notification.Name.StartsWith(Pages.Index.TransitOrderAlertNotificationPrefix, StringComparison.Ordinal) ? $"/?alerta={Pages.Index.TransitOrderAlertQueryValue}" : null;
 
         private bool ApplyToCurrentUser(NotificationEvent notification)
         {

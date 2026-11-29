@@ -1,0 +1,138 @@
+@page "/proforma-load"
+@attribute [Authorize(Roles = "Administrador,Cargar proformas")]
+@using Aldebaran.Application.Services.Models.Proformas
+@using Aldebaran.Application.Services.Proformas
+@using Aldebaran.Web.Resources.LocalizedControls
+
+<PageTitle>Cargar proforma</PageTitle>
+
+<RadzenStack>
+    @if (!InDialog)
+    {
+        <RadzenText Text="Cargar proforma" TextStyle="TextStyle.H4" TagName="TagName.H1" style="margin: 0" />
+    }
+    <RadzenText TextStyle="TextStyle.Body2">
+        Seleccione el archivo de la proforma (PDF, Excel, Word o imagen JPG, máximo @(ProformaFileRules.MaxBytes / 1024 / 1024) MB).
+        Se lee, se valida contra Aldebaran y se crea una orden de compra temporal para revisar y aprobar.
+    </RadzenText>
+    <RadzenAlert Shade="Shade.Lighter" Variant="Variant.Flat" Size="AlertSize.Small" AlertStyle="AlertStyle.Danger" @bind-Visible="@IsErrorVisible">
+        @Error
+    </RadzenAlert>
+    <RadzenRow AlignItems="AlignItems.Center">
+        <RadzenColumn Size="12" SizeMD="8">
+            <InputFile OnChange="@OnFileSelected" accept="@ProformaFileRules.AcceptedExtensions" disabled="@IsLoading" />
+        </RadzenColumn>
+        <RadzenColumn Size="12" SizeMD="4">
+            <RadzenButton Icon="upload_file" Text="Cargar" Variant="Variant.Flat" Disabled="@(SelectedFile == null)" BusyText="Leyendo la proforma..." IsBusy="@IsLoading" Click="@LoadAsync" />
+        </RadzenColumn>
+    </RadzenRow>
+
+    @if (Result != null)
+    {
+        @if (Result.IsDuplicate)
+        {
+            <RadzenAlert AlertStyle="AlertStyle.Warning" Shade="Shade.Lighter" Variant="Variant.Flat" AllowClose="false">
+                No se creó la orden de compra temporal: @(Result.DuplicateReason ?? $"la proforma {Result.Validation.Reading.ProformaNumber} de {Result.ProviderName} ya fue cargada.")
+            </RadzenAlert>
+        }
+        else
+        {
+            <RadzenAlert AlertStyle="@(Result.Validation.HasAlerts ? AlertStyle.Warning : AlertStyle.Success)" Shade="Shade.Lighter" Variant="Variant.Flat" AllowClose="false">
+                Se creó la orden de compra temporal N° @Result.TemporaryPurchaseOrderId@(Result.AdjustsPurchaseOrderNumber != null ? $", versión {Result.VersionNumber} de la proforma: es un ajuste de la orden de compra {Result.AdjustsPurchaseOrderNumber} (en tránsito)" : string.Empty).
+                @(Result.Validation.HasAlerts ? "Tiene alertas por resolver antes de aprobarla." : "No tiene alertas.")
+            </RadzenAlert>
+            @if (Result.Validation.Reading.IsOcr)
+            {
+                <RadzenAlert AlertStyle="AlertStyle.Info" Shade="Shade.Lighter" Variant="Variant.Flat" AllowClose="false">
+                    La proforma se leyó por OCR (@Result.Validation.Reading.Source): revise cantidades, costos y referencias contra el documento antes de aprobar.
+                </RadzenAlert>
+            }
+        }
+
+        <RadzenCard Variant="Variant.Outlined">
+            <RadzenRow>
+                <RadzenColumn Size="12" SizeMD="4">
+                    <RadzenText TextStyle="TextStyle.Overline">Archivo</RadzenText>
+                    @if (Result.FileName != null)
+                    {
+                        <RadzenLink Path="@($"proforma-files/{Uri.EscapeDataString(Result.FileName)}")" Target="_blank" Text="@OriginalFileName" />
+                    }
+                    else
+                    {
+                        <RadzenText>@OriginalFileName</RadzenText>
+                    }
+                </RadzenColumn>
+                <RadzenColumn Size="12" SizeMD="4">
+                    <RadzenText TextStyle="TextStyle.Overline">Proveedor</RadzenText>
+                    <RadzenText>@(Result.ProviderName ?? "No identificado")</RadzenText>
+                </RadzenColumn>
+                <RadzenColumn Size="6" SizeMD="2">
+                    <RadzenText TextStyle="TextStyle.Overline">Número de proforma</RadzenText>
+                    <RadzenText>@(Result.Validation.Reading.ProformaNumber ?? "-")</RadzenText>
+                </RadzenColumn>
+                <RadzenColumn Size="6" SizeMD="2">
+                    <RadzenText TextStyle="TextStyle.Overline">Fecha</RadzenText>
+                    <RadzenText>@(Result.Validation.Reading.ProformaDate?.ToString("dd/MM/yyyy") ?? "-")</RadzenText>
+                </RadzenColumn>
+                <RadzenColumn Size="6" SizeMD="4">
+                    <RadzenText TextStyle="TextStyle.Overline">Total de la proforma (leído)</RadzenText>
+                    <RadzenText>@(Result.Validation.Reading.ProformaTotal?.ToString("N4") ?? "-")</RadzenText>
+                </RadzenColumn>
+                <RadzenColumn Size="6" SizeMD="4">
+                    <RadzenText TextStyle="TextStyle.Overline">Total calculado (Σ cantidad × costo unitario)</RadzenText>
+                    <RadzenText>@Result.CalculatedTotal.ToString("N4")</RadzenText>
+                </RadzenColumn>
+                <RadzenColumn Size="12" SizeMD="4">
+                    <RadzenText TextStyle="TextStyle.Overline">Líneas</RadzenText>
+                    <RadzenText>@StatusSummary</RadzenText>
+                </RadzenColumn>
+            </RadzenRow>
+        </RadzenCard>
+
+        @if (Result.Validation.HeaderAlerts.Any())
+        {
+            <RadzenAlert AlertStyle="AlertStyle.Warning" Shade="Shade.Lighter" Variant="Variant.Flat" AllowClose="false" Title="Alertas del encabezado">
+                <ul style="margin: 0">
+                    @foreach (var alert in Result.Validation.HeaderAlerts)
+                    {
+                        <li>@alert</li>
+                    }
+                </ul>
+            </RadzenAlert>
+        }
+
+        <LocalizedDataGrid TItem="ProformaValidatedLine" Data="@Result.Validation.Lines" AllowPaging="true" PageSize="20" AllowSorting="false" AllowFiltering="false" Density="Density.Compact">
+            <Columns>
+                <RadzenDataGridColumn TItem="ProformaValidatedLine" Title="Línea" Width="70px">
+                    <Template Context="line">@string.Join(", ", line.SourceLines)</Template>
+                </RadzenDataGridColumn>
+                <RadzenDataGridColumn TItem="ProformaValidatedLine" Title="Estado" Width="130px">
+                    <Template Context="line">
+                        <RadzenBadge BadgeStyle="@BadgeStyleFor(line.Status)" Text="@ProformaLineStatusText.Label(line.Status)" />
+                    </Template>
+                </RadzenDataGridColumn>
+                <RadzenDataGridColumn TItem="ProformaValidatedLine" Title="Código leído" Width="110px">
+                    <Template Context="line">@(line.Read.Code ?? "-")</Template>
+                </RadzenDataGridColumn>
+                <RadzenDataGridColumn TItem="ProformaValidatedLine" Title="Texto leído">
+                    <Template Context="line"><span title="@line.Read.Description">@line.Read.ReferenceText</span></Template>
+                </RadzenDataGridColumn>
+                <RadzenDataGridColumn TItem="ProformaValidatedLine" Title="Referencia Aldebaran" Width="160px">
+                    <Template Context="line">@(line.ReferenceName ?? "-")</Template>
+                </RadzenDataGridColumn>
+                <RadzenDataGridColumn TItem="ProformaValidatedLine" Title="Cantidad" Width="110px" TextAlign="TextAlign.Right" HeaderCssClass="oc-cost" CssClass="oc-cost">
+                    <Template Context="line">@line.Quantity.ToString("#,##0.####")</Template>
+                </RadzenDataGridColumn>
+                <RadzenDataGridColumn TItem="ProformaValidatedLine" Title="Costo unitario" Width="120px" TextAlign="TextAlign.Right" HeaderCssClass="oc-cost" CssClass="oc-cost">
+                    <Template Context="line"><span title="@line.UnitCost.ToString("0.########")">@line.UnitCost.ToString("N4")</span></Template>
+                </RadzenDataGridColumn>
+                <RadzenDataGridColumn TItem="ProformaValidatedLine" Title="Costo total" Width="130px" TextAlign="TextAlign.Right" HeaderCssClass="oc-cost" CssClass="oc-cost">
+                    <Template Context="line">@((line.Quantity * line.UnitCost).ToString("N4"))</Template>
+                </RadzenDataGridColumn>
+                <RadzenDataGridColumn TItem="ProformaValidatedLine" Title="Alerta" Width="280px">
+                    <Template Context="line"><span style="white-space: normal">@line.Note</span></Template>
+                </RadzenDataGridColumn>
+            </Columns>
+        </LocalizedDataGrid>
+    }
+</RadzenStack>

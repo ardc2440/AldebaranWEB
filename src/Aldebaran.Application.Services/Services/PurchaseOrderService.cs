@@ -1,4 +1,4 @@
-﻿using Aldebaran.Application.Services.Models;
+using Aldebaran.Application.Services.Models;
 using Aldebaran.DataAccess.Infraestructure.Repository;
 using AutoMapper;
 using Entities = Aldebaran.DataAccess.Entities;
@@ -32,6 +32,7 @@ namespace Aldebaran.Application.Services
 
         public async Task<PurchaseOrder> AddAsync(PurchaseOrder purchaseOrder, CancellationToken ct = default)
         {
+            ApplyTotalValue(purchaseOrder);
             var entity = _mapper.Map<Entities.PurchaseOrder>(purchaseOrder) ?? throw new ArgumentNullException("Orden no puede ser nula.");
             var result = await _repository.AddAsync(entity, ct);
             return _mapper.Map<PurchaseOrder>(result);
@@ -69,11 +70,22 @@ namespace Aldebaran.Application.Services
 
         public async Task<int> UpdateAsync(int purchaseOrderId, PurchaseOrder purchaseOrder, Reason reason, IEnumerable<CustomerOrderAffectedByPurchaseOrderUpdate> ordersAffected, CancellationToken ct = default)
         {
+            ApplyTotalValue(purchaseOrder);
             var entity = _mapper.Map<Entities.PurchaseOrder>(purchaseOrder) ?? throw new ArgumentNullException("Orden no puede ser nula.");
             var mapReason = _mapper.Map<DataAccess.Infraestructure.Models.Reason>(reason);
             var mapOrdersAffected = _mapper.Map<IEnumerable<Entities.CustomerOrderAffectedByPurchaseOrderUpdate>>(ordersAffected);
             var result = await _repository.UpdateAsync(purchaseOrderId, entity, mapReason, mapOrdersAffected, ct);
             return result;
+        }
+
+        public async Task<int> UpdateFromProformaAsync(int purchaseOrderId, PurchaseOrder purchaseOrder, Reason reason, IEnumerable<CustomerOrderAffectedByPurchaseOrderUpdate> ordersAffected,
+                                                       int temporaryPurchaseOrderId, int employeeId, IReadOnlyList<Entities.TemporaryPurchaseOrderVariation> variations, CancellationToken ct = default)
+        {
+            ApplyTotalValue(purchaseOrder);
+            var entity = _mapper.Map<Entities.PurchaseOrder>(purchaseOrder) ?? throw new ArgumentNullException("Orden no puede ser nula.");
+            var mapReason = _mapper.Map<DataAccess.Infraestructure.Models.Reason>(reason);
+            var mapOrdersAffected = _mapper.Map<IEnumerable<Entities.CustomerOrderAffectedByPurchaseOrderUpdate>>(ordersAffected);
+            return await _repository.UpdateFromProformaAsync(purchaseOrderId, entity, mapReason, mapOrdersAffected, temporaryPurchaseOrderId, employeeId, variations, ct);
         }
 
         public async Task<IEnumerable<PurchaseOrder>> GetTransitByReferenceIdAsync(int referenceId, CancellationToken ct = default)
@@ -161,6 +173,15 @@ namespace Aldebaran.Application.Services
             var result = await _repository.DenyAdjustmentApproval(denyApproval, ct);
 
             return result > 0;
+        }
+
+        /// <summary>
+        /// Valor total de la orden: Σ (costo unitario × cantidad solicitada). No incluye los costos adicionales.
+        /// </summary>
+        private static void ApplyTotalValue(PurchaseOrder purchaseOrder)
+        {
+            purchaseOrder.TotalValue = PurchaseOrderCostRules.CalculateTotalValue(
+                purchaseOrder.PurchaseOrderDetails.Select(d => (d.UnitCost, d.RequestedQuantity)));
         }
     }
 }

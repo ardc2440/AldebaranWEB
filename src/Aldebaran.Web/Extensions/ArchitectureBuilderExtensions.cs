@@ -162,6 +162,9 @@ namespace Aldebaran.Web.Extensions
                 triggerOptions.AddTrigger<AdjustInventoryFromNewOrderDetail>();
                 triggerOptions.AddTrigger<AdjustInventoryFromOrderCancelled>();
                 triggerOptions.AddTrigger<AdjustInventoryFromOrderClosed>();
+                // RQM Alerta de OC en tránsito por pedidos anulados
+                triggerOptions.AddTrigger<Aldebaran.DataAccess.Core.Triggers.Orders.TransitAlertFromOrderAnnulled>();
+                triggerOptions.AddTrigger<Aldebaran.DataAccess.Core.Triggers.Orders.TransitAlertFromOrderDetailDecreased>();
                 triggerOptions.AddTrigger<AdjustCustomerOrderDetailFromDeletedOrderInProcessDetail>();
                 triggerOptions.AddTrigger<AdjustCustomerOrderDetailFromModifiedOrderInProcessDetail>();
                 triggerOptions.AddTrigger<AdjustCustomerOrderDetailFromNewOrderInProcessDetail>();
@@ -228,6 +231,7 @@ namespace Aldebaran.Web.Extensions
             services.AddTransient<IDocumentTypeRepository, DocumentTypeRepository>();
             services.AddTransient<IEmployeeRepository, EmployeeRepository>();
             services.AddTransient<IForwarderRepository, ForwarderRepository>();
+            services.AddTransient<Aldebaran.DataAccess.Infraestructure.Repository.SystemParameters.ISystemParameterRepository, Aldebaran.DataAccess.Infraestructure.Repository.SystemParameters.SystemParameterRepository>();
             services.AddTransient<Aldebaran.DataAccess.Infraestructure.Repository.Competitors.ICompetitorCompanyRepository, Aldebaran.DataAccess.Infraestructure.Repository.Competitors.CompetitorCompanyRepository>();
             services.AddTransient<Aldebaran.DataAccess.Infraestructure.Repository.Competitors.ICompetitorHomologationRepository, Aldebaran.DataAccess.Infraestructure.Repository.Competitors.CompetitorHomologationRepository>();
             services.AddTransient<IForwarderAgentRepository, ForwarderAgentRepository>();
@@ -338,6 +342,20 @@ namespace Aldebaran.Web.Extensions
             services.AddTransient<IDocumentTypeService, DocumentTypeService>();
             services.AddTransient<IEmployeeService, EmployeeService>();
             services.AddTransient<IForwarderService, ForwarderService>();
+            services.AddTransient<Aldebaran.Application.Services.Proformas.IProformaSettingsService, Aldebaran.Application.Services.Proformas.ProformaSettingsService>();
+            services.AddTransient<Aldebaran.Application.Services.Proformas.IProformaValidationService, Aldebaran.Application.Services.Proformas.ProformaValidationService>();
+            services.AddTransient<Aldebaran.Application.Services.Proformas.IProformaLoadService, Aldebaran.Application.Services.Proformas.ProformaLoadService>();
+            services.AddTransient<Aldebaran.Application.Services.Proformas.ITemporaryPurchaseOrderService, Aldebaran.Application.Services.Proformas.TemporaryPurchaseOrderService>();
+            // RQM Alerta de OC en tránsito por pedidos anulados
+            services.AddTransient<Aldebaran.Application.Services.TransitOrderAlerts.ITransitOrderAlertService, Aldebaran.Application.Services.TransitOrderAlerts.TransitOrderAlertService>();
+            services.AddTransient<Aldebaran.DataAccess.Infraestructure.Repository.TransitOrderAlerts.ITransitOrderAlertRepository, Aldebaran.DataAccess.Infraestructure.Repository.TransitOrderAlerts.TransitOrderAlertRepository>();
+            services.AddTransient<Aldebaran.Application.Services.Proformas.IProformaReviewService, Aldebaran.Application.Services.Proformas.ProformaReviewService>();
+            services.AddTransient<Aldebaran.Application.Services.Proformas.IProformaApprovalService, Aldebaran.Application.Services.Proformas.ProformaApprovalService>();
+            services.AddTransient<Aldebaran.Application.Services.Proformas.IProformaDictionaryService, Aldebaran.Application.Services.Proformas.ProformaDictionaryService>();
+            services.AddTransient<Aldebaran.DataAccess.Infraestructure.Repository.Proformas.ITemporaryPurchaseOrderRepository, Aldebaran.DataAccess.Infraestructure.Repository.Proformas.TemporaryPurchaseOrderRepository>();
+            services.AddTransient<Aldebaran.DataAccess.Infraestructure.Repository.Proformas.IProformaCatalogRepository, Aldebaran.DataAccess.Infraestructure.Repository.Proformas.ProformaCatalogRepository>();
+            services.AddTransient<Aldebaran.Application.Services.Proformas.IProformaFileStorage, Aldebaran.Web.Services.Proformas.ProformaFileStorage>();
+            services.AddTransient<Aldebaran.Application.Services.Proformas.IProformaDocumentReader, Aldebaran.Infraestructure.Documents.Proformas.ProformaDocumentReader>();
             services.AddTransient<Aldebaran.Application.Services.Competitors.ICompetitorCompanyService, Aldebaran.Application.Services.Competitors.CompetitorCompanyService>();
             services.AddTransient<Aldebaran.Application.Services.Competitors.ICompetitorHomologationService, Aldebaran.Application.Services.Competitors.CompetitorHomologationService>();
             services.AddTransient<Aldebaran.Application.Services.Competitors.ICompetitorImageStorage, Aldebaran.Web.Services.Competitors.CompetitorImageStorage>();
@@ -430,6 +448,7 @@ namespace Aldebaran.Web.Extensions
             services.AddSingleton<NotificationWebService.INotificationStore, NotificationWebService.NotificationStore>();
             services.AddSingleton<IEncryptionService, EncryptionService>();
             services.AddHostedService<NotificationWebService.NotificationWorker>();
+            services.AddHostedService<Aldebaran.Web.Services.TransitOrderAlerts.TransitOrderAlertEmailWorker>();
             services.AddHostedService<InventoryMinimumAlertWebService.NotificationWorker>();
             // Data Protection: las claves se persisten en disco para que los enlaces cifrados
             // (p. ej. "Marcar alarmas como leídas") y las cookies sobrevivan a reinicios del pool.

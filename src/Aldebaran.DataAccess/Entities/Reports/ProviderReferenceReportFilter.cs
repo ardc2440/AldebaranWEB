@@ -26,5 +26,10 @@ namespace Aldebaran.DataAccess.Entities.Reports
 
         /// <summary>true = una fila por referencia y bodega (con saldos); false = solo referencias.</summary>
         public bool IncludeInventory { get; set; } = true;
+        /// <summary>Opción "Incluir compras a otros proveedores" (No por defecto).</summary>
+        public bool IncludeOtherPurchases { get; set; }
+        /// <summary>Rango opcional sobre la fecha de solicitud de las OC a otros proveedores.</summary>
+        public DateTime? PurchaseFrom { get; set; }
+        public DateTime? PurchaseTo { get; set; }
     }
 }

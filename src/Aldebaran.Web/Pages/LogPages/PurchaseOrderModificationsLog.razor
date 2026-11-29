@@ -1,4 +1,4 @@
-﻿@page "/purchase_order_modify_log"
+@page "/purchase_order_modify_log"
 @attribute [Authorize(Roles = "Administrador,Log de ordenes de compra")]
 @using Aldebaran.Web.Resources.LocalizedControls;
 @using ServiceModel = Aldebaran.Application.Services.Models;
@@ -47,6 +47,18 @@
                         </RadzenDataGridColumn>
                         <RadzenDataGridColumn TItem="ServiceModel.ModifiedPurchaseOrder" Property="ModificationReason.ModificationReasonName" Title="Motivo modificación" Width="90%" />
                         <RadzenDataGridColumn TItem="ServiceModel.ModifiedPurchaseOrder" Property="Employee.FullName" Title="modificado por" Width="50%" />
+                        <RadzenDataGridColumn TItem="ServiceModel.ModifiedPurchaseOrder" Title="Origen" Width="60%" Sortable="false" Filterable="false">
+                            <Template Context="m">
+                                @if (Origins.TryGetValue(m.ModifiedPurchaseOrderId, out var origin))
+                                {
+                                    <RadzenLink Path="@($"proforma-orders/{origin.TemporaryPurchaseOrderId}")" Text="@origin.Text" />
+                                }
+                                else
+                                {
+                                    <span>@Aldebaran.Application.Services.Proformas.ProformaModificationOrigin.ManualText</span>
+                                }
+                            </Template>
+                        </RadzenDataGridColumn>
                     </Columns>
                 </LocalizedDataGrid>
             </RadzenColumn>

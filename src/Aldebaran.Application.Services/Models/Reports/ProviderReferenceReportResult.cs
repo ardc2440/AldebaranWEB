@@ -5,9 +5,10 @@ namespace Aldebaran.Application.Services.Models.Reports
     /// Proveedor -> Línea -> Artículo -> Referencias (-> Bodegas cuando se incluye el inventario),
     /// listo para pantalla, impresión y PDF.
     /// </summary>
-    public sealed record ProviderReferenceReportResult(bool IncludeInventory, IReadOnlyList<ProviderReferenceReportProvider> Providers)
+    public sealed record ProviderReferenceReportResult(bool IncludeInventory, IReadOnlyList<ProviderReferenceReportProvider> Providers, bool IncludeOtherPurchases = false)
     {
-        public static ProviderReferenceReportResult Empty(bool includeInventory) => new(includeInventory, Array.Empty<ProviderReferenceReportProvider>());
+        public static ProviderReferenceReportResult Empty(bool includeInventory, bool includeOtherPurchases = false) =>
+            new(includeInventory, Array.Empty<ProviderReferenceReportProvider>(), includeOtherPurchases);
         public bool HasData => Providers.Count > 0;
     }
 
@@ -34,7 +35,10 @@ namespace Aldebaran.Application.Services.Models.Reports
         string ItemName,
         IReadOnlyList<ProviderReferenceReportReference> References);
 
-    /// <summary>Referencia del proveedor. Cantidades y bodegas solo cuando el reporte incluye inventario.</summary>
+    /// <summary>
+    /// Referencia del proveedor. Cantidades y bodegas solo cuando el reporte incluye inventario;
+    /// compras a otros proveedores solo cuando se activa esa opción.
+    /// </summary>
     public sealed record ProviderReferenceReportReference(
         int ReferenceId,
         string ReferenceCode,
@@ -43,7 +47,15 @@ namespace Aldebaran.Application.Services.Models.Reports
         int ConfirmedAmount,
         int ReservedAmount,
         int AvailableAmount,
-        IReadOnlyList<ProviderReferenceReportWarehouse> Warehouses);
+        IReadOnlyList<ProviderReferenceReportWarehouse> Warehouses,
+        IReadOnlyList<ProviderReferenceOtherPurchase>? OtherPurchases = null)
+    {
+        public IReadOnlyList<ProviderReferenceOtherPurchase> Purchases => OtherPurchases ?? Array.Empty<ProviderReferenceOtherPurchase>();
+        public bool HasOtherPurchases => Purchases.Count > 0;
+
+        /// <summary>Opción A: nombres de los otros proveedores, sin repetir, en orden alfabético ("También comprada a:").</summary>
+        public IReadOnlyList<string> OtherProviders => Purchases.Select(p => p.OtherProviderName).Distinct().OrderBy(n => n).ToList();
+    }
 
     public sealed record ProviderReferenceReportWarehouse(short WarehouseId, string WarehouseName, int Amount);
 }

@@ -190,8 +190,17 @@ namespace Aldebaran.Web.Pages.PurchaseOrderPages
             args.PurchaseOrderNotifications = notifications.ToList();
             await GetPurchaseOrderAlarmsAsync(args);
         }
+        [Inject]
+        protected Aldebaran.Application.Services.Proformas.ITemporaryPurchaseOrderService TemporaryPurchaseOrderService { get; set; }
+
         protected async Task EditPurchaseOrder(MouseEventArgs args, ServiceModel.PurchaseOrder purchaseOrder)
         {
+            if (!await TemporaryPurchaseOrderService.CanModifyPurchaseOrderAsync(purchaseOrder.PurchaseOrderId,
+                    Security.IsInRole("Administrador", Aldebaran.Application.Services.Proformas.ProformaRoles.ModifyFromProforma)))
+            {
+                await DialogService.Alert(Aldebaran.Application.Services.Proformas.ProformaRoles.NotAllowedMessage, "Modificar orden de compra");
+                return;
+            }
             if (!await HasCancellationRequest(purchaseOrder, "Existe una solicitud en estudio para cancelar esta orden de compra. No se puede modificar."))
                 NavigationManager.NavigateTo($"edit-purchase-order/{purchaseOrder.PurchaseOrderId}");
         }
@@ -227,7 +236,7 @@ namespace Aldebaran.Web.Pages.PurchaseOrderPages
                 if (await HasCancellationRequest(purchaseOrder, "Ya existe una solicitud en estudio para cancelar esta orden de compra.")) 
                     return;
 
-                var reasonResult = await DialogService.OpenAsync<CancellationReasonDialog>("Confirmar solicitud de cancelaciÛn", new Dictionary<string, object> { { "DOCUMENT_TYPE_CODE", "O" }, { "TITLE", "Est· seguro que desea solicitar cancelar esta orden de compra?" } });
+                var reasonResult = await DialogService.OpenAsync<CancellationReasonDialog>("Confirmar solicitud de cancelaci√≥n", new Dictionary<string, object> { { "DOCUMENT_TYPE_CODE", "O" }, { "TITLE", "Est√° seguro que desea solicitar cancelar esta orden de compra?" } });
                 if (reasonResult == null) return;
 
                 var reason = (ServiceModel.Reason)reasonResult;
@@ -242,7 +251,7 @@ namespace Aldebaran.Web.Pages.PurchaseOrderPages
                     StatusDocumentTypeId = (await StatusDocumentTypeService.FindByDocumentAndOrderAsync(cancellationDocumentType.DocumentTypeId, 1)).StatusDocumentTypeId
                 }, reason);
 
-                // OJO Esto pasa a hacerlo al momento de aprobarse la solicitud de cancelaciÛn
+                // OJO Esto pasa a hacerlo al momento de aprobarse la solicitud de cancelaci√≥n
                 // await PurchaseOrderService.CancelAsync(purchaseOrder.PurchaseOrderId, reason);
 
                 NotificationService.Notify(new NotificationMessage
@@ -250,7 +259,7 @@ namespace Aldebaran.Web.Pages.PurchaseOrderPages
                     Summary = "Orden de compra",
                     Severity = NotificationSeverity.Success,
                     Duration = 6000,
-                    Detail = $"Solicitud de cancelaciÛn para la orden de compra No. {purchaseOrder.OrderNumber} enviada correctamente."
+                    Detail = $"Solicitud de cancelaci√≥n para la orden de compra No. {purchaseOrder.OrderNumber} enviada correctamente."
                 });
 
                 await PurchaseOrderGrid.Reload();
@@ -356,7 +365,7 @@ namespace Aldebaran.Web.Pages.PurchaseOrderPages
             if (await HasCancellationRequest(data, "Existe una solicitud en estudio para cancelar esta orden de compra. No se pueden eliminar actividades."))
                 return;
 
-            if (await DialogService.Confirm("Est· seguro que desea eliminar esta actividad?", options: new ConfirmOptions { OkButtonText = "Si", CancelButtonText = "No" }, title: "Confirmar eliminaciÛn") == true)
+            if (await DialogService.Confirm("Est√° seguro que desea eliminar esta actividad?", options: new ConfirmOptions { OkButtonText = "Si", CancelButtonText = "No" }, title: "Confirmar eliminaci√≥n") == true)
             {
                 try
                 {
@@ -398,7 +407,7 @@ namespace Aldebaran.Web.Pages.PurchaseOrderPages
             {
                 dialogResult = null;
 
-                if (await DialogService.Confirm("Est· seguro que desea desactivar esta alarma?") == true)
+                if (await DialogService.Confirm("Est√° seguro que desea desactivar esta alarma?") == true)
                 {
                     await AlarmService.DisableAsync(alarm.AlarmId);
 
@@ -443,7 +452,7 @@ namespace Aldebaran.Web.Pages.PurchaseOrderPages
                     return;
 
                 dialogResult = null;
-                var alarmResult = await DialogService.OpenAsync<AlarmDialog>("Crear alarma para pedido", new Dictionary<string, object> { { "Title", "CreaciÛn de alarma" }, { "DocumentTypeId", documentType.DocumentTypeId }, { "DocumentId", PurchaseOrder.PurchaseOrderId } });
+                var alarmResult = await DialogService.OpenAsync<AlarmDialog>("Crear alarma para pedido", new Dictionary<string, object> { { "Title", "Creaci√≥n de alarma" }, { "DocumentTypeId", documentType.DocumentTypeId }, { "DocumentId", PurchaseOrder.PurchaseOrderId } });
 
                 if (alarmResult == null)
                     return;

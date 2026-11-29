@@ -113,7 +113,8 @@ namespace Aldebaran.Web.Pages.ReportPages.Provider_References
         }
 
         /// <summary>
-        /// Exporta a Excel con el caso de uso de exportación (mismo filtro aplicado; con o sin inventario según la opción).
+        /// Exporta a Excel con el caso de uso de exportación (mismo filtro aplicado; con o sin inventario y,
+        /// con la opción de compras a otros proveedores, una fila por OC a otro proveedor).
         /// Se genera en el servidor y se descarga por JS.
         /// </summary>
         protected async Task ExportAsync(RadzenSplitButtonItem args)
@@ -126,9 +127,13 @@ namespace Aldebaran.Web.Pages.ReportPages.Provider_References
                 IsExporting = true;
                 StateHasChanged();
                 var export = await ProviderReferenceReportService.GetExportAsync(Filter.Criteria);
-                var bytes = export.IncludeInventory
-                    ? await FileBytesGeneratorService.GetExcelBytes(export.InventoryReferences.ToList())
-                    : await FileBytesGeneratorService.GetExcelBytes(export.References.ToList());
+                var bytes = (export.IncludeOtherPurchases, export.IncludeInventory) switch
+                {
+                    (true, true) => await FileBytesGeneratorService.GetExcelBytes(export.InventoryOtherPurchaseRows.ToList()),
+                    (true, false) => await FileBytesGeneratorService.GetExcelBytes(export.OtherPurchaseRows.ToList()),
+                    (false, true) => await FileBytesGeneratorService.GetExcelBytes(export.InventoryReferences.ToList()),
+                    _ => await FileBytesGeneratorService.GetExcelBytes(export.References.ToList())
+                };
                 await JSRuntime.InvokeVoidAsync("downloadFile", ExcelFileName, ExcelMimeType, Convert.ToBase64String(bytes));
             }
             catch (Exception ex)

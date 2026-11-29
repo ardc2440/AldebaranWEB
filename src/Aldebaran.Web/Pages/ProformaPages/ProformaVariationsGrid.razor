@@ -1,0 +1,24 @@
+@using Aldebaran.Application.Services.Models.Proformas
+@using Aldebaran.Web.Resources.LocalizedControls
+
+<LocalizedDataGrid TItem="ProformaVariationView" Data="@Variations" AllowPaging="false" Density="Density.Compact">
+    <Columns>
+        <RadzenDataGridColumn TItem="ProformaVariationView" Property="Label" Title="Variación" Width="190px" />
+        <RadzenDataGridColumn TItem="ProformaVariationView" Title="Referencia">
+            <Template Context="v">@(v.ReferenceText ?? "Costos adicionales")</Template>
+        </RadzenDataGridColumn>
+        <RadzenDataGridColumn TItem="ProformaVariationView" Title="Antes" Width="150px" TextAlign="TextAlign.Right">
+            <Template Context="v">@Value(v.PreviousQuantity, v.PreviousValue)</Template>
+        </RadzenDataGridColumn>
+        <RadzenDataGridColumn TItem="ProformaVariationView" Title="Después" Width="150px" TextAlign="TextAlign.Right">
+            <Template Context="v">@Value(v.NewQuantity, v.NewValue)</Template>
+        </RadzenDataGridColumn>
+    </Columns>
+</LocalizedDataGrid>
+
+@code {
+    [Parameter] public IReadOnlyList<ProformaVariationView> Variations { get; set; } = Array.Empty<ProformaVariationView>();
+
+    private static string Value(int? quantity, decimal? value) =>
+        quantity != null && value != null ? $"{quantity:N0} × {value:N4}" : quantity?.ToString("N0") ?? value?.ToString("#,##0.####") ?? "-";
+}

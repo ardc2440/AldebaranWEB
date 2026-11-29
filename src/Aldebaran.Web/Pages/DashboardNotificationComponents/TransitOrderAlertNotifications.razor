@@ -1,0 +1,77 @@
+@using Aldebaran.Application.Services.TransitOrderAlerts
+@using Aldebaran.Web.Resources.LocalizedControls
+@inject Aldebaran.Infraestructure.Common.Utils.ISharedStringLocalizer SharedLocalizer
+
+<RadzenCard class="rz-col-12" Style="max-width: 100%">
+    <NotificationTitle DataUpdate="@GridData_Update" GridTimer="@GridTimer" Title="Órdenes en tránsito afectadas por pedidos anulados" Timers="@Timers" />
+    <RadzenCard Variant="Radzen.Variant.Text" class="px-0">
+        <RadzenRow class="rz-m-1" AlignItems="AlignItems.Center">
+            <RadzenColumn Size="12" SizeMD="9">
+                <RadzenTextBox Placeholder="Buscar pedido, cliente, referencia, OC o proveedor..." style="display: block; width: 100%" @oninput="@Search" />
+            </RadzenColumn>
+            <RadzenColumn Size="12" SizeMD="3" class="text-end">
+                <RadzenButton Icon="assignment_turned_in" Text="Ocultar seleccionadas" ButtonStyle="ButtonStyle.Light" Disabled="@(!selected.Any())" Click="@(() => HideAsync(selected.Select(a => a.TransitOrderAlertId).ToList()))" />
+            </RadzenColumn>
+        </RadzenRow>
+        <RadzenRow class="rz-m-1">
+            <LocalizedDataGrid @ref="grid" TItem="TransitOrderAlertView" Data="@alerts" IsLoading="@GridTimer.IsLoading" AllowPaging="true" PageSize="10" AllowSorting="true" ShowPagingSummary="true"
+                               ExpandMode="DataGridExpandMode.Single" AllowRowSelectOnRowClick="false" SelectionMode="DataGridSelectionMode.Multiple" @bind-Value="@selected" Style="height: 100%">
+                <Columns>
+                    <RadzenDataGridColumn TItem="TransitOrderAlertView" Width="50px" Sortable="false" Filterable="false">
+                        <HeaderTemplate>
+                            <RadzenCheckBox TValue="bool" Value="@(alerts.Any() && selected.Count == alerts.Count)" Change="@(v => selected = v ? alerts.ToList() : new List<TransitOrderAlertView>())" />
+                        </HeaderTemplate>
+                        <Template Context="a">
+                            <RadzenCheckBox TValue="bool" Value="@selected.Contains(a)" Change="@(v => Toggle(a, v))" @onclick:stopPropagation="true" />
+                        </Template>
+                    </RadzenDataGridColumn>
+                    <RadzenDataGridColumn TItem="TransitOrderAlertView" Property="AlertDate" Title="Fecha" Width="130px">
+                        <Template Context="a">@a.AlertDate.ToString(SharedLocalizer["datetime:format"])</Template>
+                    </RadzenDataGridColumn>
+                    <RadzenDataGridColumn TItem="TransitOrderAlertView" Property="AnnulmentTypeText" Title="Acción" Width="150px" />
+                    <RadzenDataGridColumn TItem="TransitOrderAlertView" Property="OrderNumber" Title="Pedido" Width="110px">
+                        <Template Context="a">
+                            <RadzenLink href="javascript:void(0);" @onclick="@(() => OrderDetailAsync(a.CustomerOrderId))" Text="@a.OrderNumber" />
+                        </Template>
+                    </RadzenDataGridColumn>
+                    <RadzenDataGridColumn TItem="TransitOrderAlertView" Property="CustomerName" Title="Cliente" />
+                    <RadzenDataGridColumn TItem="TransitOrderAlertView" Property="OrderEstimatedDeliveryDate" Title="Entrega pactada" Width="120px">
+                        <Template Context="a">@a.OrderEstimatedDeliveryDate.ToString(SharedLocalizer["date:format"])</Template>
+                    </RadzenDataGridColumn>
+                    <RadzenDataGridColumn TItem="TransitOrderAlertView" Property="ReferencesText" Title="Referencias" />
+                    <RadzenDataGridColumn TItem="TransitOrderAlertView" Width="60px" Sortable="false" Filterable="false" TextAlign="TextAlign.Center">
+                        <Template Context="a">
+                            <RadzenButton Icon="assignment_turned_in" ButtonStyle="ButtonStyle.Light" Variant="Variant.Flat" Click="@(() => HideAsync(new[] { a.TransitOrderAlertId }))" @onclick:stopPropagation="true"
+                                          MouseEnter="@(args => TooltipService.Open(args, "Ocultar alarma"))" />
+                        </Template>
+                    </RadzenDataGridColumn>
+                </Columns>
+                <Template Context="a">
+                    <RadzenStack Gap="0.5rem" class="rz-my-4">
+                        @foreach (var r in a.References)
+                        {
+                            <RadzenText TextStyle="TextStyle.Subtitle2" class="rz-mb-0">
+                                @r.ReferenceText · liberado: @r.ReleasedQuantity.ToString("N0") · disponible resultante: @r.ResultingAvailable.ToString("N0")
+                            </RadzenText>
+                            <RadzenDataGrid TItem="TransitOrderAlertPurchaseOrderView" Data="@r.PurchaseOrders" AllowPaging="false" Density="Density.Compact">
+                                <Columns>
+                                    <RadzenDataGridColumn TItem="TransitOrderAlertPurchaseOrderView" Property="OrderNumber" Title="Orden de compra" Width="140px" />
+                                    <RadzenDataGridColumn TItem="TransitOrderAlertPurchaseOrderView" Property="ProviderName" Title="Proveedor" />
+                                    <RadzenDataGridColumn TItem="TransitOrderAlertPurchaseOrderView" Title="Fecha de solicitud" Width="130px">
+                                        <Template Context="p">@p.RequestDate.ToString(SharedLocalizer["date:format"])</Template>
+                                    </RadzenDataGridColumn>
+                                    <RadzenDataGridColumn TItem="TransitOrderAlertPurchaseOrderView" Title="Llegada estimada" Width="130px">
+                                        <Template Context="p">@p.ExpectedReceiptDate.ToString(SharedLocalizer["date:format"])</Template>
+                                    </RadzenDataGridColumn>
+                                    <RadzenDataGridColumn TItem="TransitOrderAlertPurchaseOrderView" Title="Cantidad" Width="110px" TextAlign="TextAlign.Right">
+                                        <Template Context="p">@p.TransitQuantity.ToString("N0")</Template>
+                                    </RadzenDataGridColumn>
+                                </Columns>
+                            </RadzenDataGrid>
+                        }
+                    </RadzenStack>
+                </Template>
+            </LocalizedDataGrid>
+        </RadzenRow>
+    </RadzenCard>
+</RadzenCard>
