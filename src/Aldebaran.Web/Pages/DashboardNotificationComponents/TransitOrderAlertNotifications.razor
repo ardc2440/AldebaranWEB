@@ -28,7 +28,7 @@
                     <RadzenDataGridColumn TItem="TransitOrderAlertView" Property="AlertDate" Title="Fecha" Width="130px">
                         <Template Context="a">@a.AlertDate.ToString(SharedLocalizer["datetime:format"])</Template>
                     </RadzenDataGridColumn>
-                    <RadzenDataGridColumn TItem="TransitOrderAlertView" Property="AnnulmentTypeText" Title="Anulación" Width="150px" />
+                    <RadzenDataGridColumn TItem="TransitOrderAlertView" Property="AnnulmentTypeText" Title="Acción" Width="150px" />
                     <RadzenDataGridColumn TItem="TransitOrderAlertView" Property="OrderNumber" Title="Pedido" Width="110px">
                         <Template Context="a">
                             <RadzenLink href="javascript:void(0);" @onclick="@(() => OrderDetailAsync(a.CustomerOrderId))" Text="@a.OrderNumber" />

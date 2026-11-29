@@ -74,7 +74,7 @@ SELECT v.E, v.D, 1 FROM (VALUES ('TransitOrderAlert', N'Alerta de OC en tránsit
  WHERE NOT EXISTS (SELECT 1 FROM dbo.LOG_TRACK_ENTITY_NAMES x WHERE x.ENTITY_NAME = v.E);
 INSERT INTO dbo.LOG_TRACK_FIELD_NAMES (ENTITY_NAME, FIELD_NAME, DISPLAY_NAME, IS_TECHNICAL)
 SELECT v.E, v.F, v.D, v.T
-  FROM (VALUES ('', 'AnnulmentType', N'Tipo de anulación', 0),
+  FROM (VALUES ('', 'AnnulmentType', N'Acción', 0),
                ('', 'AlertDate', N'Fecha de la alerta', 0),
                ('', 'EmailSentDate', N'Fecha de envío del correo', 0),
                ('', 'ReleasedQuantity', N'Cantidad liberada', 0),

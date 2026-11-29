@@ -27,8 +27,8 @@ namespace Aldebaran.Web.Pages
         protected SecurityService Security { get; set; }
         #endregion
                 
-        /// <summary>Notificación de escritorio (notification_definitions.NAME, script 13) y valor de ?alerta= que abre su pestaña.</summary>
-        public const string TransitOrderAlertNotificationName = "OC en tránsito afectadas por pedidos anulados";
+        /// <summary>Prefijo de las notificaciones de escritorio de la alerta (notification_definitions.NAME, script 13: una por acción) y valor de ?alerta= que abre su pestaña.</summary>
+        public const string TransitOrderAlertNotificationPrefix = "OC en tránsito afectadas por pedidos ";
         public const string TransitOrderAlertQueryValue = "oc-transito";
 
         /// <summary>En .NET 7 SupplyParameterFromQuery solo se aplica junto con [Parameter].</summary>
