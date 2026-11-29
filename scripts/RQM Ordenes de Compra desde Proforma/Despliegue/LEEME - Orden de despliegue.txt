@@ -66,6 +66,16 @@ IMPACTO PARA LOS USUARIOS
 - Reportes > Proveedores > Referencias del proveedor: nueva opcion 'Incluir compras a otros proveedores' (No por
   defecto; sin ella el reporte queda igual) con rango de fechas opcional.
 
+VERIFICACION ANTES DEL DESPLIEGUE
+---------------------------------
+- Guardar el resultado de esta consulta en produccion ANTES de ejecutar los scripts:
+    SELECT 'F', FIELD_NAME FROM dbo.LOG_TRACK_FIELD_NAMES WHERE ENTITY_NAME = ''
+       AND FIELD_NAME IN ('UnitCost','TotalValue','AdditionalCost','ParameterKey','ParameterValue','UpdateDate')
+    UNION ALL SELECT 'E', ENTITY_NAME FROM dbo.LOG_TRACK_ENTITY_NAMES WHERE ENTITY_NAME = 'SystemParameter';
+  Los scripts 02 y 06 solo insertan lo que falta, pero las reversas 02 y 06 borran esos nombres. Si la consulta
+  devuelve filas, quitar esos nombres de las reversas antes de usarlas, para no borrar datos previos al despliegue.
+- Respaldo completo de la base de datos antes de ejecutar los scripts.
+
 VERIFICACION DESPUES DEL DESPLIEGUE
 -----------------------------------
 - Crear una orden con costos: el total al pie coincide con la columna Valor total de la consulta.
