@@ -97,8 +97,11 @@ namespace Aldebaran.Web.Pages.ProformaPages
 
         private async Task LoadShipmentMethodsAsync() =>
             ShipmentMethods = Header.ForwarderAgentId is > 0
-                ? await ShipmentForwarderAgentMethodService.GetByForwarderAgentIdAsync(Header.ForwarderAgentId.Value)
+                ? (await ShipmentForwarderAgentMethodService.GetByForwarderAgentIdAsync(Header.ForwarderAgentId.Value)).ToList()
                 : Array.Empty<ServiceModel.ShipmentForwarderAgentMethod>();
+
+        /// <summary>Agente elegido sin métodos de envío configurados: la lista queda vacía y no se puede aprobar; se le explica al usuario.</summary>
+        protected bool AgentWithoutShipmentMethods => Header.ForwarderAgentId is > 0 && !ShipmentMethods.Any();
 
         protected async Task SaveHeaderAsync()
         {
@@ -114,9 +117,20 @@ namespace Aldebaran.Web.Pages.ProformaPages
         {
             await RunAsync(async () =>
             {
+                await SavePendingHeaderAsync();
                 Problems = await ApprovalService.VerifyAsync(Review.TemporaryPurchaseOrderId);
                 await ReloadAsync();
             });
+        }
+
+        /// <summary>
+        /// Verificar, Aprobar y Aplicar ajuste validan lo guardado en la OC temporal. Lo que el usuario cambió en el encabezado
+        /// (transportadora, método de envío, fechas...) se guarda antes; si no, la verificación no lo ve y la recarga lo borra de la pantalla.
+        /// </summary>
+        private async Task SavePendingHeaderAsync()
+        {
+            if (Review.IsEditable)
+                await ReviewService.UpdateHeaderAsync(Review.TemporaryPurchaseOrderId, Header);
         }
 
         protected async Task ApproveAsync()
@@ -126,6 +140,7 @@ namespace Aldebaran.Web.Pages.ProformaPages
                 return;
             await RunAsync(async () =>
             {
+                await SavePendingHeaderAsync();
                 var problems = await ApprovalService.VerifyAsync(Review.TemporaryPurchaseOrderId);
                 if (problems.Count > 0)
                 {
@@ -145,6 +160,7 @@ namespace Aldebaran.Web.Pages.ProformaPages
         {
             await RunAsync(async () =>
             {
+                await SavePendingHeaderAsync();
                 var problems = await ApprovalService.VerifyAsync(Review.TemporaryPurchaseOrderId);
                 if (problems.Count > 0)
                 {
@@ -204,7 +220,7 @@ namespace Aldebaran.Web.Pages.ProformaPages
                 { nameof(ProformaLineDialog.Line), line }
             }, new DialogOptions { Width = "760px" });
             if (saved is true)
-                await ReloadAsync(line.DetailId);
+                await ReloadAsync(line.DetailId, keepHeaderEdits: true);
         }
 
         protected async Task AddLineAsync()
@@ -215,7 +231,7 @@ namespace Aldebaran.Web.Pages.ProformaPages
                 { nameof(ProformaLineDialog.ProviderId), Header.ProviderId }
             }, new DialogOptions { Width = "760px" });
             if (saved is true)
-                await ReloadAsync();
+                await ReloadAsync(keepHeaderEdits: true);
         }
 
         protected void SelectLine(ProformaReviewLine line)
@@ -240,11 +256,16 @@ namespace Aldebaran.Web.Pages.ProformaPages
                 args.Attributes.Add("style", "opacity: 0.55");
         }
 
-        private async Task ReloadAsync(int? selectDetailId = null)
+        /// <param name="keepHeaderEdits">
+        /// true al recargar por cambios en las líneas: conserva lo que el usuario lleva digitado en el encabezado y aún no guardó
+        /// (si no, la recarga lo borraría de la pantalla).
+        /// </param>
+        private async Task ReloadAsync(int? selectDetailId = null, bool keepHeaderEdits = false)
         {
             Review = await ReviewService.GetAsync(Review.TemporaryPurchaseOrderId);
             Variations = Review.IsAdjustment ? await ApprovalService.GetVariationsAsync(Review.TemporaryPurchaseOrderId) : Array.Empty<ProformaVariationView>();
-            Header = Copy(Review.Header);
+            if (!keepHeaderEdits)
+                Header = Copy(Review.Header);
             SelectLine(Review.Lines.FirstOrDefault(l => l.DetailId == selectDetailId));
         }
 

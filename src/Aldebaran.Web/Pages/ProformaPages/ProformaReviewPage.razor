@@ -113,6 +113,10 @@
                             <RadzenDropDown Data="@ShipmentMethods" TextProperty="ShipmentMethod.ShipmentMethodName" ValueProperty="ShipmentForwarderAgentMethodId" AllowClear="true"
                                             @bind-Value="@Header.ShipmentForwarderAgentMethodId" Disabled="@(!Review.IsEditable)" style="width: 100%" />
                         </RadzenFormField>
+                        @if (AgentWithoutShipmentMethods)
+                        {
+                            <RadzenText TextStyle="TextStyle.Caption" style="color: var(--rz-danger)">El agente no tiene métodos de envío configurados. Configúrelos en Administración o elija otro agente.</RadzenText>
+                        }
                     </RadzenColumn>
                     <RadzenColumn Size="6" SizeMD="2">
                         <RadzenFormField Text="Número de importación" Variant="Variant.Text" Style="width: 100%">
@@ -234,9 +238,9 @@
                         <RadzenDataGridColumn TItem="ProformaReviewLine" Title="Alerta" Width="280px">
                             <Template Context="l"><span style="white-space: normal">@l.Note</span></Template>
                         </RadzenDataGridColumn>
-                        <RadzenDataGridColumn TItem="ProformaReviewLine" Width="60px" Sortable="false" Filterable="false" Visible="@Review.IsEditable">
+                        <RadzenDataGridColumn TItem="ProformaReviewLine" Width="60px" Sortable="false" Filterable="false" Visible="@Review.IsEditable" Frozen="true" FrozenPosition="FrozenColumnPosition.Right">
                             <Template Context="l">
-                                <RadzenButton Icon="edit" ButtonStyle="ButtonStyle.Light" Size="ButtonSize.Small" Click="@(() => EditLineAsync(l))" @onclick:stopPropagation="true" />
+                                <RadzenButton Icon="edit" ButtonStyle="ButtonStyle.Light" Size="ButtonSize.Small" title="Editar línea" Click="@(() => EditLineAsync(l))" @onclick:stopPropagation="true" />
                             </Template>
                         </RadzenDataGridColumn>
                     </Columns>
