@@ -54,15 +54,21 @@ namespace Aldebaran.Web.Pages.ProformaPages
 
         protected void OnReferenceChanged(object _)
         {
-            Learn = Line != null && Line.ReferenceId == null && Edit.ReferenceId != null;
-            Term = Learn ? GuessTerm(Line.ReadReference, Line.ReadCode) : null;
+            // Solo se propone (y marca) cuando el texto leído es corto, p. ej. "GREEN": con descripciones largas la palabra
+            // propuesta puede no ser el color ("for" en "straw ... for the grey pouch") y ensuciaría el diccionario.
+            Term = Line != null && Line.ReferenceId == null && Edit.ReferenceId != null ? GuessTerm(Line.ReadReference, Line.ReadCode) : null;
+            Learn = !string.IsNullOrWhiteSpace(Term);
         }
 
-        /// <summary>Propone como término la primera palabra del texto leído sin código ni cifras (el usuario lo ajusta).</summary>
+        /// <summary>
+        /// Propone como término el texto leído sin código ni cifras cuando es corto (hasta 3 palabras, p. ej. "light gray");
+        /// con una descripción larga no propone nada y el usuario escribe el término.
+        /// </summary>
         private static string GuessTerm(string readReference, string readCode)
         {
-            var words = (readReference ?? string.Empty).Split(' ', StringSplitOptions.RemoveEmptyEntries)
-                .Where(w => w.All(char.IsLetter) && !string.Equals(w, readCode, StringComparison.OrdinalIgnoreCase)).Take(1);
+            var candidates = (readReference ?? string.Empty).Split(' ', StringSplitOptions.RemoveEmptyEntries)
+                .Where(w => w.All(char.IsLetter) && !string.Equals(w, readCode, StringComparison.OrdinalIgnoreCase)).ToList();
+            var words = candidates.Count is > 0 and <= 3 ? candidates : new List<string>();
             var term = string.Join(" ", words).ToLowerInvariant();
             return term.Length > 50 ? term[..50] : term;
         }

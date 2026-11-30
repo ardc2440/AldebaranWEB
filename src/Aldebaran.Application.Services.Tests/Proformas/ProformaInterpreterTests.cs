@@ -12,7 +12,7 @@ namespace Aldebaran.Application.Services.Tests.Proformas
         {
             new(26, "BEST KEYCHAIN MANUFACTORY LIMITED"), new(30, "BND LTD / BRAND NEW DAYS"), new(129, "HANGZHOU PROSTAR ENTERPRISES LTD."),
             new(232, "NINGBO GECEN PROMOTION & GIFT CO., LTD"), new(249, "NINGBO SILVER IMPORT AND EXPORT CO., LTDA"), new(253, "NINGBO UNIVERSAL"),
-            new(254, "NINGBO UNIVERSAL DRAGON IMP & EXP CORP."), new(423, "ZHONGSHAN FOODSTUFFS IMP. & EXP. CO. LTD.")
+            new(254, "NINGBO UNIVERSAL DRAGON IMP & EXP CORP."), new(252, "NINGBO TOPWAY STATIONERY & PROMOTION"), new(423, "ZHONGSHAN FOODSTUFFS IMP. & EXP. CO. LTD.")
         };
 
         private static readonly HashSet<string> Terms = new(new[] { "black", "white", "blue", "red", "green", "grey", "gray", "silver", "light gray", "negro", "azul", "verde", "gris", "rojo" });
@@ -27,6 +27,20 @@ namespace Aldebaran.Application.Services.Tests.Proformas
 
         private static ProformaReadLine Line(ProformaReading reading, string code, int occurrence = 0) =>
             reading.Lines.Where(l => l.Code == code).ElementAt(occurrence);
+
+        [Fact]
+        public void Pdf_CodigoEnFilaAparteDeLasCifras_SeAsignaALaLinea()
+        {
+            // 26TW-413 (Ningbo Topway): "HO-361" va solo en su fila y la cantidad y el precio seis filas más abajo.
+            var r = Interpret("26TW-413.pdf");
+            Assert.Equal(252, r.ProviderId);
+            Assert.Equal("26TW-413", r.ProformaNumber);
+            var line = Assert.Single(r.Lines);
+            Assert.Equal("HO-361", line.Code);
+            Assert.Equal(3000m, line.Quantity);
+            Assert.Equal(0.75m, line.UnitCost);
+            Assert.Contains("grey", line.ReferenceText);
+        }
 
         [Fact]
         public void Excel97_EncabezadoYLineas()

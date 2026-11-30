@@ -28,8 +28,15 @@ namespace Aldebaran.Application.Services.Proformas
             return reading;
         }
 
+        /// <summary>
+        /// Filas que puede haber entre el código (Item No) y la fila de cantidad y precio cuando el código va solo en su celda
+        /// y la descripción ocupa varias filas (p. ej. proforma 26TW-413 de Ningbo Topway).
+        /// </summary>
+        internal const int MaxRowsFromCodeToValues = 8;
+
         private static IEnumerable<ProformaReadLine> ReadLines(IReadOnlyList<IReadOnlyList<string>> rows, Func<string, bool> isKnownTerm)
         {
+            (int Row, System.Text.RegularExpressions.Match Code)? pendingCode = null; // código leído sin cifras, a la espera de su fila de valores
             for (var r = 0; r < rows.Count; r++)
             {
                 var firstRow = r;
@@ -52,7 +59,19 @@ namespace Aldebaran.Application.Services.Proformas
                     }
                 }
                 if (values == null)
+                {
+                    if (code.Success)
+                        pendingCode = (r, code); // el código puede ir solo y las cifras unas filas más abajo
                     continue; // no es línea de producto ni de cargo
+                }
+
+                // Cifras sin código: se usa el código pendiente si está a pocas filas (descripción en varias filas entre ambos).
+                if (!code.Success && pendingCode != null && r - pendingCode.Value.Row <= MaxRowsFromCodeToValues)
+                {
+                    code = pendingCode.Value.Code;
+                    firstRow = pendingCode.Value.Row;
+                }
+                pendingCode = null;
 
                 var referenceText = ReferenceText(cells);
                 var itemCode = code.Success ? code.Groups[1].Value.ToUpperInvariant() : null;
