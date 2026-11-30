@@ -11,6 +11,15 @@ namespace Aldebaran.Application.Services.Proformas
         Task UpdateHeaderAsync(int temporaryPurchaseOrderId, ProformaReviewHeader header, CancellationToken ct = default);
         Task<ProformaReviewLine> UpdateLineAsync(int temporaryPurchaseOrderId, int detailId, ProformaLineEdit edit, CancellationToken ct = default);
         Task<ProformaReviewLine> AddLineAsync(int temporaryPurchaseOrderId, ProformaLineEdit edit, CancellationToken ct = default);
+
+        /// <summary>
+        /// Ajuste de una OC manual: retira de la OC una referencia que no trae la proforma (se agrega como línea excluida con
+        /// la cantidad, bodega y costo de la OC, para que quede la decisión y su historia).
+        /// </summary>
+        Task RemovePurchaseOrderReferenceAsync(int temporaryPurchaseOrderId, int referenceId, CancellationToken ct = default);
+
+        /// <summary>Ajuste de una OC manual: deshace el retiro (la referencia se conserva en la OC sin cambios).</summary>
+        Task KeepPurchaseOrderReferenceAsync(int temporaryPurchaseOrderId, int referenceId, CancellationToken ct = default);
         /// <summary>Guarda en el diccionario que el término de la proforma corresponde al nombre de la referencia.</summary>
         /// <summary>Historial (Track) de la OC temporal y sus líneas.</summary>
         Task<IReadOnlyList<Models.TrackLogs.TrackEntry>> GetHistoryAsync(int temporaryPurchaseOrderId, CancellationToken ct = default);

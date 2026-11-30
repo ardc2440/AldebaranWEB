@@ -76,11 +76,16 @@ namespace Aldebaran.Application.Services.Proformas
             var order = await _repository.FindAsync(temporaryPurchaseOrderId, ct) ?? throw new ArgumentException("La orden de compra temporal no existe.");
             if (order.AdjustsPurchaseOrderId == null)
                 return Array.Empty<ProformaVariationView>();
-            var variations = order.Status == TemporaryPurchaseOrderStatusText.Pending
-                ? (await CompareAsync(order, ct)).Variations
-                : (await _repository.GetVariationsAsync(temporaryPurchaseOrderId, ct))
-                    .Select(v => new ProformaVariation((ProformaVariationType)v.VariationType[0], v.ReferenceId, v.PreviousQuantity, v.NewQuantity, v.PreviousValue, v.NewValue)).ToList();
-            return await ToViewsAsync(variations, ct);
+            if (order.Status != TemporaryPurchaseOrderStatusText.Pending)
+                return await ToViewsAsync((await _repository.GetVariationsAsync(temporaryPurchaseOrderId, ct))
+                    .Select(v => new ProformaVariation((ProformaVariationType)v.VariationType[0], v.ReferenceId, v.PreviousQuantity, v.NewQuantity, v.PreviousValue, v.NewValue)).ToList(), ct);
+            var comparison = await CompareAsync(order, ct);
+            // OC manual: conservar o retirar las referencias que no trae la proforma. Se puede volver a conservar una referencia
+            // retirada desde aquí cuando la retiró el usuario (línea excluida agregada por él).
+            var userRemoved = order.Details.Where(d => d.LineStatus == "X" && d.IsAddedByUser && d.ReferenceId != null).Select(d => d.ReferenceId!.Value).ToHashSet();
+            return await ToViewsAsync(comparison.Variations, ct, v => (
+                comparison.IsManual && v.Type == ProformaVariationType.Kept,
+                comparison.IsManual && v.Type == ProformaVariationType.Removed && v.ReferenceId != null && userRemoved.Contains(v.ReferenceId.Value)));
         }
 
         public async Task<ProformaAdjustmentPlan> PrepareAdjustmentAsync(int temporaryPurchaseOrderId, CancellationToken ct = default)
@@ -90,7 +95,8 @@ namespace Aldebaran.Application.Services.Proformas
                 throw new ArgumentException("Esta orden de compra temporal no es un ajuste.");
             if (problems.Count > 0)
                 throw new ArgumentException("No se puede aplicar el ajuste: " + string.Join(" ", problems));
-            var (purchaseOrder, currentDetails, variations) = await CompareAsync(order, ct, lines);
+            var (purchaseOrder, currentDetails, allVariations, _) = await CompareAsync(order, ct, lines);
+            var variations = ProformaAdjustmentComparer.Changes(allVariations);
             if (purchaseOrder.StatusDocumentType?.StatusOrder != ProformaAdjustmentRules.PendingStatusOrder)
                 throw new ArgumentException($"La orden de compra {purchaseOrder.OrderNumber} ya no está en tránsito (estado {purchaseOrder.StatusDocumentType?.StatusDocumentTypeName}): no admite ajuste.");
             if (variations.Count == 0)
@@ -107,7 +113,15 @@ namespace Aldebaran.Application.Services.Proformas
                 RequestedQuantity = l.Quantity!.Value,
                 UnitCost = l.UnitCost!.Value
             }).ToList();
-            return new ProformaAdjustmentPlan { PurchaseOrder = purchaseOrder, Variations = variations };
+            // OC manual: las referencias que no trae la proforma y se conservan siguen en la OC tal como están.
+            var kept = allVariations.Where(v => v.Type == ProformaVariationType.Kept && v.ReferenceId != null).Select(v => v.ReferenceId!.Value).ToHashSet();
+            foreach (var detail in currentDetails.Where(d => kept.Contains(d.ReferenceId)))
+                purchaseOrder.PurchaseOrderDetails.Add(new ServiceModel.PurchaseOrderDetail
+                {
+                    PurchaseOrderDetailId = detail.PurchaseOrderDetailId, PurchaseOrderId = purchaseOrder.PurchaseOrderId, ReferenceId = detail.ReferenceId,
+                    WarehouseId = detail.WarehouseId, RequestedQuantity = detail.RequestedQuantity, UnitCost = detail.UnitCost
+                });
+            return new ProformaAdjustmentPlan { PurchaseOrder = purchaseOrder, Variations = allVariations };
         }
 
         public async Task<int> ApplyAdjustmentAsync(int temporaryPurchaseOrderId, ProformaAdjustmentPlan plan, ServiceModel.Reason reason,
@@ -139,7 +153,7 @@ namespace Aldebaran.Application.Services.Proformas
         }
 
         /// <summary>OC actual y sus líneas frente a las líneas identificadas de la versión de ajuste.</summary>
-        private async Task<(ServiceModel.PurchaseOrder PurchaseOrder, IReadOnlyList<ServiceModel.PurchaseOrderDetail> Details, IReadOnlyList<ProformaVariation> Variations)> CompareAsync(
+        private async Task<(ServiceModel.PurchaseOrder PurchaseOrder, IReadOnlyList<ServiceModel.PurchaseOrderDetail> Details, IReadOnlyList<ProformaVariation> Variations, bool IsManual)> CompareAsync(
             TemporaryPurchaseOrder order, CancellationToken ct, IReadOnlyList<ProformaApprovalLine>? lines = null)
         {
             var purchaseOrder = await _purchaseOrderService.FindAsync(order.AdjustsPurchaseOrderId!.Value, ct)
@@ -149,14 +163,17 @@ namespace Aldebaran.Application.Services.Proformas
                 ? lines.Where(l => l.Status == ProformaLineStatus.Identified).Select(l => new ProformaComparableLine(l.ReferenceId!.Value, l.Quantity!.Value, l.UnitCost!.Value))
                 : order.Details.Where(d => d.LineStatus == "I" && d.ReferenceId != null && d.RequestedQuantity != null && d.UnitCost != null)
                                .Select(d => new ProformaComparableLine(d.ReferenceId!.Value, d.RequestedQuantity!.Value, d.UnitCost!.Value));
+            var manual = ProformaAdjustmentRules.IsManualPurchaseOrder(await _repository.GetPurchaseOrderVersionsAsync(purchaseOrder.PurchaseOrderId, ct), purchaseOrder.PurchaseOrderId);
+            var removed = ProformaAdjustmentRules.RemovedReferenceIds(order.Details.Select(d => (d.ReferenceId, d.LineStatus)));
             var variations = ProformaAdjustmentComparer.Compare(
                 details.Select(d => new ProformaComparableLine(d.ReferenceId, d.RequestedQuantity, d.UnitCost)).ToList(),
                 proformaLines.GroupBy(l => l.ReferenceId).Select(g => g.First()).ToList(),
-                purchaseOrder.AdditionalCost, order.AdditionalCost);
-            return (purchaseOrder, details, variations);
+                purchaseOrder.AdditionalCost, order.AdditionalCost, manual, removed);
+            return (purchaseOrder, details, variations, manual);
         }
 
-        private async Task<IReadOnlyList<ProformaVariationView>> ToViewsAsync(IReadOnlyList<ProformaVariation> variations, CancellationToken ct)
+        private async Task<IReadOnlyList<ProformaVariationView>> ToViewsAsync(IReadOnlyList<ProformaVariation> variations, CancellationToken ct,
+            Func<ProformaVariation, (bool CanRemove, bool CanKeep)>? actions = null)
         {
             var texts = new Dictionary<int, string>();
             foreach (var id in variations.Where(v => v.ReferenceId != null).Select(v => v.ReferenceId!.Value).Distinct())
@@ -164,8 +181,12 @@ namespace Aldebaran.Application.Services.Proformas
                 var reference = await _catalogRepository.FindReferenceAsync(id, ct);
                 texts[id] = reference == null ? $"Referencia {id}" : $"[{reference.Item.InternalReference}] {reference.Item.ItemName} - {reference.ReferenceName}";
             }
-            return variations.Select(v => new ProformaVariationView(v.Type, v.Label, v.ReferenceId == null ? null : texts[v.ReferenceId.Value],
-                v.PreviousQuantity, v.NewQuantity, v.PreviousValue, v.NewValue)).ToList();
+            return variations.Select(v =>
+            {
+                var (canRemove, canKeep) = actions?.Invoke(v) ?? (false, false);
+                return new ProformaVariationView(v.Type, v.Label, v.ReferenceId == null ? null : texts[v.ReferenceId.Value],
+                    v.PreviousQuantity, v.NewQuantity, v.PreviousValue, v.NewValue, v.ReferenceId, canRemove, canKeep);
+            }).ToList();
         }
 
         public async Task DiscardAsync(int temporaryPurchaseOrderId, int employeeId, string reason, CancellationToken ct = default)

@@ -11,13 +11,31 @@
             <Template Context="v">@Value(v.PreviousQuantity, v.PreviousValue)</Template>
         </RadzenDataGridColumn>
         <RadzenDataGridColumn TItem="ProformaVariationView" Title="Después" Width="150px" TextAlign="TextAlign.Right">
-            <Template Context="v">@Value(v.NewQuantity, v.NewValue)</Template>
+            <Template Context="v">@(v.Type == Aldebaran.Application.Services.Proformas.ProformaVariationType.Kept ? Value(v.PreviousQuantity, v.PreviousValue) : Value(v.NewQuantity, v.NewValue))</Template>
+        </RadzenDataGridColumn>
+        <RadzenDataGridColumn TItem="ProformaVariationView" Title="Decisión" Width="190px" Visible="@Editable" Sortable="false" Frozen="true" FrozenPosition="FrozenColumnPosition.Right">
+            <Template Context="v">
+                @if (v.CanRemove)
+                {
+                    <RadzenButton Icon="remove_circle_outline" Text="Eliminar de la OC" ButtonStyle="ButtonStyle.Danger" Variant="Variant.Outlined" Size="ButtonSize.ExtraSmall"
+                                  title="Retirar esta referencia de la orden de compra al aplicar el ajuste" Click="@(() => OnRemove.InvokeAsync(v.ReferenceId!.Value))" />
+                }
+                else if (v.CanKeep)
+                {
+                    <RadzenButton Icon="undo" Text="Mantener en la OC" ButtonStyle="ButtonStyle.Light" Size="ButtonSize.ExtraSmall"
+                                  title="Conservar esta referencia en la orden de compra sin cambios" Click="@(() => OnKeep.InvokeAsync(v.ReferenceId!.Value))" />
+                }
+            </Template>
         </RadzenDataGridColumn>
     </Columns>
 </LocalizedDataGrid>
 
 @code {
     [Parameter] public IReadOnlyList<ProformaVariationView> Variations { get; set; } = Array.Empty<ProformaVariationView>();
+    /// <summary>Muestra la columna Decisión (OC temporal pendiente): conservar o retirar las referencias de la OC manual que no trae la proforma.</summary>
+    [Parameter] public bool Editable { get; set; }
+    [Parameter] public EventCallback<int> OnRemove { get; set; }
+    [Parameter] public EventCallback<int> OnKeep { get; set; }
 
     private static string Value(int? quantity, decimal? value) =>
         quantity != null && value != null ? $"{quantity:N0} × {value:N4}" : quantity?.ToString("N0") ?? value?.ToString("#,##0.####") ?? "-";

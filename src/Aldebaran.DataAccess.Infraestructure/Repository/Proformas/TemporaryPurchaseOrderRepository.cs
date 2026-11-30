@@ -64,6 +64,20 @@ namespace Aldebaran.DataAccess.Infraestructure.Repository.Proformas
             }, ct);
         }
 
+        public async Task DeleteLineAsync(int temporaryPurchaseOrderId, int temporaryPurchaseOrderDetailId, decimal totalValue, CancellationToken ct = default)
+        {
+            await ExecuteCommandAsync(async dbContext =>
+            {
+                var order = await dbContext.TemporaryPurchaseOrders.FirstOrDefaultAsync(o => o.TemporaryPurchaseOrderId == temporaryPurchaseOrderId, ct)
+                            ?? throw new KeyNotFoundException($"La orden de compra temporal {temporaryPurchaseOrderId} no existe.");
+                var line = await dbContext.TemporaryPurchaseOrderDetails.FirstOrDefaultAsync(d => d.TemporaryPurchaseOrderDetailId == temporaryPurchaseOrderDetailId && d.TemporaryPurchaseOrderId == temporaryPurchaseOrderId, ct)
+                           ?? throw new KeyNotFoundException("La línea no existe.");
+                dbContext.TemporaryPurchaseOrderDetails.Remove(line);
+                order.TotalValue = totalValue;
+                await dbContext.SaveChangesAsync(ct);
+            }, ct);
+        }
+
         public async Task SaveLineAsync(TemporaryPurchaseOrderDetail line, decimal totalValue, CancellationToken ct = default)
         {
             await ExecuteCommandAsync(async dbContext =>

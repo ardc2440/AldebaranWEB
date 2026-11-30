@@ -12,9 +12,12 @@ namespace Aldebaran.Application.Services.Proformas
         private readonly IProformaFileStorage _storage;
         private readonly IProformaDocumentReader _reader;
 
+        private readonly IPurchaseOrderDetailService _purchaseOrderDetailService;
+
         public ProformaReviewService(ITemporaryPurchaseOrderRepository repository, IProformaCatalogRepository catalogRepository,
-                                     IProformaFileStorage storage, IProformaDocumentReader reader)
+                                     IProformaFileStorage storage, IProformaDocumentReader reader, IPurchaseOrderDetailService purchaseOrderDetailService)
         {
+            _purchaseOrderDetailService = purchaseOrderDetailService ?? throw new ArgumentNullException(nameof(purchaseOrderDetailService));
             _repository = repository ?? throw new ArgumentNullException(nameof(repository));
             _catalogRepository = catalogRepository ?? throw new ArgumentNullException(nameof(catalogRepository));
             _storage = storage ?? throw new ArgumentNullException(nameof(storage));
@@ -119,6 +122,37 @@ namespace Aldebaran.Application.Services.Proformas
             await ApplyAsync(detail, edit, order.ProviderId, ct);
             order.Details.Add(detail);
             return await SaveAsync(order, detail, ct);
+        }
+
+        public async Task RemovePurchaseOrderReferenceAsync(int temporaryPurchaseOrderId, int referenceId, CancellationToken ct = default)
+        {
+            var order = await FindEditableAsync(temporaryPurchaseOrderId, ct);
+            if (order.AdjustsPurchaseOrderId == null)
+                throw new ArgumentException("Esta orden de compra temporal no es un ajuste de una orden de compra.");
+            if (order.Details.Any(d => d.ReferenceId == referenceId && d.LineStatus != "X"))
+                throw new ArgumentException("La referencia viene en la proforma: para retirarla edite su línea y márquela como excluida.");
+            if (order.Details.Any(d => d.ReferenceId == referenceId && d.LineStatus == "X"))
+                return; // ya está retirada
+            var current = (await _purchaseOrderDetailService.GetByPurchaseOrderIdAsync(order.AdjustsPurchaseOrderId.Value, ct)).FirstOrDefault(d => d.ReferenceId == referenceId)
+                          ?? throw new ArgumentException("La referencia no está en la orden de compra.");
+            await AddLineAsync(temporaryPurchaseOrderId, new ProformaLineEdit
+            {
+                ReferenceId = referenceId, WarehouseId = current.WarehouseId, Quantity = current.RequestedQuantity, UnitCost = current.UnitCost, Excluded = true
+            }, ct);
+        }
+
+        public async Task KeepPurchaseOrderReferenceAsync(int temporaryPurchaseOrderId, int referenceId, CancellationToken ct = default)
+        {
+            var order = await FindEditableAsync(temporaryPurchaseOrderId, ct);
+            var removals = order.Details.Where(d => d.ReferenceId == referenceId && d.LineStatus == "X" && d.IsAddedByUser).ToList();
+            if (removals.Count == 0)
+                throw new ArgumentException("La referencia no fue retirada desde las variaciones: si es una línea de la proforma, edítela y quite la exclusión.");
+            foreach (var line in removals)
+            {
+                order.Details.Remove(line);
+                var total = ProformaReviewRules.TotalValue(order.Details.Select(d => (d.LineStatus, d.RequestedQuantity, d.UnitCost)), order.AdditionalCost);
+                await _repository.DeleteLineAsync(temporaryPurchaseOrderId, line.TemporaryPurchaseOrderDetailId, total, ct);
+            }
         }
 
         public async Task<IReadOnlyList<Models.TrackLogs.TrackEntry>> GetHistoryAsync(int temporaryPurchaseOrderId, CancellationToken ct = default) =>

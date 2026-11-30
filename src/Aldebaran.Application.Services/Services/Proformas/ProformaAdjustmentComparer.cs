@@ -12,7 +12,9 @@ namespace Aldebaran.Application.Services.Proformas
         /// <summary>C: cambia el costo unitario.</summary>
         UnitCost = 'C',
         /// <summary>X: cambian los costos adicionales.</summary>
-        AdditionalCost = 'X'
+        AdditionalCost = 'X',
+        /// <summary>K: referencia de una OC manual que no trae la proforma y se conserva sin cambios (informativa, no cambia la OC).</summary>
+        Kept = 'K'
     }
 
     /// <summary>Línea a comparar (de la OC o de la proforma): referencia, cantidad y costo unitario.</summary>
@@ -27,6 +29,7 @@ namespace Aldebaran.Application.Services.Proformas
             ProformaVariationType.Removed => "Referencia retirada",
             ProformaVariationType.Quantity => "Cambio de cantidad",
             ProformaVariationType.UnitCost => "Cambio de costo unitario",
+            ProformaVariationType.Kept => "No viene en la proforma: se conserva",
             _ => "Cambio de costos adicionales"
         };
     }
@@ -37,8 +40,13 @@ namespace Aldebaran.Application.Services.Proformas
     /// </summary>
     public static class ProformaAdjustmentComparer
     {
+        /// <param name="keepMissing">
+        /// OC creada a mano: las referencias de la OC que no trae la proforma se conservan (variación informativa K) salvo que el
+        /// usuario decida retirarlas (<paramref name="removedReferenceIds"/>). En una OC creada desde la proforma se retiran.
+        /// </param>
         public static IReadOnlyList<ProformaVariation> Compare(IReadOnlyList<ProformaComparableLine> purchaseOrder, IReadOnlyList<ProformaComparableLine> proforma,
-                                                               decimal previousAdditionalCost, decimal newAdditionalCost)
+                                                               decimal previousAdditionalCost, decimal newAdditionalCost,
+                                                               bool keepMissing = false, IReadOnlyCollection<int>? removedReferenceIds = null)
         {
             ArgumentNullException.ThrowIfNull(purchaseOrder);
             ArgumentNullException.ThrowIfNull(proforma);
@@ -49,7 +57,10 @@ namespace Aldebaran.Application.Services.Proformas
             foreach (var line in proforma.Where(l => !before.ContainsKey(l.ReferenceId)))
                 result.Add(new ProformaVariation(ProformaVariationType.Added, line.ReferenceId, null, line.Quantity, null, line.UnitCost));
             foreach (var line in purchaseOrder.Where(l => !after.ContainsKey(l.ReferenceId)))
-                result.Add(new ProformaVariation(ProformaVariationType.Removed, line.ReferenceId, line.Quantity, null, line.UnitCost, null));
+            {
+                var kept = keepMissing && removedReferenceIds?.Contains(line.ReferenceId) != true;
+                result.Add(new ProformaVariation(kept ? ProformaVariationType.Kept : ProformaVariationType.Removed, line.ReferenceId, line.Quantity, null, line.UnitCost, null));
+            }
             foreach (var line in proforma.Where(l => before.ContainsKey(l.ReferenceId)))
             {
                 var old = before[line.ReferenceId];
@@ -62,5 +73,9 @@ namespace Aldebaran.Application.Services.Proformas
                 result.Add(new ProformaVariation(ProformaVariationType.AdditionalCost, null, null, null, previousAdditionalCost, newAdditionalCost));
             return result;
         }
+
+        /// <summary>Variaciones que cambian la OC (sin las informativas de referencias que se conservan).</summary>
+        public static IReadOnlyList<ProformaVariation> Changes(IEnumerable<ProformaVariation> variations) =>
+            variations.Where(v => v.Type != ProformaVariationType.Kept).ToList();
     }
 }

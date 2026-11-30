@@ -23,7 +23,19 @@ namespace Aldebaran.Application.Services.Proformas
         /// Con líneas por revisar no se decide aún, porque al corregirlas pueden aparecer variaciones.
         /// </summary>
         public static bool HasNothingToAdjust(IReadOnlyCollection<ProformaVariation> variations, IEnumerable<string> lineStatuses) =>
-            variations.Count == 0 && lineStatuses.All(s => s == "I" || s == "X");
+            ProformaAdjustmentComparer.Changes(variations).Count == 0 && lineStatuses.All(s => s == "I" || s == "X");
+
+        /// <summary>La OC se creó a mano: no tiene una carga inicial de proforma aprobada que la haya creado.</summary>
+        public static bool IsManualPurchaseOrder(IEnumerable<ProformaVersionRow> purchaseOrderVersions, int purchaseOrderId) =>
+            !purchaseOrderVersions.Any(v => v.Status == "A" && v.AdjustsPurchaseOrderId == null && v.PurchaseOrderId == purchaseOrderId);
+
+        /// <summary>Referencias que el usuario decidió retirar de la OC: tienen solo líneas excluidas (ninguna identificada).</summary>
+        public static IReadOnlyCollection<int> RemovedReferenceIds(IEnumerable<(int? ReferenceId, string LineStatus)> lines)
+        {
+            var list = lines.Where(l => l.ReferenceId != null).ToList();
+            var identified = list.Where(l => l.LineStatus == "I").Select(l => l.ReferenceId!.Value).ToHashSet();
+            return list.Where(l => l.LineStatus == "X" && !identified.Contains(l.ReferenceId!.Value)).Select(l => l.ReferenceId!.Value).Distinct().ToList();
+        }
 
         public const int CancelledStatusOrder = 3;
 

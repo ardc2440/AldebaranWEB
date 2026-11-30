@@ -92,9 +92,10 @@ namespace Aldebaran.Application.Services.Proformas
             var proformaLines = order.Details.Where(d => d.LineStatus == "I" && d.ReferenceId != null && d.RequestedQuantity != null && d.UnitCost != null)
                 .Select(d => new ProformaComparableLine(d.ReferenceId!.Value, d.RequestedQuantity!.Value, d.UnitCost!.Value))
                 .GroupBy(l => l.ReferenceId).Select(g => g.First()).ToList();
+            var manual = ProformaAdjustmentRules.IsManualPurchaseOrder(await _temporaryRepository.GetPurchaseOrderVersionsAsync(purchaseOrder.PurchaseOrderId, ct), purchaseOrder.PurchaseOrderId);
             var variations = ProformaAdjustmentComparer.Compare(
                 details.Select(d => new ProformaComparableLine(d.ReferenceId, d.RequestedQuantity, d.UnitCost)).ToList(), proformaLines,
-                purchaseOrder.AdditionalCost, order.AdditionalCost);
+                purchaseOrder.AdditionalCost, order.AdditionalCost, manual);
             return ProformaAdjustmentRules.HasNothingToAdjust(variations, order.Details.Select(d => d.LineStatus));
         }
 

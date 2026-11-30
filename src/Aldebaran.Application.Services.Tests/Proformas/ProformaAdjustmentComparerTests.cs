@@ -1,4 +1,5 @@
 using Aldebaran.Application.Services.Proformas;
+using Aldebaran.DataAccess.Infraestructure.Repository.Proformas;
 using Xunit;
 
 namespace Aldebaran.Application.Services.Tests.Proformas
@@ -35,5 +36,57 @@ namespace Aldebaran.Application.Services.Tests.Proformas
         [Fact]
         public void Etiquetas() =>
             Assert.Equal("Referencia retirada", new ProformaVariation(ProformaVariationType.Removed, 1, 1, null, null, null).Label);
+
+        // ---------- OC creada a mano: las referencias que no trae la proforma se conservan salvo que el usuario las retire ----------
+        private static readonly ProformaComparableLine[] Manual = { new(1, 1000, 0m), new(2, 500, 0m), new(3, 200, 0m) };
+        private static readonly ProformaComparableLine[] OnlyFirst = { new(1, 1000, 1.25m) };
+
+        [Fact]
+        public void OcManual_ReferenciasQueNoVienen_SeConservan()
+        {
+            var v = ProformaAdjustmentComparer.Compare(Manual, OnlyFirst, 0, 0, keepMissing: true);
+            Assert.Equal(2, v.Count(x => x.Type == ProformaVariationType.Kept));
+            Assert.DoesNotContain(v, x => x.Type == ProformaVariationType.Removed);
+            var change = Assert.Single(ProformaAdjustmentComparer.Changes(v));
+            Assert.Equal(ProformaVariationType.UnitCost, change.Type);
+        }
+
+        [Fact]
+        public void OcManual_ReferenciaRetiradaPorElUsuario_SeRetira()
+        {
+            var v = ProformaAdjustmentComparer.Compare(Manual, OnlyFirst, 0, 0, keepMissing: true, removedReferenceIds: new[] { 3 });
+            Assert.Equal(2, v.Single(x => x.Type == ProformaVariationType.Kept).ReferenceId);
+            Assert.Equal(3, v.Single(x => x.Type == ProformaVariationType.Removed).ReferenceId);
+        }
+
+        [Fact]
+        public void OcDesdeProforma_ReferenciasQueNoVienen_SeRetiran()
+        {
+            var v = ProformaAdjustmentComparer.Compare(Manual, OnlyFirst, 0, 0);
+            Assert.Equal(2, v.Count(x => x.Type == ProformaVariationType.Removed));
+            Assert.DoesNotContain(v, x => x.Type == ProformaVariationType.Kept);
+        }
+
+        [Fact]
+        public void SoloConservadas_NoHayNadaQueAjustar()
+        {
+            var v = ProformaAdjustmentComparer.Compare(new ProformaComparableLine[] { new(1, 1000, 1.25m), new(2, 5, 0m) }, OnlyFirst, 0, 0, keepMissing: true);
+            Assert.True(ProformaAdjustmentRules.HasNothingToAdjust(v, new[] { "I" }));
+        }
+
+        [Fact]
+        public void ReferenciasRetiradas_SoloLasQueNoTienenLineaIdentificada()
+        {
+            var removed = ProformaAdjustmentRules.RemovedReferenceIds(new (int?, string)[] { (1, "I"), (1, "X"), (2, "X"), (null, "X"), (3, "R") });
+            Assert.Equal(new[] { 2 }, removed);
+        }
+
+        [Fact]
+        public void OcManual_SinCargaInicialQueLaCreara()
+        {
+            ProformaVersionRow V(int po, int? adjusts, string status) => new(1, status, 1, po, adjusts, "x", 1, "Pendiente", "f", "f", DateTime.Today, null, null);
+            Assert.True(ProformaAdjustmentRules.IsManualPurchaseOrder(new[] { V(0, 9, "A") }, 9));
+            Assert.False(ProformaAdjustmentRules.IsManualPurchaseOrder(new[] { V(9, null, "A") }, 9));
+        }
     }
 }

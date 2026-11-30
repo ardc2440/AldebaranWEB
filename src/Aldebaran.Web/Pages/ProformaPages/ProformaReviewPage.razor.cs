@@ -172,7 +172,7 @@ namespace Aldebaran.Web.Pages.ProformaPages
                 var po = plan.PurchaseOrder;
                 var ordersAffected = await PurchaseOrderService.GetAffectedCustomerOrders(po.PurchaseOrderId, po.ExpectedReceiptDate, po.PurchaseOrderDetails);
                 var reasonResult = await DialogService.OpenAsync<Aldebaran.Web.Pages.PurchaseOrderPages.Components.PurchaseOrderModificationReasonDialog>("Confirmar ajuste de la orden de compra",
-                    new Dictionary<string, object> { { "DOCUMENT_TYPE_CODE", "O" }, { "TITLE", $"¿Aplicar a la orden de compra {po.OrderNumber} las {plan.Variations.Count} variaciones de la proforma?" }, { "CUSTOMER_ORDERS", ordersAffected } },
+                    new Dictionary<string, object> { { "DOCUMENT_TYPE_CODE", "O" }, { "TITLE", $"¿Aplicar a la orden de compra {po.OrderNumber} las {ProformaAdjustmentComparer.Changes(plan.Variations).Count} variaciones de la proforma?" }, { "CUSTOMER_ORDERS", ordersAffected } },
                     new DialogOptions { CloseDialogOnOverlayClick = false, Width = "800px" });
                 if (reasonResult is not Aldebaran.Application.Services.Models.Reason reason)
                     return;
@@ -184,6 +184,20 @@ namespace Aldebaran.Web.Pages.ProformaPages
                 Notify($"Ajuste aplicado a la orden de compra {po.OrderNumber}.");
             });
         }
+
+        protected async Task RemoveReferenceAsync(int referenceId) =>
+            await RunAsync(async () =>
+            {
+                await ReviewService.RemovePurchaseOrderReferenceAsync(Review.TemporaryPurchaseOrderId, referenceId);
+                await ReloadAsync(keepHeaderEdits: true);
+            });
+
+        protected async Task KeepReferenceAsync(int referenceId) =>
+            await RunAsync(async () =>
+            {
+                await ReviewService.KeepPurchaseOrderReferenceAsync(Review.TemporaryPurchaseOrderId, referenceId);
+                await ReloadAsync(keepHeaderEdits: true);
+            });
 
         protected async Task LoadVersionsAsync() =>
             await RunAsync(async () => Versions = await ApprovalService.GetVersionsAsync(Review.LinkedPurchaseOrderId!.Value));

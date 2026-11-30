@@ -48,14 +48,21 @@
                 <RadzenLink Path="@($"purchase-orders/{Review.AdjustsPurchaseOrderId}")" Text="@Review.AdjustsPurchaseOrderNumber" /> en tránsito.
                 @(Review.IsEditable ? "Revise las variaciones y aplique el ajuste con el flujo de modificación de la OC (motivo y pedidos afectados)." : string.Empty)
             </RadzenAlert>
-            <RadzenFieldset Text="@($"Variaciones frente a la orden de compra ({Variations.Count})")" AllowCollapse="true">
+            <RadzenFieldset Text="@($"Variaciones frente a la orden de compra ({Variations.Count(v => v.Type != ProformaVariationType.Kept)})")" AllowCollapse="true">
                 @if (Variations.Count == 0)
                 {
                     <RadzenText TextStyle="TextStyle.Body2">Sin variaciones: la proforma (líneas identificadas y costos adicionales) no cambia la orden de compra.</RadzenText>
                 }
                 else
                 {
-                    <ProformaVariationsGrid Variations="@Variations" />
+                    @if (Variations.Any(v => v.Type == ProformaVariationType.Kept || v.CanKeep))
+                    {
+                        <RadzenText TextStyle="TextStyle.Body2" class="rz-mb-2">
+                            La orden de compra se creó a mano: las referencias que no vienen en la proforma se conservan sin cambios.
+                            Use "Eliminar de la OC" para retirarlas al aplicar el ajuste.
+                        </RadzenText>
+                    }
+                    <ProformaVariationsGrid Variations="@Variations" Editable="@Review.IsEditable" OnRemove="@RemoveReferenceAsync" OnKeep="@KeepReferenceAsync" />
                 }
             </RadzenFieldset>
         }
