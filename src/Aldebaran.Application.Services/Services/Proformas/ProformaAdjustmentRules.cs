@@ -61,7 +61,7 @@ namespace Aldebaran.Application.Services.Proformas
                     "no se puede saber cuál actualizar. Corrija el número de proforma en las órdenes de compra.", null, null, 0);
             var order = active[0];
             if (order.StatusOrder != PendingStatusOrder)
-                return new ProformaLoadDecision(true, $"La orden de compra {order.OrderNumber} de esta proforma está {order.StatusName?.ToLowerInvariant()}: " +
+                return new ProformaLoadDecision(true, $"La orden de compra {order.OrderNumber} de esta proforma está en estado \"{order.StatusName}\": " +
                     "ya no admite actualización desde la proforma.", null, null, 0);
             var next = (short)(versions.Count == 0 ? 1 : versions.Max(v => v.VersionNumber) + 1);
             return new ProformaLoadDecision(false, null, order.PurchaseOrderId, order.OrderNumber, next);

@@ -101,7 +101,7 @@ namespace Aldebaran.Application.Services.Tests.Proformas
             var d = ProformaAdjustmentRules.DecideExistingPurchaseOrder(new[] { Po(11, statusOrder, statusName) }, NoVersions);
             Assert.True(d.IsDuplicate);
             Assert.Contains("00000011", d.Reason);
-            Assert.Contains(statusName.ToLowerInvariant(), d.Reason);
+            Assert.Contains($"en estado \"{statusName}\"", d.Reason);
         }
 
         [Fact]
