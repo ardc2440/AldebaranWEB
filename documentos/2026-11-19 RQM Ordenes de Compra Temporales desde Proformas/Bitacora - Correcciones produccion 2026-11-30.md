@@ -42,5 +42,18 @@ Commits: 040c3ef, 20d93a7, 83befd4, e2864b9, 69526d8.
 - Desarrollo: `SP_CUSTOMER_ORDERS_AFFECTED_BY_PURCHASE_ORDER_UPDATE` dio tiempo de espera desde el site después de un error previo; con reinicio del site respondió normal.
 - Error 547 con `CK_TEMPORARY_PURCHASE_ORDER_VARIATIONS_TYPE` al guardar variaciones informativas: corregido en 83befd4 (solo se guardan las que cambian la OC).
 
-## Pendiente fuera de esta entrega
-- Vista previa de Word/Excel dentro de la página (propuesta aparte, ~1 día).
+## Vista previa de Word y Excel (commits 3cd5f09, b8952ec)
+- Pestaña Documento: enlace "Ver el original" siempre visible; Word (.docx) y Excel (.xls/.xlsx) se muestran en la página como HTML (texto, tablas con celdas combinadas, hojas, imágenes). PDF e imágenes sin cambio.
+- Seguridad: texto codificado, sin SVG ni código del archivo. Límite 400 filas x 40 columnas por hoja/tabla, con aviso.
+- La vista previa se arma después de mostrar la página (indicador "Preparando la vista previa..."), fuera del hilo del circuito y sin base de datos.
+
+| # | Prueba | Resultado |
+|---|--------|-----------|
+| P16 | Word 2026CMP0914LE (OC temporal 18): encabezado, tabla y 5 fotos | OK |
+| P17 | Word 2026CMP1116LE (4): tabla y 2 imágenes, 3,8 s | OK |
+| P18 | Excel 97 PROL2610.xls (19): logo, tabla, 23 imágenes, ML-121 visible | OK |
+| P19 | Excel 26G0910-1.xlsx (12): tabla y 3 imágenes; indicador de carga visible y vista previa 0,25 s después de la página | OK |
+| P20 | PDF (17): sigue en el visor del navegador | OK |
+| P21 | Pruebas unitarias: 421 (12 nuevas de ProformaDocumentPreviewerTests) | OK |
+
+Nota: la primera apertura de un Excel tras subir el site puede tardar más (arranque en frío de NPOI); ya no bloquea la página.
