@@ -50,6 +50,22 @@ namespace Aldebaran.Web.Pages.ProformaPages
 
         /// <summary>Vista previa HTML de Word y Excel (el navegador no los muestra); PDF e imágenes se ven directamente.</summary>
         protected string PreviewHtml;
+        protected bool PreviewLoading;
+
+        /// <summary>La vista previa se arma después de mostrar la página: un Excel grande no retrasa la revisión.</summary>
+        private async Task LoadPreviewAsync(string fileName)
+        {
+            PreviewLoading = true;
+            try
+            {
+                var html = await ReviewService.GetPreviewHtmlAsync(fileName);
+                await InvokeAsync(() => { PreviewHtml = html; PreviewLoading = false; StateHasChanged(); });
+            }
+            catch (Exception)
+            {
+                await InvokeAsync(() => { PreviewLoading = false; StateHasChanged(); });
+            }
+        }
 
         protected string FileUrl => $"proforma-files/{Uri.EscapeDataString(Review.FileName)}";
 
@@ -76,7 +92,7 @@ namespace Aldebaran.Web.Pages.ProformaPages
                 Providers = providers.OrderBy(p => p.ProviderName).ToList();
                 await LoadShipmentMethodsAsync();
                 if (!Review.IsPdf && !Review.IsImage)
-                    PreviewHtml = await ReviewService.GetPreviewHtmlAsync(Review.TemporaryPurchaseOrderId);
+                    _ = LoadPreviewAsync(Review.FileName);
             }
             catch (Exception ex)
             {

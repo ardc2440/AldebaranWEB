@@ -180,6 +180,11 @@
                             {
                                 <div style="height: 75vh; overflow: auto"><img src="@FileUrl" style="width: 100%" alt="Proforma" /></div>
                             }
+                            else if (PreviewLoading)
+                            {
+                                <RadzenProgressBar Value="100" ShowValue="false" Mode="ProgressBarMode.Indeterminate" />
+                                <RadzenText TextStyle="TextStyle.Caption">Preparando la vista previa del documento...</RadzenText>
+                            }
                             else if (PreviewHtml != null)
                             {
                                 <RadzenText TextStyle="TextStyle.Caption">Vista previa del contenido: el diseño exacto (fuentes, márgenes) se ve en el original.</RadzenText>

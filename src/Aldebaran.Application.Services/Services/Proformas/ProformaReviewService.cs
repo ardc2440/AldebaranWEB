@@ -158,20 +158,23 @@ namespace Aldebaran.Application.Services.Proformas
             }
         }
 
-        public async Task<string?> GetPreviewHtmlAsync(int temporaryPurchaseOrderId, CancellationToken ct = default)
+        public Task<string?> GetPreviewHtmlAsync(string fileName, CancellationToken ct = default)
         {
-            var order = await _repository.FindAsync(temporaryPurchaseOrderId, ct) ?? throw new ArgumentException("La orden de compra temporal no existe.");
-            if (!_previewer.CanPreview(order.FileName))
-                return null;
-            try
+            if (string.IsNullOrWhiteSpace(fileName) || !_previewer.CanPreview(fileName))
+                return Task.FromResult<string?>(null);
+            // Trabajo de CPU (OpenXml/NPOI): fuera del hilo del circuito para no bloquear la página.
+            return Task.Run<string?>(() =>
             {
-                using var stream = _storage.OpenRead(order.FileName);
-                return stream == null ? null : _previewer.ToHtml(stream, order.FileName);
-            }
-            catch (Exception ex) when (ex is not OperationCanceledException)
-            {
-                return null; // sin vista previa: se ofrece abrir el original y la pestaña "Como se leyó"
-            }
+                try
+                {
+                    using var stream = _storage.OpenRead(fileName);
+                    return stream == null ? null : _previewer.ToHtml(stream, fileName);
+                }
+                catch (Exception)
+                {
+                    return null; // sin vista previa: se ofrece abrir el original y la pestaña "Como se leyó"
+                }
+            }, ct);
         }
 
         public async Task<IReadOnlyList<Models.TrackLogs.TrackEntry>> GetHistoryAsync(int temporaryPurchaseOrderId, CancellationToken ct = default) =>
