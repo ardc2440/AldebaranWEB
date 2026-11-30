@@ -130,7 +130,8 @@ namespace Aldebaran.Application.Services.Proformas
             ArgumentNullException.ThrowIfNull(plan);
             ArgumentNullException.ThrowIfNull(reason);
             var current = await PrepareAdjustmentAsync(temporaryPurchaseOrderId, ct); // re-verifica justo antes de aplicar
-            var variations = current.Variations.Select(v => new TemporaryPurchaseOrderVariation
+            // Se guardan solo las variaciones que cambian la OC (las referencias conservadas de una OC manual son informativas).
+            var variations = ProformaAdjustmentComparer.Changes(current.Variations).Select(v => new TemporaryPurchaseOrderVariation
             {
                 VariationType = ((char)v.Type).ToString(), ReferenceId = v.ReferenceId, PreviousQuantity = v.PreviousQuantity, NewQuantity = v.NewQuantity,
                 PreviousValue = v.PreviousValue, NewValue = v.NewValue
