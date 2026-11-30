@@ -62,5 +62,54 @@ namespace Aldebaran.Application.Services.Tests.Proformas
             var variation = new ProformaVariation(ProformaVariationType.Quantity, 1, 1000, 1200, null, null);
             Assert.False(ProformaAdjustmentRules.HasNothingToAdjust(new[] { variation }, new[] { "I" }));
         }
+
+        // ---------- OC existente con el número de proforma (p. ej. creada a mano) ----------
+        private static (int, string, short, string) Po(int id, short statusOrder, string statusName) => (id, $"000000{id}", statusOrder, statusName);
+        private static readonly ProformaVersionRow[] NoVersions = System.Array.Empty<ProformaVersionRow>();
+
+        [Fact]
+        public void OcExistente_SinOc_CargaNueva() =>
+            Assert.Same(ProformaLoadDecision.New, ProformaAdjustmentRules.DecideExistingPurchaseOrder(new (int, string, short, string)[0], NoVersions));
+
+        [Fact]
+        public void OcExistente_SoloCancelada_CargaNueva() =>
+            Assert.Same(ProformaLoadDecision.New, ProformaAdjustmentRules.DecideExistingPurchaseOrder(new[] { Po(10, 3, "Cancelada") }, NoVersions));
+
+        [Fact]
+        public void OcExistente_Pendiente_EsAjusteVersion1()
+        {
+            var d = ProformaAdjustmentRules.DecideExistingPurchaseOrder(new[] { Po(10, 3, "Cancelada"), Po(11, 1, "Pendiente") }, NoVersions);
+            Assert.False(d.IsDuplicate);
+            Assert.True(d.IsAdjustment);
+            Assert.Equal(11, d.AdjustsPurchaseOrderId);
+            Assert.Equal(1, d.VersionNumber);
+        }
+
+        [Fact]
+        public void OcExistente_PendienteConCargasAnteriores_SigueLaNumeracion()
+        {
+            var d = ProformaAdjustmentRules.DecideExistingPurchaseOrder(new[] { Po(11, 1, "Pendiente") }, new[] { V(5, "X", 1), V(6, "A", 2, adjusts: 11) });
+            Assert.Equal(11, d.AdjustsPurchaseOrderId);
+            Assert.Equal(3, d.VersionNumber);
+        }
+
+        [Theory]
+        [InlineData(2, "Confirmada")]
+        [InlineData(4, "Ajuste en aprobación")]
+        public void OcExistente_ConfirmadaOEnAprobacion_Rechaza(short statusOrder, string statusName)
+        {
+            var d = ProformaAdjustmentRules.DecideExistingPurchaseOrder(new[] { Po(11, statusOrder, statusName) }, NoVersions);
+            Assert.True(d.IsDuplicate);
+            Assert.Contains("00000011", d.Reason);
+            Assert.Contains(statusName.ToLowerInvariant(), d.Reason);
+        }
+
+        [Fact]
+        public void OcExistente_VariasNoCanceladas_Rechaza()
+        {
+            var d = ProformaAdjustmentRules.DecideExistingPurchaseOrder(new[] { Po(11, 1, "Pendiente"), Po(12, 1, "Pendiente") }, NoVersions);
+            Assert.True(d.IsDuplicate);
+            Assert.Contains("varias órdenes de compra", d.Reason);
+        }
     }
 }

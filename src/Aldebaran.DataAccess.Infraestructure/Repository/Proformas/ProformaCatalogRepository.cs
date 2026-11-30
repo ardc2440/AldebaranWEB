@@ -27,6 +27,20 @@ namespace Aldebaran.DataAccess.Infraestructure.Repository.Proformas
                     .ToListAsync(ct), ct);
         }
 
+        public async Task<IReadOnlyList<(int PurchaseOrderId, string OrderNumber, short StatusOrder, string StatusName)>> GetPurchaseOrdersByProformaAsync(int providerId, string proformaNumber, CancellationToken ct = default)
+        {
+            var number = (proformaNumber ?? string.Empty).Trim();
+            if (number.Length == 0)
+                return Array.Empty<(int, string, short, string)>();
+            var orders = await ExecuteQueryAsync(async dbContext =>
+                await (from o in dbContext.PurchaseOrders.AsNoTracking()
+                       join s in dbContext.StatusDocumentTypes.AsNoTracking() on o.StatusDocumentTypeId equals s.StatusDocumentTypeId
+                       where o.ProviderId == providerId && o.ProformaNumber != null && o.ProformaNumber.Trim() == number
+                       orderby o.PurchaseOrderId
+                       select new { o.PurchaseOrderId, o.OrderNumber, s.StatusOrder, s.StatusDocumentTypeName }).ToListAsync(ct), ct);
+            return orders.Select(o => (o.PurchaseOrderId, o.OrderNumber, o.StatusOrder, o.StatusDocumentTypeName)).ToList();
+        }
+
         public async Task<IReadOnlyList<(int ProviderId, string ProviderName)>> GetProvidersAsync(CancellationToken ct = default)
         {
             var providers = await ExecuteQueryAsync(async dbContext =>

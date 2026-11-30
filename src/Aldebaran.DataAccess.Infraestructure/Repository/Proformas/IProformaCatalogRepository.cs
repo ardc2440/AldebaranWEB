@@ -11,6 +11,12 @@ namespace Aldebaran.DataAccess.Infraestructure.Repository.Proformas
         /// <summary>Artículos cuya referencia interna está en <paramref name="internalReferences"/>, con sus referencias y proveedores.</summary>
         Task<IReadOnlyList<Item>> GetItemsAsync(IReadOnlyCollection<string> internalReferences, CancellationToken ct = default);
 
+        /// <summary>
+        /// Órdenes de compra del proveedor con ese número de proforma (creadas a mano o desde una proforma), con el orden
+        /// del estado (1 Pendiente, 2 Confirmada, 3 Cancelada, 4 Ajuste en aprobación) y su nombre.
+        /// </summary>
+        Task<IReadOnlyList<(int PurchaseOrderId, string OrderNumber, short StatusOrder, string StatusName)>> GetPurchaseOrdersByProformaAsync(int providerId, string proformaNumber, CancellationToken ct = default);
+
         /// <summary>Proveedores (identificador y nombre) para detectar el proveedor de la proforma.</summary>
         Task<IReadOnlyList<(int ProviderId, string ProviderName)>> GetProvidersAsync(CancellationToken ct = default);
 

@@ -40,9 +40,7 @@ namespace Aldebaran.Application.Services.Proformas
             var providers = (await _catalogRepository.GetProvidersAsync(ct)).Select(p => new ProformaProvider(p.ProviderId, p.ProviderName)).ToList();
             var reading = await InterpretAsync(buffer, originalFileName, providers, ct);
             var providerName = providers.FirstOrDefault(p => p.ProviderId == reading.ProviderId)?.ProviderName;
-            var decision = reading.ProviderId != null && !string.IsNullOrWhiteSpace(reading.ProformaNumber)
-                ? ProformaAdjustmentRules.Decide(await _temporaryRepository.GetProformaVersionsAsync(reading.ProviderId.Value, reading.ProformaNumber!, ct))
-                : ProformaLoadDecision.New;
+            var decision = await DecideAsync(reading, ct);
             var validation = await _validationService.ValidateAsync(reading, decision.IsDuplicate, ct);
             var calculated = ProformaHeaderValidator.CalculatedTotal(validation.Lines);
             if (decision.IsDuplicate)
@@ -67,6 +65,22 @@ namespace Aldebaran.Application.Services.Proformas
                 TemporaryPurchaseOrderId = id, FileName = fileName, Validation = validation, CalculatedTotal = calculated, ProviderName = providerName,
                 AdjustsPurchaseOrderNumber = decision.AdjustsPurchaseOrderNumber, VersionNumber = decision.VersionNumber
             };
+        }
+
+        /// <summary>
+        /// Cargas anteriores de la proforma (Decide) y, si es nueva, la OC que ya exista con ese número de proforma
+        /// (p. ej. creada a mano): la proforma la ajusta si está Pendiente.
+        /// </summary>
+        private async Task<ProformaLoadDecision> DecideAsync(ProformaReading reading, CancellationToken ct)
+        {
+            if (reading.ProviderId == null || string.IsNullOrWhiteSpace(reading.ProformaNumber))
+                return ProformaLoadDecision.New;
+            var versions = await _temporaryRepository.GetProformaVersionsAsync(reading.ProviderId.Value, reading.ProformaNumber!, ct);
+            var decision = ProformaAdjustmentRules.Decide(versions);
+            if (decision != ProformaLoadDecision.New)
+                return decision;
+            var purchaseOrders = await _catalogRepository.GetPurchaseOrdersByProformaAsync(reading.ProviderId.Value, reading.ProformaNumber!, ct);
+            return ProformaAdjustmentRules.DecideExistingPurchaseOrder(purchaseOrders, versions);
         }
 
         private async Task<bool> HasNothingToAdjustAsync(DataAccess.Entities.TemporaryPurchaseOrder order, CancellationToken ct)

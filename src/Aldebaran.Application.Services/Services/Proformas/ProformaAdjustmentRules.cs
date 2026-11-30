@@ -25,6 +25,36 @@ namespace Aldebaran.Application.Services.Proformas
         public static bool HasNothingToAdjust(IReadOnlyCollection<ProformaVariation> variations, IEnumerable<string> lineStatuses) =>
             variations.Count == 0 && lineStatuses.All(s => s == "I" || s == "X");
 
+        public const int CancelledStatusOrder = 3;
+
+        /// <summary>
+        /// Proforma sin una carga inicial aprobada (Decide = nueva): se busca si ya existe una OC del proveedor con ese número
+        /// de proforma, p. ej. creada a mano y en tránsito sin precios (RQM 2026-11-30).
+        /// - Ninguna OC, o solo canceladas: carga nueva (la OC cancelada es como si no existiera).
+        /// - Una sola OC Pendiente: la proforma se carga como ajuste de esa OC (precios, cantidades, referencias y costos adicionales,
+        ///   con el flujo de modificación de la OC). La versión sigue la numeración de las cargas anteriores de la proforma.
+        /// - OC confirmada o con un ajuste en aprobación: se rechaza, la actualización ya no aplica.
+        /// - Más de una OC no cancelada con ese número: se rechaza para no ajustar la equivocada.
+        /// </summary>
+        public static ProformaLoadDecision DecideExistingPurchaseOrder(IReadOnlyList<(int PurchaseOrderId, string OrderNumber, short StatusOrder, string StatusName)> purchaseOrders,
+            IReadOnlyList<ProformaVersionRow> versions)
+        {
+            ArgumentNullException.ThrowIfNull(purchaseOrders);
+            ArgumentNullException.ThrowIfNull(versions);
+            var active = purchaseOrders.Where(o => o.StatusOrder != CancelledStatusOrder).ToList();
+            if (active.Count == 0)
+                return ProformaLoadDecision.New;
+            if (active.Count > 1)
+                return new ProformaLoadDecision(true, $"El proveedor tiene varias órdenes de compra con este número de proforma ({string.Join(", ", active.Select(o => o.OrderNumber))}): " +
+                    "no se puede saber cuál actualizar. Corrija el número de proforma en las órdenes de compra.", null, null, 0);
+            var order = active[0];
+            if (order.StatusOrder != PendingStatusOrder)
+                return new ProformaLoadDecision(true, $"La orden de compra {order.OrderNumber} de esta proforma está {order.StatusName?.ToLowerInvariant()}: " +
+                    "ya no admite actualización desde la proforma.", null, null, 0);
+            var next = (short)(versions.Count == 0 ? 1 : versions.Max(v => v.VersionNumber) + 1);
+            return new ProformaLoadDecision(false, null, order.PurchaseOrderId, order.OrderNumber, next);
+        }
+
         public static string NothingToAdjustReason(string? purchaseOrderNumber) =>
             $"La proforma no cambia la orden de compra {purchaseOrderNumber}: no hay nada que ajustar.";
 
