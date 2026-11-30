@@ -248,6 +248,14 @@ namespace Aldebaran.Web.Pages.ProformaPages
                 await ReloadAsync(keepHeaderEdits: true);
         }
 
+        /// <summary>
+        /// Línea creada con "Eliminar de la OC" (ajuste de una OC manual): no viene de la proforma y solo se deshace con
+        /// "Mantener en la OC"; editarla la convertiría en una línea de la proforma.
+        /// </summary>
+        protected bool IsPurchaseOrderRemoval(ProformaReviewLine line) =>
+            line.IsAddedByUser && line.Status == ProformaLineStatus.Excluded && line.SourceRows.Count == 0
+            && Variations.Any(v => v.CanKeep && v.ReferenceId == line.ReferenceId);
+
         protected void SelectLine(ProformaReviewLine line)
         {
             SelectedLines = line == null ? new List<ProformaReviewLine>() : new List<ProformaReviewLine> { line };

@@ -247,7 +247,14 @@
                         </RadzenDataGridColumn>
                         <RadzenDataGridColumn TItem="ProformaReviewLine" Width="60px" Sortable="false" Filterable="false" Visible="@Review.IsEditable" Frozen="true" FrozenPosition="FrozenColumnPosition.Right">
                             <Template Context="l">
-                                <RadzenButton Icon="edit" ButtonStyle="ButtonStyle.Light" Size="ButtonSize.Small" title="Editar línea" Click="@(() => EditLineAsync(l))" @onclick:stopPropagation="true" />
+                                @if (IsPurchaseOrderRemoval(l))
+                                {
+                                    <RadzenButton Icon="edit" ButtonStyle="ButtonStyle.Light" Size="ButtonSize.Small" Disabled="true" title="Referencia retirada de la OC: use Mantener en la OC en las variaciones" />
+                                }
+                                else
+                                {
+                                    <RadzenButton Icon="edit" ButtonStyle="ButtonStyle.Light" Size="ButtonSize.Small" title="Editar línea" Click="@(() => EditLineAsync(l))" @onclick:stopPropagation="true" />
+                                }
                             </Template>
                         </RadzenDataGridColumn>
                     </Columns>
