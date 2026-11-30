@@ -48,6 +48,9 @@ namespace Aldebaran.Web.Pages.ProformaPages
 
         protected bool CanApprove => Security.IsInRole("Administrador", "Aprobar órdenes de compra temporales");
 
+        /// <summary>Vista previa HTML de Word y Excel (el navegador no los muestra); PDF e imágenes se ven directamente.</summary>
+        protected string PreviewHtml;
+
         protected string FileUrl => $"proforma-files/{Uri.EscapeDataString(Review.FileName)}";
 
         protected decimal CalculatedTotal => ProformaReviewRules.TotalValue(
@@ -72,6 +75,8 @@ namespace Aldebaran.Web.Pages.ProformaPages
                 var (providers, _) = await ProviderService.GetAsync();
                 Providers = providers.OrderBy(p => p.ProviderName).ToList();
                 await LoadShipmentMethodsAsync();
+                if (!Review.IsPdf && !Review.IsImage)
+                    PreviewHtml = await ReviewService.GetPreviewHtmlAsync(Review.TemporaryPurchaseOrderId);
             }
             catch (Exception ex)
             {

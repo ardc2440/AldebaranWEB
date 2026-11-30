@@ -13,10 +13,13 @@ namespace Aldebaran.Application.Services.Proformas
         private readonly IProformaDocumentReader _reader;
 
         private readonly IPurchaseOrderDetailService _purchaseOrderDetailService;
+        private readonly IProformaDocumentPreviewer _previewer;
 
         public ProformaReviewService(ITemporaryPurchaseOrderRepository repository, IProformaCatalogRepository catalogRepository,
-                                     IProformaFileStorage storage, IProformaDocumentReader reader, IPurchaseOrderDetailService purchaseOrderDetailService)
+                                     IProformaFileStorage storage, IProformaDocumentReader reader, IPurchaseOrderDetailService purchaseOrderDetailService,
+                                     IProformaDocumentPreviewer previewer)
         {
+            _previewer = previewer ?? throw new ArgumentNullException(nameof(previewer));
             _purchaseOrderDetailService = purchaseOrderDetailService ?? throw new ArgumentNullException(nameof(purchaseOrderDetailService));
             _repository = repository ?? throw new ArgumentNullException(nameof(repository));
             _catalogRepository = catalogRepository ?? throw new ArgumentNullException(nameof(catalogRepository));
@@ -152,6 +155,22 @@ namespace Aldebaran.Application.Services.Proformas
                 order.Details.Remove(line);
                 var total = ProformaReviewRules.TotalValue(order.Details.Select(d => (d.LineStatus, d.RequestedQuantity, d.UnitCost)), order.AdditionalCost);
                 await _repository.DeleteLineAsync(temporaryPurchaseOrderId, line.TemporaryPurchaseOrderDetailId, total, ct);
+            }
+        }
+
+        public async Task<string?> GetPreviewHtmlAsync(int temporaryPurchaseOrderId, CancellationToken ct = default)
+        {
+            var order = await _repository.FindAsync(temporaryPurchaseOrderId, ct) ?? throw new ArgumentException("La orden de compra temporal no existe.");
+            if (!_previewer.CanPreview(order.FileName))
+                return null;
+            try
+            {
+                using var stream = _storage.OpenRead(order.FileName);
+                return stream == null ? null : _previewer.ToHtml(stream, order.FileName);
+            }
+            catch (Exception ex) when (ex is not OperationCanceledException)
+            {
+                return null; // sin vista previa: se ofrece abrir el original y la pestaña "Como se leyó"
             }
         }
 

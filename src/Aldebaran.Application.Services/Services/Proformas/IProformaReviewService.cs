@@ -24,6 +24,9 @@ namespace Aldebaran.Application.Services.Proformas
         /// <summary>Historial (Track) de la OC temporal y sus líneas.</summary>
         Task<IReadOnlyList<Models.TrackLogs.TrackEntry>> GetHistoryAsync(int temporaryPurchaseOrderId, CancellationToken ct = default);
 
+        /// <summary>Vista previa HTML del archivo de la proforma (Word o Excel); null si el navegador lo muestra (PDF, imagen) o no se pudo generar.</summary>
+        Task<string?> GetPreviewHtmlAsync(int temporaryPurchaseOrderId, CancellationToken ct = default);
+
         Task LearnTermAsync(string sourceTerm, string referenceName, CancellationToken ct = default);
     }
 }
