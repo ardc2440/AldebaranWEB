@@ -1,5 +1,6 @@
 using Aldebaran.DataAccess.Entities;
 using EntityFrameworkCore.Triggered;
+using Microsoft.Extensions.Logging;
 
 namespace Aldebaran.DataAccess.Core.Triggers.Orders
 {
@@ -9,10 +10,10 @@ namespace Aldebaran.DataAccess.Core.Triggers.Orders
         private readonly AldebaranDbContext _context;
         private readonly TransitOrderAlertBuilder _builder;
 
-        public TransitAlertFromOrderAnnulled(AldebaranDbContext context)
+        public TransitAlertFromOrderAnnulled(AldebaranDbContext context, TransitOrderAlertSettings? settings = null, ILogger<TransitAlertFromOrderAnnulled>? logger = null)
         {
             _context = context ?? throw new ArgumentNullException(nameof(context));
-            _builder = new TransitOrderAlertBuilder(context);
+            _builder = new TransitOrderAlertBuilder(context, settings, logger);
         }
 
         public async Task BeforeSave(ITriggerContext<CustomerOrder> context, CancellationToken cancellationToken)

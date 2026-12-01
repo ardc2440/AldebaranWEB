@@ -1,5 +1,6 @@
 using Aldebaran.DataAccess.Entities;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging;
 
 namespace Aldebaran.DataAccess.Core.Triggers.Orders
 {
@@ -11,10 +12,14 @@ namespace Aldebaran.DataAccess.Core.Triggers.Orders
     public class TransitOrderAlertBuilder
     {
         private readonly AldebaranDbContext _context;
+        private readonly int _maxPurchaseOrderAgeDays;
+        private readonly ILogger? _logger;
 
-        public TransitOrderAlertBuilder(AldebaranDbContext context)
+        public TransitOrderAlertBuilder(AldebaranDbContext context, TransitOrderAlertSettings? settings = null, ILogger? logger = null)
         {
             _context = context ?? throw new ArgumentNullException(nameof(context));
+            _maxPurchaseOrderAgeDays = (settings ?? new TransitOrderAlertSettings()).MaxPurchaseOrderAgeDays;
+            _logger = logger;
         }
 
         public async Task AddReleaseAsync(int customerOrderId, string annulmentType, int referenceId, int releasedQuantity, CancellationToken ct)
@@ -31,10 +36,28 @@ namespace Aldebaran.DataAccess.Core.Triggers.Orders
                             && d.PurchaseOrder.ExpectedReceiptDate <= deliveryDate
                             && d.PurchaseOrder.StatusDocumentType.StatusOrder == TransitOrderAlertRules.PendingPurchaseOrderStatus
                             && d.PurchaseOrder.StatusDocumentType.DocumentType.DocumentTypeCode == "O")
-                .Select(d => new { d.PurchaseOrderId, d.PurchaseOrder.RequestDate, d.PurchaseOrder.ExpectedReceiptDate, d.RequestedQuantity })
+                .Select(d => new { d.PurchaseOrderId, d.PurchaseOrder.OrderNumber, d.PurchaseOrder.CreationDate, d.PurchaseOrder.RequestDate, d.PurchaseOrder.ExpectedReceiptDate, d.RequestedQuantity })
                 .ToListAsync(ct);
             if (purchaseOrders.Count == 0)
                 return;
+
+            // Solo las OC dentro del plazo en que el proveedor admite cancelarlas o modificarlas; las demás quedan en el log
+            // (Consulta de Log) con el plazo parametrizado y su fecha de creación, para soportar por qué no hubo alerta.
+            var today = DateTime.Today;
+            var outOfWindow = purchaseOrders.Where(p => !TransitOrderAlertRules.WithinModificationWindow(p.CreationDate, today, _maxPurchaseOrderAgeDays)).ToList();
+            if (outOfWindow.Count > 0)
+            {
+                var detailText = string.Join("; ", outOfWindow.Select(p =>
+                    $"OC {p.OrderNumber} creada el {p.CreationDate:dd/MM/yyyy} ({TransitOrderAlertRules.PurchaseOrderAgeDays(p.CreationDate, today)} días)"));
+                var anyLeft = outOfWindow.Count < purchaseOrders.Count;
+                _logger?.LogInformation(
+                    "Alerta de OC en tránsito {Result} para el pedido {CustomerOrderId} (anulación {AnnulmentType}, referencia {ReferenceId}, cantidad liberada {ReleasedQuantity}): " +
+                    "plazo parametrizado {MaxAgeDays} días desde la creación de la OC; fuera de plazo: {PurchaseOrders}.",
+                    anyLeft ? "sin las OC fuera de plazo" : "NO generada", customerOrderId, annulmentType, referenceId, releasedQuantity, _maxPurchaseOrderAgeDays, detailText);
+                purchaseOrders = purchaseOrders.Except(outOfWindow).ToList();
+                if (purchaseOrders.Count == 0)
+                    return;
+            }
 
             var alert = FindPendingAlert(customerOrderId, annulmentType);
             if (alert == null)

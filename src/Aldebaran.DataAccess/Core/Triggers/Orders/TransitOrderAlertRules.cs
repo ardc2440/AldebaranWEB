@@ -45,6 +45,15 @@ namespace Aldebaran.DataAccess.Core.Triggers.Orders
         public static bool SupportsOrder(DateTime purchaseOrderExpectedReceiptDate, DateTime orderEstimatedDeliveryDate) =>
             purchaseOrderExpectedReceiptDate.Date <= orderEstimatedDeliveryDate.Date;
 
+        /// <summary>
+        /// Días de vida de la OC el día de la anulación (fecha de creación = día 0). La OC cuenta para la alerta si sus días
+        /// no superan el máximo parametrizado (0 o negativo = sin límite): después el proveedor ya no admite cancelarla o modificarla.
+        /// </summary>
+        public static int PurchaseOrderAgeDays(DateTime purchaseOrderCreationDate, DateTime today) => (today.Date - purchaseOrderCreationDate.Date).Days;
+
+        public static bool WithinModificationWindow(DateTime purchaseOrderCreationDate, DateTime today, int maxAgeDays) =>
+            maxAgeDays <= 0 || PurchaseOrderAgeDays(purchaseOrderCreationDate, today) <= maxAgeDays;
+
         /// <summary>Disponible de la referencia una vez liberada la cantidad (comprometido medido antes de guardar).</summary>
         public static int ResultingAvailable(int physical, int transit, int committedBefore, int released) =>
             physical + transit - (committedBefore - released);

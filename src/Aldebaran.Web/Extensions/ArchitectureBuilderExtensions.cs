@@ -356,6 +356,11 @@ namespace Aldebaran.Web.Extensions
             services.AddTransient<Aldebaran.DataAccess.Infraestructure.Repository.Proformas.IProformaCatalogRepository, Aldebaran.DataAccess.Infraestructure.Repository.Proformas.ProformaCatalogRepository>();
             services.AddTransient<Aldebaran.Application.Services.Proformas.IProformaFileStorage, Aldebaran.Web.Services.Proformas.ProformaFileStorage>();
             services.AddTransient<Aldebaran.Application.Services.Proformas.IProformaDocumentReader, Aldebaran.Infraestructure.Documents.Proformas.ProformaDocumentReader>();
+            // Alerta de OC en tránsito por pedidos anulados: solo OC dentro del plazo en que el proveedor admite modificarlas.
+            services.AddSingleton(new Aldebaran.DataAccess.Core.Triggers.Orders.TransitOrderAlertSettings
+            {
+                MaxPurchaseOrderAgeDays = builder.Configuration.GetValue("AppSettings:TransitOrderAlertMaxPurchaseOrderAgeDays", 12)
+            });
             services.AddTransient<Aldebaran.Application.Services.Proformas.IProformaDocumentPreviewer, Aldebaran.Infraestructure.Documents.Proformas.ProformaDocumentPreviewer>();
             services.AddTransient<Aldebaran.Application.Services.Competitors.ICompetitorCompanyService, Aldebaran.Application.Services.Competitors.CompetitorCompanyService>();
             services.AddTransient<Aldebaran.Application.Services.Competitors.ICompetitorHomologationService, Aldebaran.Application.Services.Competitors.CompetitorHomologationService>();
