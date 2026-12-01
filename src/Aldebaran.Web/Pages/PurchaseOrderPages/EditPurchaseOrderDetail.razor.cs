@@ -33,6 +33,9 @@ namespace Aldebaran.Web.Pages.PurchaseOrderPages
         #endregion
 
         #region Parameters
+        /// <summary>false: se admite costo 0 (modificación de OC manual con el parámetro desactivado).</summary>
+        [Parameter]
+        public bool RequirePositiveUnitCost { get; set; } = true;
         [Parameter]
         public IEnumerable<ServiceModel.PurchaseOrderDetail> PurchaseOrderDetails { get; set; } = new List<ServiceModel.PurchaseOrderDetail>();
         [Parameter]

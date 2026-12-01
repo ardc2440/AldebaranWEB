@@ -19,6 +19,17 @@ namespace Aldebaran.Application.Services
         public static decimal CalculateTotalValue(IEnumerable<(decimal UnitCost, int RequestedQuantity)> lines) =>
             Math.Round(lines.Sum(l => CalculateLineValue(l.UnitCost, l.RequestedQuantity)), TotalDecimals, MidpointRounding.AwayFromZero);
 
+        /// <summary>
+        /// Al modificar una OC sin proforma asociada (creada a mano), el costo unitario mayor a cero solo se exige si el
+        /// parámetro AppSettings:RequireUnitCostOnManualPurchaseOrderUpdate está en true. Las OC de proforma siempre lo exigen.
+        /// </summary>
+        public static bool RequiresPositiveUnitCost(bool requireOnManualUpdate, bool isFromProforma) =>
+            requireOnManualUpdate || isFromProforma;
+
+        /// <summary>Costos válidos al guardar: mayores a cero si se exige; si no, se admite cero (nunca negativos).</summary>
+        public static bool AllLinesHaveValidUnitCost(IEnumerable<decimal> unitCosts, bool requirePositive) =>
+            requirePositive ? AllLinesHaveValidUnitCost(unitCosts) : unitCosts.All(c => c >= 0);
+
         /// <summary>El costo unitario es obligatorio y debe ser mayor a cero.</summary>
         public static bool IsValidUnitCost(decimal? unitCost) =>
             unitCost.HasValue && unitCost.Value > 0;

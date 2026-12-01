@@ -1,4 +1,4 @@
-﻿namespace Aldebaran.Web.Models
+namespace Aldebaran.Web.Models
 {
     public class AppSettings
     {
@@ -13,5 +13,10 @@
         public string ImageRepositoryPath { get; set; }
         public int ProcessSatelliteId { get; set; }
         public bool RequirePurchaseOrderAdjustmentApproval { get; set; }
+        /// <summary>
+        /// Al modificar una OC sin proforma asociada: true exige costo unitario mayor a cero (comportamiento anterior);
+        /// false permite guardar con costo 0 (OC en tránsito sin precio). No aplica a OC de proforma ni a crear o confirmar.
+        /// </summary>
+        public bool RequireUnitCostOnManualPurchaseOrderUpdate { get; set; } = true;
     }
 }

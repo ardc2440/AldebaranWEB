@@ -11,6 +11,9 @@ namespace Aldebaran.Application.Services.Proformas
         /// Una OC creada desde una proforma solo la modifica quien tiene el perfil especial (<see cref="ProformaRoles.ModifyFromProforma"/>
         /// o Administrador); las demás OC siguen con sus permisos actuales. El motivo y el log los exige la modificación de OC.
         /// </summary>
+        /// <summary>La OC tiene proforma asociada (se creó o se ajustó desde una proforma).</summary>
+        Task<bool> IsPurchaseOrderFromProformaAsync(int purchaseOrderId, CancellationToken ct = default);
+
         Task<bool> CanModifyPurchaseOrderAsync(int purchaseOrderId, bool hasSpecialProfile, CancellationToken ct = default);
 
         /// <summary>Origen de las modificaciones de OC: "Proforma" si vienen de un cargue/recargue de proforma; las demás son "Manual".</summary>

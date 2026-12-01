@@ -20,6 +20,9 @@ namespace Aldebaran.Web.Pages.PurchaseOrderPages
         protected NavigationManager NavigationManager { get; set; }
 
         [Inject]
+        protected Microsoft.Extensions.Options.IOptions<Aldebaran.Web.Models.AppSettings> AppSettingsOptions { get; set; }
+
+        [Inject]
         protected DialogService DialogService { get; set; }
 
         [Inject]
@@ -113,6 +116,8 @@ namespace Aldebaran.Web.Pages.PurchaseOrderPages
                     return;
                 }
                 PurchaseOrder = await PurchaseOrderService.FindAsync(purchaseOrderId);
+                RequirePositiveUnitCost = Aldebaran.Application.Services.PurchaseOrderCostRules.RequiresPositiveUnitCost(
+                    AppSettingsOptions.Value.RequireUnitCostOnManualPurchaseOrderUpdate, await TemporaryPurchaseOrderService.IsPurchaseOrderFromProformaAsync(purchaseOrderId));
                 PurchaseOrder.ProformaNumber = PurchaseOrder.ProformaNumber.Trim();
                 if (PurchaseOrder == null)
                     NavigationManager.NavigateTo("purchase-orders");
@@ -166,10 +171,10 @@ namespace Aldebaran.Web.Pages.PurchaseOrderPages
                     return;
                 }
 
-                if (!Aldebaran.Application.Services.PurchaseOrderCostRules.AllLinesHaveValidUnitCost(PurchaseOrderDetails.Select(d => d.UnitCost)))
+                if (!Aldebaran.Application.Services.PurchaseOrderCostRules.AllLinesHaveValidUnitCost(PurchaseOrderDetails.Select(d => d.UnitCost), RequirePositiveUnitCost))
                 {
                     IsErrorVisible = true;
-                    Error = "Todas las referencias deben tener un costo unitario mayor a cero";
+                    Error = RequirePositiveUnitCost ? "Todas las referencias deben tener un costo unitario mayor a cero" : "El costo unitario no puede ser negativo";
                     Submitted = false;
                     return;
                 }
@@ -287,6 +292,9 @@ namespace Aldebaran.Web.Pages.PurchaseOrderPages
 
         protected async Task<string> GetReferenceHint(ServiceModel.ItemReference reference) => $"({reference.Item.Line.LineName}) {reference.Item.ItemName} - {reference.ReferenceName}";
 
+        /// <summary>Costo unitario mayor a cero obligatorio (siempre en OC de proforma; en OC manual según AppSettings).</summary>
+        protected bool RequirePositiveUnitCost = true;
+
         protected async Task AddPurchaseOrderDetail(MouseEventArgs args)
         {
             if (PurchaseOrder.ProviderId == 0)
@@ -304,7 +312,8 @@ namespace Aldebaran.Web.Pages.PurchaseOrderPages
                     { "LastReferenceId", lastReferenceId },
                     { "LastWarehouseId", lastWarehouseId},
                     { "ProviderId", PurchaseOrder.ProviderId},
-                    { "PurchaseOrderId", PurchaseOrder.PurchaseOrderId}
+                    { "PurchaseOrderId", PurchaseOrder.PurchaseOrderId},
+                    { "RequirePositiveUnitCost", RequirePositiveUnitCost }
                 });
             if (result == null)
                 return;
@@ -331,7 +340,8 @@ namespace Aldebaran.Web.Pages.PurchaseOrderPages
                     { "PurchaseOrderDetail", item },
                     { "PurchaseOrderDetails", PurchaseOrderDetails.ToList() },
                     { "ProviderId", PurchaseOrder.ProviderId},
-                    { "PurchaseOrderId", PurchaseOrder.PurchaseOrderId}
+                    { "PurchaseOrderId", PurchaseOrder.PurchaseOrderId},
+                    { "RequirePositiveUnitCost", RequirePositiveUnitCost }
                 });
             if (result == null)
                 return;

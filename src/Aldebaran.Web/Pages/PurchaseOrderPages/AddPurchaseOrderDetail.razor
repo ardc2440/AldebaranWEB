@@ -30,7 +30,7 @@
                                 <RadzenNumeric TValue="decimal" style="display: block; width: 100%" @bind-Value="@PurchaseOrderDetail.UnitCost" Name="UnitCost" Format="#,##0.####" Min="0" />
                             </ChildContent>
                             <Helper>
-                                <RadzenNumericRangeValidator Component="UnitCost" Min="@(0.0001m)" Text="Costo unitario es requerido y debe ser mayor a cero" />
+                                <RadzenNumericRangeValidator Component="UnitCost" Min="@(RequirePositiveUnitCost ? 0.0001m : 0m)" Text="@(RequirePositiveUnitCost ? "Costo unitario es requerido y debe ser mayor a cero" : "Costo unitario no puede ser negativo")" />
                             </Helper>
                         </RadzenFormField>
                     </RadzenColumn>
