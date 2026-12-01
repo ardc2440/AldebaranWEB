@@ -58,6 +58,8 @@
             <RadzenAlert AlertStyle="@(Result.Validation.HasAlerts ? AlertStyle.Warning : AlertStyle.Success)" Shade="Shade.Lighter" Variant="Variant.Flat" AllowClose="false">
                 Se creó la orden de compra temporal N° @Result.TemporaryPurchaseOrderId@(Result.AdjustsPurchaseOrderNumber != null ? $", versión {Result.VersionNumber} de la proforma: es un ajuste de la orden de compra {Result.AdjustsPurchaseOrderNumber} (en tránsito)" : string.Empty).
                 @(Result.Validation.HasAlerts ? "Tiene alertas por resolver antes de aprobarla." : "No tiene alertas.")
+                <RadzenButton Icon="rule" Text="Revisar ahora" Size="ButtonSize.Small" Variant="Variant.Flat" ButtonStyle="ButtonStyle.Primary" class="rz-ms-2"
+                              Click="@OpenReview" />
             </RadzenAlert>
             @if (Result.Validation.Reading.IsOcr)
             {

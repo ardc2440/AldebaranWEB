@@ -23,6 +23,12 @@ namespace Aldebaran.Web.Pages.ProformaPages
 
         [Inject]
         protected IProformaLoadService ProformaLoadService { get; set; }
+
+        [Inject]
+        protected NavigationManager NavigationManager { get; set; }
+
+        [Inject]
+        protected DialogService DialogService { get; set; }
         #endregion
 
         /// <summary>Abierta como diálogo desde Proformas cargadas (el título lo muestra el diálogo).</summary>
@@ -58,6 +64,16 @@ namespace Aldebaran.Web.Pages.ProformaPages
         protected bool CanLoad => SelectedFile != null && ProformaEnteredHeaderRules.Validate(ProviderId, ProformaNumber) == null;
 
         protected void ClearResult() => Result = null;
+
+        /// <summary>Abre la revisión de la OC temporal recién creada (cierra la ventana si la carga se hizo como diálogo).</summary>
+        protected void OpenReview()
+        {
+            if (Result?.TemporaryPurchaseOrderId == null)
+                return;
+            if (InDialog)
+                DialogService.Close();
+            NavigationManager.NavigateTo($"proforma-orders/{Result.TemporaryPurchaseOrderId}");
+        }
 
         protected void OnFileSelected(InputFileChangeEventArgs args)
         {
