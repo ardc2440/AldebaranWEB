@@ -1,6 +1,6 @@
 @* Muestra el valor leído de la proforma debajo de un campo; resaltado si el usuario lo cambió. *@
-<div style="font-size: 0.75rem; margin-top: -0.4rem; color: @(Changed ? "var(--rz-warning-dark)" : "var(--rz-text-tertiary-color)")">
-    Leído: @(string.IsNullOrEmpty(Read) ? "(sin dato)" : Read) @(Changed ? " · modificado por el usuario" : string.Empty)
+<div style="font-size: 0.75rem; line-height: 1.3; margin-top: 0.2rem; white-space: normal; color: @(Changed ? "var(--rz-warning-dark)" : "var(--rz-text-tertiary-color)")">
+    Leído: @(string.IsNullOrEmpty(Read) ? "(sin dato)" : Read) @(Changed ? " · no coincide con el encabezado" : string.Empty)
 </div>
 
 @code {
