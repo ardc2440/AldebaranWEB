@@ -20,15 +20,19 @@
     </RadzenAlert>
     <RadzenRow AlignItems="AlignItems.End">
         <RadzenColumn Size="12" SizeMD="7">
-            <RadzenFormField Text="Proveedor *" Variant="Variant.Text" Style="width: 100%">
-                <RadzenDropDown TValue="int?" @bind-Value="@ProviderId" Data="@Providers" ValueProperty="ProviderId" TextProperty="ProviderName"
-                                AllowFiltering="true" FilterCaseSensitivity="FilterCaseSensitivity.CaseInsensitive" FilterOperator="StringFilterOperator.Contains"
-                                AllowClear="true" Placeholder="Seleccione el proveedor" Disabled="@IsLoading" Change="@(_ => ClearResult())" Style="width: 100%" />
+            <RadzenFormField Text="Proveedor *" Variant="Variant.Text" Style="width: 100%;">
+                <ChildContent>
+                    <RadzenDropDown TValue="int?" @bind-Value="@ProviderId" Data="@Providers" ValueProperty="ProviderId" TextProperty="ProviderName"
+                                    AllowFiltering="true" FilterCaseSensitivity="FilterCaseSensitivity.CaseInsensitive" FilterOperator="StringFilterOperator.Contains"
+                                    AllowClear="true" Disabled="@IsLoading" Change="@(_ => ClearResult())" style="display: block; width: 100%" />
+                </ChildContent>
             </RadzenFormField>
         </RadzenColumn>
         <RadzenColumn Size="12" SizeMD="5">
-            <RadzenFormField Text="Número de proforma *" Variant="Variant.Text" Style="width: 100%">
-                <RadzenTextBox @bind-Value="@ProformaNumber" MaxLength="@ProformaEnteredHeaderRules.MaxNumberLength" Disabled="@IsLoading" Change="@(_ => ClearResult())" Style="width: 100%" />
+            <RadzenFormField Text="Número de proforma *" Variant="Variant.Text" Style="width: 100%;">
+                <ChildContent>
+                    <RadzenTextBox @bind-Value="@ProformaNumber" MaxLength="@ProformaEnteredHeaderRules.MaxNumberLength" Disabled="@IsLoading" Change="@(_ => ClearResult())" style="display: block; width: 100%" />
+                </ChildContent>
             </RadzenFormField>
         </RadzenColumn>
     </RadzenRow>
