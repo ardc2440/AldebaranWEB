@@ -12,18 +12,32 @@
         <RadzenText Text="Cargar proforma" TextStyle="TextStyle.H4" TagName="TagName.H1" style="margin: 0" />
     }
     <RadzenText TextStyle="TextStyle.Body2">
-        Seleccione el archivo de la proforma (PDF, Excel, Word o imagen JPG, máximo @(ProformaFileRules.MaxBytes / 1024 / 1024) MB).
-        Se lee, se valida contra Aldebaran y se crea una orden de compra temporal para revisar y aprobar.
+        Indique el proveedor y el número de la proforma y seleccione el archivo (PDF, Excel, Word o imagen JPG, máximo @(ProformaFileRules.MaxBytes / 1024 / 1024) MB).
+        Con el proveedor y el número se busca la orden de compra existente; el archivo se lee, se valida contra Aldebaran y se crea una orden de compra temporal para revisar y aprobar.
     </RadzenText>
     <RadzenAlert Shade="Shade.Lighter" Variant="Variant.Flat" Size="AlertSize.Small" AlertStyle="AlertStyle.Danger" @bind-Visible="@IsErrorVisible">
         @Error
     </RadzenAlert>
+    <RadzenRow AlignItems="AlignItems.End">
+        <RadzenColumn Size="12" SizeMD="7">
+            <RadzenFormField Text="Proveedor *" Variant="Variant.Text" Style="width: 100%">
+                <RadzenDropDown TValue="int?" @bind-Value="@ProviderId" Data="@Providers" ValueProperty="ProviderId" TextProperty="ProviderName"
+                                AllowFiltering="true" FilterCaseSensitivity="FilterCaseSensitivity.CaseInsensitive" FilterOperator="StringFilterOperator.Contains"
+                                AllowClear="true" Placeholder="Seleccione el proveedor" Disabled="@IsLoading" Change="@(_ => ClearResult())" Style="width: 100%" />
+            </RadzenFormField>
+        </RadzenColumn>
+        <RadzenColumn Size="12" SizeMD="5">
+            <RadzenFormField Text="Número de proforma *" Variant="Variant.Text" Style="width: 100%">
+                <RadzenTextBox @bind-Value="@ProformaNumber" MaxLength="@ProformaEnteredHeaderRules.MaxNumberLength" Disabled="@IsLoading" Change="@(_ => ClearResult())" Style="width: 100%" />
+            </RadzenFormField>
+        </RadzenColumn>
+    </RadzenRow>
     <RadzenRow AlignItems="AlignItems.Center">
         <RadzenColumn Size="12" SizeMD="8">
             <InputFile OnChange="@OnFileSelected" accept="@ProformaFileRules.AcceptedExtensions" disabled="@IsLoading" />
         </RadzenColumn>
         <RadzenColumn Size="12" SizeMD="4">
-            <RadzenButton Icon="upload_file" Text="Cargar" Variant="Variant.Flat" Disabled="@(SelectedFile == null)" BusyText="Leyendo la proforma..." IsBusy="@IsLoading" Click="@LoadAsync" />
+            <RadzenButton Icon="upload_file" Text="Cargar" Variant="Variant.Flat" Disabled="@(!CanLoad)" BusyText="Leyendo la proforma..." IsBusy="@IsLoading" Click="@LoadAsync" />
         </RadzenColumn>
     </RadzenRow>
 
@@ -63,11 +77,11 @@
                     }
                 </RadzenColumn>
                 <RadzenColumn Size="12" SizeMD="4">
-                    <RadzenText TextStyle="TextStyle.Overline">Proveedor</RadzenText>
+                    <RadzenText TextStyle="TextStyle.Overline">Proveedor (seleccionado)</RadzenText>
                     <RadzenText>@(Result.ProviderName ?? "No identificado")</RadzenText>
                 </RadzenColumn>
                 <RadzenColumn Size="6" SizeMD="2">
-                    <RadzenText TextStyle="TextStyle.Overline">Número de proforma</RadzenText>
+                    <RadzenText TextStyle="TextStyle.Overline">Número de proforma (ingresado)</RadzenText>
                     <RadzenText>@(Result.Validation.Reading.ProformaNumber ?? "-")</RadzenText>
                 </RadzenColumn>
                 <RadzenColumn Size="6" SizeMD="2">

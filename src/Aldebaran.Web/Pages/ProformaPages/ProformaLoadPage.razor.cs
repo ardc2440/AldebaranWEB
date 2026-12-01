@@ -31,12 +31,33 @@ namespace Aldebaran.Web.Pages.ProformaPages
 
         #region Variables
         protected IBrowserFile SelectedFile;
+        protected IReadOnlyList<ProformaProvider> Providers = Array.Empty<ProformaProvider>();
+        protected int? ProviderId;
+        protected string ProformaNumber;
         protected string OriginalFileName;
         protected ProformaLoadResult Result;
         protected bool IsLoading;
         protected bool IsErrorVisible;
         protected string Error;
         #endregion
+
+        protected override async Task OnInitializedAsync()
+        {
+            try
+            {
+                Providers = await ProformaLoadService.GetProvidersAsync();
+            }
+            catch (Exception ex)
+            {
+                Logger.LogError(ex, nameof(OnInitializedAsync));
+                ShowError("No se pudieron cargar los proveedores. Intente de nuevo o contacte al administrador.");
+            }
+        }
+
+        /// <summary>Proveedor, número y archivo son obligatorios: con proveedor y número se cruza la OC existente.</summary>
+        protected bool CanLoad => SelectedFile != null && ProformaEnteredHeaderRules.Validate(ProviderId, ProformaNumber) == null;
+
+        protected void ClearResult() => Result = null;
 
         protected void OnFileSelected(InputFileChangeEventArgs args)
         {
@@ -57,6 +78,12 @@ namespace Aldebaran.Web.Pages.ProformaPages
         {
             if (SelectedFile == null)
                 return;
+            var enteredError = ProformaEnteredHeaderRules.Validate(ProviderId, ProformaNumber);
+            if (enteredError != null)
+            {
+                ShowError(enteredError);
+                return;
+            }
             try
             {
                 IsLoading = true;
@@ -66,7 +93,7 @@ namespace Aldebaran.Web.Pages.ProformaPages
                 var employee = await EmployeeService.FindByLoginUserIdAsync(Security.User.Id)
                                ?? throw new InvalidOperationException("El usuario no tiene un empleado asociado.");
                 await using var stream = SelectedFile.OpenReadStream(ProformaFileRules.MaxBytes);
-                Result = await ProformaLoadService.LoadAsync(stream, SelectedFile.Name, employee.EmployeeId);
+                Result = await ProformaLoadService.LoadAsync(stream, SelectedFile.Name, employee.EmployeeId, ProviderId!.Value, ProformaNumber);
             }
             catch (ArgumentException ex)
             {

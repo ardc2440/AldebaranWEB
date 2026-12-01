@@ -29,9 +29,16 @@ namespace Aldebaran.Application.Services.Proformas
             _purchaseOrderDetailService = purchaseOrderDetailService ?? throw new ArgumentNullException(nameof(purchaseOrderDetailService));
         }
 
-        public async Task<ProformaLoadResult> LoadAsync(Stream content, string originalFileName, int employeeId, CancellationToken ct = default)
+        public async Task<IReadOnlyList<ProformaProvider>> GetProvidersAsync(CancellationToken ct = default) =>
+            (await _catalogRepository.GetProvidersAsync(ct)).Select(p => new ProformaProvider(p.ProviderId, p.ProviderName))
+                .OrderBy(p => p.ProviderName).ToList();
+
+        public async Task<ProformaLoadResult> LoadAsync(Stream content, string originalFileName, int employeeId, int providerId, string proformaNumber, CancellationToken ct = default)
         {
             ArgumentNullException.ThrowIfNull(content);
+            var enteredError = ProformaEnteredHeaderRules.Validate(providerId, proformaNumber);
+            if (enteredError != null)
+                throw new ArgumentException(enteredError);
             using var buffer = await CopyAsync(content, ct);
             var error = ProformaFileRules.Validate(originalFileName, buffer.Length, buffer.GetBuffer().AsSpan(0, (int)Math.Min(buffer.Length, ProformaFileRules.SignatureLength)));
             if (error != null)
@@ -39,9 +46,12 @@ namespace Aldebaran.Application.Services.Proformas
 
             var providers = (await _catalogRepository.GetProvidersAsync(ct)).Select(p => new ProformaProvider(p.ProviderId, p.ProviderName)).ToList();
             var reading = await InterpretAsync(buffer, originalFileName, providers, ct);
-            var providerName = providers.FirstOrDefault(p => p.ProviderId == reading.ProviderId)?.ProviderName;
+            string? NameOf(int? id) => providers.FirstOrDefault(p => p.ProviderId == id)?.ProviderName;
+            var enteredAlerts = ProformaEnteredHeaderRules.Apply(reading, providerId, proformaNumber, NameOf);
+            var providerName = NameOf(reading.ProviderId);
             var decision = await DecideAsync(reading, ct);
             var validation = await _validationService.ValidateAsync(reading, decision.IsDuplicate, ct);
+            validation.HeaderAlerts.InsertRange(0, enteredAlerts);
             var calculated = ProformaHeaderValidator.CalculatedTotal(validation.Lines);
             if (decision.IsDuplicate)
                 return new ProformaLoadResult { IsDuplicate = true, DuplicateReason = decision.Reason, Validation = validation, CalculatedTotal = calculated, ProviderName = providerName };

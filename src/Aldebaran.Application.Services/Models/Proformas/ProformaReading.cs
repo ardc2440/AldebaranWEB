@@ -4,6 +4,10 @@ namespace Aldebaran.Application.Services.Models.Proformas
     public sealed class ProformaReading
     {
         public int? ProviderId { get; set; }
+        /// <summary>Proveedor y número leídos del documento cuando el usuario los ingresó antes de cargar (ProviderId/ProformaNumber son los ingresados).</summary>
+        public int? ReadProviderId { get; set; }
+        public string? ReadProformaNumber { get; set; }
+        public bool HasEnteredHeader { get; set; }
         public string? ProformaNumber { get; set; }
         public DateTime? ProformaDate { get; set; }
         /// <summary>Total de la proforma (fila TOTAL) para comparar con el total de la orden.</summary>
