@@ -18,5 +18,7 @@ namespace Aldebaran.Web.Models
         /// false permite guardar con costo 0 (OC en tránsito sin precio). No aplica a OC de proforma ni a crear o confirmar.
         /// </summary>
         public bool RequireUnitCostOnManualPurchaseOrderUpdate { get; set; } = true;
+        /// <summary>Fecha de corte: el costo 0 solo se admite en OC creadas antes de esta fecha (las anteriores en tránsito sin precio).</summary>
+        public DateTime? ZeroUnitCostAllowedBeforeDate { get; set; }
     }
 }

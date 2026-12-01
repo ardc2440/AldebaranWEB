@@ -26,6 +26,15 @@ namespace Aldebaran.Application.Services
         public static bool RequiresPositiveUnitCost(bool requireOnManualUpdate, bool isFromProforma) =>
             requireOnManualUpdate || isFromProforma;
 
+        /// <summary>
+        /// Igual, pero el permiso de costo 0 solo cubre las OC creadas antes de la fecha de corte
+        /// (AppSettings:ZeroUnitCostAllowedBeforeDate): las OC en tránsito anteriores sin precio. Las creadas desde esa fecha
+        /// siempre exigen costo mayor a cero. Sin fecha de corte no hay restricción por fecha.
+        /// </summary>
+        public static bool RequiresPositiveUnitCost(bool requireOnManualUpdate, bool isFromProforma, DateTime purchaseOrderCreationDate, DateTime? cutoffDate) =>
+            RequiresPositiveUnitCost(requireOnManualUpdate, isFromProforma)
+            || (cutoffDate.HasValue && purchaseOrderCreationDate.Date >= cutoffDate.Value.Date);
+
         /// <summary>Costos válidos al guardar: mayores a cero si se exige; si no, se admite cero (nunca negativos).</summary>
         public static bool AllLinesHaveValidUnitCost(IEnumerable<decimal> unitCosts, bool requirePositive) =>
             requirePositive ? AllLinesHaveValidUnitCost(unitCosts) : unitCosts.All(c => c >= 0);

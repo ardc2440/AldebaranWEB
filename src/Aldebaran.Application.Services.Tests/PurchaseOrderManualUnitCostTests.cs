@@ -14,6 +14,17 @@ namespace Aldebaran.Application.Services.Tests
         public void RequiresPositiveUnitCost(bool parameter, bool fromProforma, bool expected) =>
             Assert.Equal(expected, PurchaseOrderCostRules.RequiresPositiveUnitCost(parameter, fromProforma));
 
+        [Theory]
+        [InlineData("2026-11-30", false)] // anterior al corte, manual, parámetro false: admite 0
+        [InlineData("2026-12-01", true)]  // creada el día del corte: exige
+        [InlineData("2026-12-15", true)]
+        public void FechaDeCorte(string created, bool expected) =>
+            Assert.Equal(expected, PurchaseOrderCostRules.RequiresPositiveUnitCost(false, false, DateTime.Parse(created).AddHours(10), new DateTime(2026, 12, 1)));
+
+        [Fact]
+        public void SinFechaDeCorte_SoloParametro() =>
+            Assert.False(PurchaseOrderCostRules.RequiresPositiveUnitCost(false, false, new DateTime(2027, 1, 1), null));
+
         [Fact]
         public void SinExigir_AdmiteCeroPeroNoNegativos()
         {

@@ -117,7 +117,8 @@ namespace Aldebaran.Web.Pages.PurchaseOrderPages
                 }
                 PurchaseOrder = await PurchaseOrderService.FindAsync(purchaseOrderId);
                 RequirePositiveUnitCost = Aldebaran.Application.Services.PurchaseOrderCostRules.RequiresPositiveUnitCost(
-                    AppSettingsOptions.Value.RequireUnitCostOnManualPurchaseOrderUpdate, await TemporaryPurchaseOrderService.IsPurchaseOrderFromProformaAsync(purchaseOrderId));
+                    AppSettingsOptions.Value.RequireUnitCostOnManualPurchaseOrderUpdate, await TemporaryPurchaseOrderService.IsPurchaseOrderFromProformaAsync(purchaseOrderId),
+                    PurchaseOrder.CreationDate, AppSettingsOptions.Value.ZeroUnitCostAllowedBeforeDate);
                 PurchaseOrder.ProformaNumber = PurchaseOrder.ProformaNumber.Trim();
                 if (PurchaseOrder == null)
                     NavigationManager.NavigateTo("purchase-orders");
