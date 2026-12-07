@@ -232,3 +232,6 @@ bin
 obj
 # Grabaciones de reuniones: superan el límite de 100 MB de GitHub (se guardan fuera del repositorio)
 documentos/**/*Recording.mp4
+
+# Archivos generados por Claude (no versionar)
+Claude outputs/
