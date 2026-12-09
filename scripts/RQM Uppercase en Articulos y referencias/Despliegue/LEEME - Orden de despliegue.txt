@@ -1,0 +1,45 @@
+RQM Uppercase - Articulos y referencias en MAYUSCULAS - Despliegue (solo base de datos)
+==========================================================================================
+Alcance: normalizar en MAYUSCULAS los campos de texto de Articulos (items) y Referencias
+(item_references), excepto NOTES, y mantenerlos asi en linea sin tocar la aplicacion.
+  items           : INTERNAL_REFERENCE, ITEM_NAME, PROVIDER_REFERENCE, PROVIDER_ITEM_NAME
+  item_references : REFERENCE_CODE, PROVIDER_REFERENCE_CODE, REFERENCE_NAME, PROVIDER_REFERENCE_NAME
+No requiere cambios en Aldebaran.Web: EF Core ya declara HasTrigger en ambas tablas.
+
+COMO FUNCIONA
+-------------
+- Los triggers de integracion TRGINSERTRITEMS y TRGINSERTRITEMSXCOLOR (AFTER) ahora, al
+  crear o editar, dejan la fila en MAYUSCULAS en la tabla y encolan hacia las paginas
+  promocionales (RITEMS, RITEMSXCOLOR, REXISTENCIAS.Color) con UPPER(): un solo envio por
+  guardado, igual que antes.
+- SP_Normalize_Items_Uppercase normaliza los datos existentes una sola vez, con respaldo de
+  los valores originales y un envio por fila cambiada.
+
+REQUISITOS
+----------
+- SQL Server 2017 o superior (STRING_AGG, CREATE OR ALTER).
+- Ventana sin usuarios en el sitio para el script 05 (bloquea items e item_references
+  durante la ejecucion; en desarrollo tarda segundos).
+
+ORDEN
+-----
+1. Respaldo de la BD Aldebaran.
+2. Scripts sobre la BD Aldebaran (todos re-ejecutables), en orden:
+   01 - Respaldo de triggers y tablas de respaldo.sql   Respaldo de los 2 triggers vigentes y tablas de respaldo de datos
+   02 - Trigger TRGINSERTRITEMS en mayusculas.sql       Articulos en MAYUSCULAS en linea
+   03 - Trigger TRGINSERTRITEMSXCOLOR en mayusculas.sql Referencias en MAYUSCULAS en linea
+   04 - SP normalizacion a mayusculas.sql              SP_Normalize_Items_Uppercase (@Execute = 0 simula)
+   05 - Ejecucion de la normalizacion.sql             Simulacion, ejecucion (descomentar) y verificacion
+3. Pruebas:
+   Pruebas\01 - Pruebas triggers y SP (con ROLLBACK).sql   Automaticas, no dejan cambios
+   Pruebas\02 - Pruebas desde el sitio (crear y editar).sql Crear y editar desde el sitio y verificar la cola
+
+Referencia en desarrollo (2026-12-09): 2.642 articulos y 8.454 referencias a normalizar;
+envios: 1.876 RITEMS, 6.469 RITEMSXCOLOR, 12.938 REXISTENCIAS.
+
+REVERSA (carpeta Reversa), en este orden:
+   05 - Reversa datos normalizados.sql             Restaura valores originales (omite filas editadas despues)
+   04 - Reversa SP normalizacion a mayusculas.sql
+   03 - Reversa trigger TRGINSERTRITEMSXCOLOR.sql  Restaura la definicion respaldada
+   02 - Reversa trigger TRGINSERTRITEMS.sql        Restaura la definicion respaldada
+   01 - Reversa tablas de respaldo.sql             De ultimo: elimina los respaldos
