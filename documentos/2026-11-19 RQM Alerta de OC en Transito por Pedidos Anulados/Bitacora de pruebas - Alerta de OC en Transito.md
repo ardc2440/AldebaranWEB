@@ -58,3 +58,24 @@ Rama main con el merge de RQM-OrdenesCompra_Proforma (68bd6d4) y la versión 7.0
 | E15 | Cierre | Borrar src/Aldebaran.Web/wwwroot/tmp-proforma-samples | OK (carpeta no versionada) |
 
 Observación O-E01 (ambiente): en esta prueba las páginas tardaron entre 10 y 50 segundos en cargar (Revisar proforma ~50 s, agregar referencia al pedido ~30 s) mientras el equipo corría las pruebas de Holos en paralelo. No se registraron errores en log.logs. Medir en producción después del despliegue; si se repite, revisar las consultas de carga de esas páginas.
+
+## Versión 7.2.1: ocultar varias alarmas a la vez — 18/12/2026
+
+Solicitud del usuario: ocultar varias alarmas en una sola operación, como en las demás pestañas del Tablero. Causa: el botón de la fila solo ocultaba su propia fila aunque hubiera otras marcadas, y al refrescar el Tablero las casillas se veían desmarcadas (las vistas se comparaban por valor y no por identificador). Cambio solo en la aplicación web; sin scripts de base de datos.
+
+Ambiente: desarrollo local, BD Aldebaran, usuario temporal con las 11 alertas pendientes (2 páginas).
+
+| Caso | Paso | Resultado |
+|------|------|-----------|
+| M01 | Marcar filas 1 y 3 de la página 1 y la fila de la página 2; cambiar de página | OK: se conservan las 3 marcadas |
+| M02 | Refrescar con alarmas marcadas | OK: siguen marcadas en ambas páginas |
+| M03 | Casilla del encabezado | OK: marca y desmarca solo la página visible; indica selección parcial |
+| M04 | Botón de una fila con 3 marcadas > No | OK: pregunta por las 3 y no cambia nada |
+| M05 | Botón de una fila con 3 marcadas > Sí | OK: salen las 3 (11 → 8) |
+| M06 | Botón de una fila sin marcadas | OK: sale solo esa (8 → 7) |
+| M07 | Marcar una y usar el botón de otra fila | OK: pregunta por las 2 (incluye la de la fila) |
+| M08 | Marcar toda la página > Ocultar seleccionadas | OK: salen las 7 |
+| M09 | BD | OK: 11 registros en VISUALIZED_TRANSIT_ORDER_ALERTS solo para el usuario de prueba; los demás funcionarios sin cambios |
+| M10 | Regresión | OK: 458 pruebas unitarias; abren sin errores 69 pantallas del menú y las 14 pestañas del Tablero, sin errores en el log del servidor |
+
+Observación O-M01 (ambiente): al inicio, las consultas superaron los 30 s por falta de memoria del equipo (SQL Server en espera de memoria, RESOURCE_SEMAPHORE) con las pruebas de Holos en paralelo. Con memoria libre respondieron normal.

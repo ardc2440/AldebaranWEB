@@ -52,7 +52,7 @@ namespace Aldebaran.Web.Pages.DashboardNotificationComponents
                 GridTimer.IsLoading = true;
                 GridTimer.LastUpdate = DateTime.Now;
                 alerts = await TransitOrderAlertService.GetPendingForEmployeeAsync(employeeId.Value, search);
-                selected = selected.Where(s => alerts.Any(a => a.TransitOrderAlertId == s.TransitOrderAlertId)).ToList();
+                selected = TransitOrderAlertSelection.Refresh(selected, alerts);
                 var ids = alerts.Select(a => a.TransitOrderAlertId).ToHashSet();
                 // Aviso (gif) cuando aparecen alertas nuevas desde la última consulta.
                 if (ids.Except(knownIds).Any())
@@ -77,11 +77,8 @@ namespace Aldebaran.Web.Pages.DashboardNotificationComponents
             await GridData_Update();
         }
 
-        protected void Toggle(TransitOrderAlertView alert, bool value)
-        {
-            if (value && !selected.Contains(alert)) selected.Add(alert);
-            if (!value) selected.Remove(alert);
-        }
+        /// <summary>Alertas de la página visible, en el orden que muestra la grilla.</summary>
+        protected IReadOnlyList<TransitOrderAlertView> VisibleAlerts => grid?.PagedView?.ToList() ?? new List<TransitOrderAlertView>();
 
         protected async Task HideAsync(IReadOnlyCollection<int> ids)
         {

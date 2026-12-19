@@ -19,10 +19,11 @@
                 <Columns>
                     <RadzenDataGridColumn TItem="TransitOrderAlertView" Width="50px" Sortable="false" Filterable="false">
                         <HeaderTemplate>
-                            <RadzenCheckBox TValue="bool" Value="@(alerts.Any() && selected.Count == alerts.Count)" Change="@(v => selected = v ? alerts.ToList() : new List<TransitOrderAlertView>())" />
+                            <RadzenCheckBox TValue="bool?" TriState="false" Value="@TransitOrderAlertSelection.PageState(selected, VisibleAlerts)" Change="@((bool? v) => selected = TransitOrderAlertSelection.TogglePage(selected, VisibleAlerts, v == true))"
+                                            MouseEnter="@(args => TooltipService.Open(args, "Marcar toda la página"))" />
                         </HeaderTemplate>
                         <Template Context="a">
-                            <RadzenCheckBox TValue="bool" Value="@selected.Contains(a)" Change="@(v => Toggle(a, v))" @onclick:stopPropagation="true" />
+                            <RadzenCheckBox TValue="bool" Value="@TransitOrderAlertSelection.IsSelected(selected, a)" Change="@((bool v) => selected = TransitOrderAlertSelection.Toggle(selected, a, v))" @onclick:stopPropagation="true" />
                         </Template>
                     </RadzenDataGridColumn>
                     <RadzenDataGridColumn TItem="TransitOrderAlertView" Property="AlertDate" Title="Fecha" Width="130px">
@@ -41,8 +42,8 @@
                     <RadzenDataGridColumn TItem="TransitOrderAlertView" Property="ReferencesText" Title="Referencias" />
                     <RadzenDataGridColumn TItem="TransitOrderAlertView" Width="60px" Sortable="false" Filterable="false" TextAlign="TextAlign.Center">
                         <Template Context="a">
-                            <RadzenButton Icon="assignment_turned_in" ButtonStyle="ButtonStyle.Light" Variant="Variant.Flat" Click="@(() => HideAsync(new[] { a.TransitOrderAlertId }))" @onclick:stopPropagation="true"
-                                          MouseEnter="@(args => TooltipService.Open(args, "Ocultar alarma"))" />
+                            <RadzenButton Icon="assignment_turned_in" ButtonStyle="ButtonStyle.Light" Variant="Variant.Flat" Click="@(() => HideAsync(TransitOrderAlertSelection.IdsToHide(selected, a)))" @onclick:stopPropagation="true"
+                                          MouseEnter="@(args => TooltipService.Open(args, selected.Any() ? "Ocultar alarmas seleccionadas" : "Ocultar alarma"))" />
                         </Template>
                     </RadzenDataGridColumn>
                 </Columns>
