@@ -10,11 +10,11 @@ namespace Aldebaran.DataAccess.Infraestructure.Repository.TransitOrderAlerts
         {
         }
 
-        public async Task<IReadOnlyList<TransitOrderAlert>> GetPendingForEmployeeAsync(int employeeId, CancellationToken ct = default)
+        public async Task<IReadOnlyList<TransitOrderAlert>> GetPendingForEmployeeAsync(int employeeId, bool isAdministrator, CancellationToken ct = default)
         {
             return await ExecuteQueryAsync(async dbContext =>
             {
-                var assigned = await dbContext.UsersAlarmTypes.AsNoTracking()
+                var assigned = isAdministrator || await dbContext.UsersAlarmTypes.AsNoTracking()
                     .AnyAsync(u => u.EmployeeId == employeeId && u.Visualize && u.AlarmType.Name == TransitOrderAlertRules.AlarmTypeName, ct);
                 if (!assigned)
                     return (IReadOnlyList<TransitOrderAlert>)Array.Empty<TransitOrderAlert>();

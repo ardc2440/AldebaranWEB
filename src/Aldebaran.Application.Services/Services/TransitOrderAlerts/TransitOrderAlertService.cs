@@ -37,9 +37,9 @@ namespace Aldebaran.Application.Services.TransitOrderAlerts
             return alerts.Count;
         }
 
-        public async Task<IReadOnlyList<TransitOrderAlertView>> GetPendingForEmployeeAsync(int employeeId, string? search = null, CancellationToken ct = default)
+        public async Task<IReadOnlyList<TransitOrderAlertView>> GetPendingForEmployeeAsync(int employeeId, bool isAdministrator, string? search = null, CancellationToken ct = default)
         {
-            var views = (await _repository.GetPendingForEmployeeAsync(employeeId, ct)).Select(ToView).ToList();
+            var views = (await _repository.GetPendingForEmployeeAsync(employeeId, isAdministrator, ct)).Select(ToView).ToList();
             return string.IsNullOrWhiteSpace(search) ? views : views.Where(v => Matches(v, search.Trim())).ToList();
         }
 

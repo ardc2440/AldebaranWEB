@@ -5,27 +5,12 @@ namespace Aldebaran.Application.Services.Tests.Alarms
 {
     public class TransitOrderAlertSelectionTests
     {
-        // Cada llamada crea una vista nueva, igual que una consulta del Tablero.
         private static TransitOrderAlertView Alert(int id) => new(id, id * 10, $"{id:D10}", "CLIENTE", "C", "Cancelación",
             new DateTime(2026, 12, 1), new DateTime(2026, 12, 20), new List<TransitOrderAlertReferenceView>());
 
         private static List<TransitOrderAlertView> Alerts(params int[] ids) => ids.Select(Alert).ToList();
 
         private static int[] Ids(IEnumerable<TransitOrderAlertView> alerts) => alerts.Select(a => a.TransitOrderAlertId).OrderBy(i => i).ToArray();
-
-        [Fact]
-        public void Refrescar_ConservaLasMarcadasConLasVistasNuevas()
-        {
-            var fresh = Alerts(1, 2, 3);
-            var selected = TransitOrderAlertSelection.Refresh(Alerts(1, 3), fresh);
-            Assert.Equal(new[] { 1, 3 }, Ids(selected));
-            Assert.Same(fresh[0], selected[0]);
-            Assert.True(TransitOrderAlertSelection.IsSelected(selected, Alert(3)));
-        }
-
-        [Fact]
-        public void Refrescar_QuitaLasQueYaNoEstan() =>
-            Assert.Equal(new[] { 2 }, Ids(TransitOrderAlertSelection.Refresh(Alerts(1, 2), Alerts(2, 3))));
 
         [Fact]
         public void Marcar_NoDuplicaYDesmarcarQuita()
@@ -59,10 +44,10 @@ namespace Aldebaran.Application.Services.Tests.Alarms
             Assert.Equal(new[] { 5 }, TransitOrderAlertSelection.IdsToHide(Alerts(), Alert(5)));
 
         [Fact]
-        public void BotonDeLaFila_ConSeleccionOcultaTodasSinRepetir()
+        public void BotonDeCualquierFila_ConSeleccionOcultaSoloLasSeleccionadas()
         {
             Assert.Equal(new[] { 1, 2, 3 }, TransitOrderAlertSelection.IdsToHide(Alerts(1, 2, 3), Alert(2)));
-            Assert.Equal(new[] { 1, 2, 5 }, TransitOrderAlertSelection.IdsToHide(Alerts(1, 2), Alert(5)));
+            Assert.Equal(new[] { 1, 11 }, TransitOrderAlertSelection.IdsToHide(Alerts(1, 11), Alert(5)));
         }
     }
 }

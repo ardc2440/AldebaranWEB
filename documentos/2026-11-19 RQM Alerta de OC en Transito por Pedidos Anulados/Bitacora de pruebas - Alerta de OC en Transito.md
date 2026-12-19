@@ -79,3 +79,20 @@ Ambiente: desarrollo local, BD Aldebaran, usuario temporal con las 11 alertas pe
 | M10 | Regresión | OK: 458 pruebas unitarias; abren sin errores 69 pantallas del menú y las 14 pestañas del Tablero, sin errores en el log del servidor |
 
 Observación O-M01 (ambiente): al inicio, las consultas superaron los 30 s por falta de memoria del equipo (SQL Server en espera de memoria, RESOURCE_SEMAPHORE) con las pruebas de Holos en paralelo. Con memoria libre respondieron normal.
+
+### Corrección de la 7.2.1 — 19/12/2026
+
+Por solicitud de Andrés la pestaña queda igual a las demás vistas del Tablero (referencia: Ordenes de compra modificadas con pedido afectado): sin botón general, botón "Ocultar Alarma" en cada registro que oculta todas las seleccionadas de cualquier página (o solo la suya si no hay selección), filtros por columna, mismo mensaje de confirmación, y la selección se limpia al refrescar o buscar. Reemplaza lo descrito en M02, M07 y M08.
+
+Además, el administrador ve todas las alertas que no ha ocultado sin necesitar la asignación en Alarmas por funcionario: en producción la pestaña salía vacía para admin. Los demás usuarios siguen necesitando la asignación, que también define quién recibe el correo. Sin scripts de base de datos.
+
+| Caso | Paso | Resultado |
+|------|------|-----------|
+| N01 | Usuario Administrador sin la alarma asignada, antes del cambio | Reproducido: pestaña vacía con 11 alertas en la BD |
+| N02 | El mismo usuario después del cambio | OK: ve las 11 |
+| N03 | Marcar 2 filas en la página 1 y 1 en la página 2; clic en el botón de una fila no marcada > No | OK: no cambia nada |
+| N04 | Lo mismo > Si | OK: salen las 3 marcadas y queda la fila del botón (11 → 8) |
+| N05 | Sin marcar, botón de una fila | OK: sale solo esa |
+| N06 | Encabezado marca la página, desmarcar 2, marcar la de la página 2, botón de una fila > Si | OK: salen las 9 marcadas y quedan las 2 desmarcadas |
+| N07 | Buscar, desplegar el detalle, refrescar | OK: filtra, muestra liberado y OC, y limpia la selección |
+| N08 | Regresión: pruebas automáticas y recorrido de la aplicación | OK: 456 pruebas, 69 pantallas y 14 pestañas del tablero sin errores |

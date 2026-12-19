@@ -51,8 +51,9 @@ namespace Aldebaran.Web.Pages.DashboardNotificationComponents
             {
                 GridTimer.IsLoading = true;
                 GridTimer.LastUpdate = DateTime.Now;
-                alerts = await TransitOrderAlertService.GetPendingForEmployeeAsync(employeeId.Value, search);
-                selected = TransitOrderAlertSelection.Refresh(selected, alerts);
+                alerts = await TransitOrderAlertService.GetPendingForEmployeeAsync(employeeId.Value, Security.IsInRole("Administrador"), search);
+                // Como en las demás vistas del Tablero, refrescar o buscar limpia la selección.
+                selected = new List<TransitOrderAlertView>();
                 var ids = alerts.Select(a => a.TransitOrderAlertId).ToHashSet();
                 // Aviso (gif) cuando aparecen alertas nuevas desde la última consulta.
                 if (ids.Except(knownIds).Any())
@@ -74,18 +75,25 @@ namespace Aldebaran.Web.Pages.DashboardNotificationComponents
         protected async Task Search(ChangeEventArgs args)
         {
             search = $"{args.Value}";
+            await grid.GoToPage(0);
             await GridData_Update();
         }
 
         /// <summary>Alertas de la página visible, en el orden que muestra la grilla.</summary>
         protected IReadOnlyList<TransitOrderAlertView> VisibleAlerts => grid?.PagedView?.ToList() ?? new List<TransitOrderAlertView>();
 
+        protected async Task ShowTooltip(ElementReference element, string content)
+        {
+            TooltipService.Open(element, content, new TooltipOptions { Position = TooltipPosition.Left });
+            await Task.Delay(1000);
+            TooltipService.Close();
+        }
+
         protected async Task HideAsync(IReadOnlyCollection<int> ids)
         {
             if (ids.Count == 0 || employeeId == null)
                 return;
-            var text = ids.Count == 1 ? "¿Ocultar la alarma? No volverá a salir en su Tablero." : $"¿Ocultar las {ids.Count} alarmas seleccionadas? No volverán a salir en su Tablero.";
-            if (await DialogService.Confirm(text, "Ocultar alarmas", new ConfirmOptions { OkButtonText = "Sí", CancelButtonText = "No" }) != true)
+            if (await DialogService.Confirm("Desea ocultar las alarmas seleccionadas?. No volverán a salir en su Home", "Ocultar alarmas", new ConfirmOptions { OkButtonText = "Si", CancelButtonText = "No" }) != true)
                 return;
             await TransitOrderAlertService.HideAsync(ids, employeeId.Value);
             selected = new List<TransitOrderAlertView>();

@@ -1,8 +1,7 @@
 namespace Aldebaran.Application.Services.TransitOrderAlerts
 {
     /// <summary>
-    /// Selección múltiple de alertas en el Tablero. Compara por identificador: cada consulta crea vistas nuevas
-    /// y la igualdad del record no sirve para reconocer la misma alerta después de refrescar.
+    /// Selección múltiple de alertas con el comportamiento de las demás vistas del Tablero. Compara por identificador.
     /// </summary>
     public static class TransitOrderAlertSelection
     {
@@ -27,12 +26,11 @@ namespace Aldebaran.Application.Services.TransitOrderAlerts
             return selected.Count > 0 ? null : false;
         }
 
-        /// <summary>Conserva la selección al refrescar; salen las alertas que ya no están en la consulta.</summary>
-        public static List<TransitOrderAlertView> Refresh(IEnumerable<TransitOrderAlertView> selected, IEnumerable<TransitOrderAlertView> alerts) =>
-            alerts.Where(a => IsSelected(selected, a)).ToList();
-
-        /// <summary>Botón de la fila: oculta todas las seleccionadas junto con la de la fila, o solo la de la fila si no hay selección.</summary>
-        public static IReadOnlyCollection<int> IdsToHide(IEnumerable<TransitOrderAlertView> selected, TransitOrderAlertView row) =>
-            selected.Select(s => s.TransitOrderAlertId).Append(row.TransitOrderAlertId).Distinct().ToList();
+        /// <summary>
+        /// Botón de cualquier fila, como en las demás vistas del Tablero: oculta las seleccionadas de todas las páginas,
+        /// o solo la de la fila si no hay selección.
+        /// </summary>
+        public static IReadOnlyCollection<int> IdsToHide(ICollection<TransitOrderAlertView> selected, TransitOrderAlertView row) =>
+            selected.Count == 0 ? new[] { row.TransitOrderAlertId } : selected.Select(s => s.TransitOrderAlertId).Distinct().ToList();
     }
 }
