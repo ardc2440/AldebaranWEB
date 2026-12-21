@@ -36,7 +36,7 @@ namespace Aldebaran.Application.Services.Tests.InternalReferences
         }
 
         private static InternalReferenceConsecutiveEntry Row(string code, int n, bool isNew = false) =>
-            new() { Code = code, Consecutive = n, InternalReference = $"{code}-{n:000}", IsNew = isNew };
+            new() { Code = code, Consecutive = n, InternalReference = $"{code}-{n}", IsNew = isNew };
 
         [Fact]
         public async Task GenerateAsync_SendsNormalizedCodeAndRequiredQuantity_AndMapsAvailableWithNewFlag()
@@ -51,7 +51,7 @@ namespace Aldebaran.Application.Services.Tests.InternalReferences
             Assert.Equal("MU", repository.LastCode);
             Assert.Equal(5, repository.LastQuantity);
             Assert.Equal(5, result.Count);
-            Assert.Equal(new[] { "MU-028", "MU-029", "MU-030" }, result.Where(r => r.IsNew).Select(r => r.InternalReference));
+            Assert.Equal(new[] { "MU-28", "MU-29", "MU-30" }, result.Where(r => r.IsNew).Select(r => r.InternalReference));
             Assert.Equal(new[] { 26, 27 }, result.Where(r => !r.IsNew).Select(r => r.Consecutive));
         }
 
@@ -66,7 +66,7 @@ namespace Aldebaran.Application.Services.Tests.InternalReferences
 
             Assert.Equal("MUX", repository.LastCode);
             Assert.Single(result);
-            Assert.Equal("MUX-001", result[0].InternalReference);
+            Assert.Equal("MUX-1", result[0].InternalReference);
         }
 
         [Theory]

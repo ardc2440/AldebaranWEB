@@ -3,8 +3,8 @@ using System.Text.RegularExpressions;
 namespace Aldebaran.Application.Services.Models.InternalReferences
 {
     /// <summary>
-    /// Reglas de los consecutivos sugeridos CÓDIGO-NNN: deben caber en items.INTERNAL_REFERENCE (varchar(10)).
-    /// CÓDIGO (máx. 5) + "-" + consecutivo (3 dígitos, 4 desde 1000, máx. 9999) = máx. 10 caracteres.
+    /// Reglas de los consecutivos sugeridos CÓDIGO-N: deben caber en items.INTERNAL_REFERENCE (varchar(10)).
+    /// CÓDIGO (máx. 5) + "-" + consecutivo (entero sin ceros a la izquierda, máx. 9999) = máx. 10 caracteres.
     /// </summary>
     public static class InternalReferenceCodeRules
     {
@@ -33,7 +33,7 @@ namespace Aldebaran.Application.Services.Models.InternalReferences
         public static string? ValidateQuantity(int quantity) =>
             quantity < 1 || quantity > MaxQuantity ? $"La cantidad debe estar entre 1 y {MaxQuantity}." : null;
 
-        /// <summary>Referencia sugerida: mínimo 3 dígitos con ceros a la izquierda (MU-005); desde 1000, 4 dígitos (VA-1227).</summary>
-        public static string Format(string normalizedCode, int consecutive) => $"{normalizedCode}-{consecutive:000}";
+        /// <summary>Referencia sugerida: número entero sin ceros a la izquierda (SO-93, VA-1227).</summary>
+        public static string Format(string normalizedCode, int consecutive) => $"{normalizedCode}-{consecutive}";
     }
 }

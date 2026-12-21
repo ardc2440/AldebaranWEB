@@ -1,0 +1,14 @@
+RQM Consecutivos sin ceros - Despliegue (Aldebaran.Web v7.2.2)
+==============================================================
+Los consecutivos de referencia interna se sugieren como numero entero: SO-93 y no SO-093.
+Aplica a todos los codigos. No cambia tablas, datos ni articulos.
+
+1. Script sobre la BD Aldebaran (re-ejecutable, sin ventana de mantenimiento):
+   01 - Consecutivos sin ceros a la izquierda.sql    Los 2 SP que arman la referencia sugerida
+   Con este script el cambio ya queda funcionando, tambien con el sitio v7.2.1.
+2. Publicar Aldebaran.Web v7.2.2: ajusta el texto de ayuda de la pantalla y el numero de version.
+
+Pruebas: "RQM Complemento Consulta de Logs\Pruebas\P07 - Pruebas E4 consecutivos.sql"
+(se revierte, no deja datos).
+
+REVERSA: Reversa\01 - Reversa consecutivos sin ceros.sql

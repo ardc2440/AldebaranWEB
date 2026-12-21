@@ -48,12 +48,13 @@ namespace Aldebaran.Application.Services.Tests.InternalReferences
             Assert.True(InternalReferenceCodeRules.Format("ABCDE", InternalReferenceCodeRules.MaxConsecutive).Length <= 10);
 
         [Theory]
-        [InlineData("MU", 5, "MU-005")]
-        [InlineData("MU", 25, "MU-025")]
+        [InlineData("MU", 5, "MU-5")]
+        [InlineData("MU", 25, "MU-25")]
+        [InlineData("SO", 93, "SO-93")]
         [InlineData("VA", 999, "VA-999")]
         [InlineData("VA", 1000, "VA-1000")]
         [InlineData("PM VA", 9999, "PM VA-9999")]
-        public void Format_PadsToThreeDigitsAndGrowsToFour(string code, int consecutive, string expected) =>
+        public void Format_UsesIntegerWithoutLeadingZeros(string code, int consecutive, string expected) =>
             Assert.Equal(expected, InternalReferenceCodeRules.Format(code, consecutive));
 
         [Theory]

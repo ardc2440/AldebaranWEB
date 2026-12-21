@@ -65,40 +65,40 @@ INSERT #R SELECT 'R18', 'SP de no conformes con código en minúsculas', '4', IS
 
 /* ---------- G: generación sobre código nuevo QY ---------- */
 EXEC #Avail 'QY', @o OUTPUT;            INSERT #R SELECT 'G01', 'Consultar código nuevo sin sugerencias', N'(vacío)', ISNULL(CAST((@o) AS NVARCHAR(200)), 'NULL');
-EXEC #Gen 'qy', 3, @o OUTPUT;            INSERT #R SELECT 'G02', 'Generar 3 en código nuevo (minúsculas)', 'QY-001*,QY-002*,QY-003*', ISNULL(CAST((@o) AS NVARCHAR(200)), 'NULL');
-EXEC #Gen 'QY', 3, @o OUTPUT;            INSERT #R SELECT 'G03', 'Generar 3 otra vez: ya hay 3, no crea', 'QY-001,QY-002,QY-003', ISNULL(CAST((@o) AS NVARCHAR(200)), 'NULL');
-EXEC #Gen 'QY', 5, @o OUTPUT;            INSERT #R SELECT 'G04', 'Generar 5: completa los 2 que faltan', 'QY-001,QY-002,QY-003,QY-004*,QY-005*', ISNULL(CAST((@o) AS NVARCHAR(200)), 'NULL');
-EXEC #Gen 'QY', 2, @o OUTPUT;            INSERT #R SELECT 'G05', 'Generar 2 con 5 disponibles: no borra ni crea', 'QY-001,QY-002,QY-003,QY-004,QY-005', ISNULL(CAST((@o) AS NVARCHAR(200)), 'NULL');
+EXEC #Gen 'qy', 3, @o OUTPUT;            INSERT #R SELECT 'G02', 'Generar 3 en código nuevo (minúsculas)', 'QY-1*,QY-2*,QY-3*', ISNULL(CAST((@o) AS NVARCHAR(200)), 'NULL');
+EXEC #Gen 'QY', 3, @o OUTPUT;            INSERT #R SELECT 'G03', 'Generar 3 otra vez: ya hay 3, no crea', 'QY-1,QY-2,QY-3', ISNULL(CAST((@o) AS NVARCHAR(200)), 'NULL');
+EXEC #Gen 'QY', 5, @o OUTPUT;            INSERT #R SELECT 'G04', 'Generar 5: completa los 2 que faltan', 'QY-1,QY-2,QY-3,QY-4*,QY-5*', ISNULL(CAST((@o) AS NVARCHAR(200)), 'NULL');
+EXEC #Gen 'QY', 2, @o OUTPUT;            INSERT #R SELECT 'G05', 'Generar 2 con 5 disponibles: no borra ni crea', 'QY-1,QY-2,QY-3,QY-4,QY-5', ISNULL(CAST((@o) AS NVARCHAR(200)), 'NULL');
 EXEC #AddItem 'QY-002';
-EXEC #Avail 'QY', @o OUTPUT;            INSERT #R SELECT 'G06', 'Artículo creado con la sugerencia QY-002: sale de disponibles', 'QY-001,QY-003,QY-004,QY-005', ISNULL(CAST((@o) AS NVARCHAR(200)), 'NULL');
+EXEC #Avail 'QY', @o OUTPUT;            INSERT #R SELECT 'G06', 'Artículo creado como QY-002 (con ceros): 2 sale de disponibles', 'QY-1,QY-3,QY-4,QY-5', ISNULL(CAST((@o) AS NVARCHAR(200)), 'NULL');
 EXEC #AddItem 'QY-003-ROJO';
-EXEC #Avail 'QY', @o OUTPUT;            INSERT #R SELECT 'G07', 'Artículo creado con QY-003-ROJO (complemento): 003 sale', 'QY-001,QY-004,QY-005', ISNULL(CAST((@o) AS NVARCHAR(200)), 'NULL');
+EXEC #Avail 'QY', @o OUTPUT;            INSERT #R SELECT 'G07', 'Artículo creado con QY-003-ROJO (con ceros y complemento): 3 sale', 'QY-1,QY-4,QY-5', ISNULL(CAST((@o) AS NVARCHAR(200)), 'NULL');
 EXEC #AddItem 'QY4';
-EXEC #Avail 'QY', @o OUTPUT;            INSERT #R SELECT 'G08', 'Artículo creado como QY4 (sin guion): 004 NO sale', 'QY-001,QY-004,QY-005', ISNULL(CAST((@o) AS NVARCHAR(200)), 'NULL');
+EXEC #Avail 'QY', @o OUTPUT;            INSERT #R SELECT 'G08', 'Artículo creado como QY4 (sin guion): 4 NO sale', 'QY-1,QY-4,QY-5', ISNULL(CAST((@o) AS NVARCHAR(200)), 'NULL');
 EXEC #AddItem 'QY-050';
-EXEC #Gen 'QY', 4, @o OUTPUT;            INSERT #R SELECT 'G09', 'Artículo QY-050 fuera de lo sugerido: el siguiente salta a 051', 'QY-001,QY-004,QY-005,QY-051*', ISNULL(CAST((@o) AS NVARCHAR(200)), 'NULL');
+EXEC #Gen 'QY', 4, @o OUTPUT;            INSERT #R SELECT 'G09', 'Artículo QY-050 fuera de lo sugerido: el siguiente salta a 51', 'QY-1,QY-4,QY-5,QY-51*', ISNULL(CAST((@o) AS NVARCHAR(200)), 'NULL');
 EXEC #AddItem 'QY-5';
-EXEC #Avail 'QY', @o OUTPUT;            INSERT #R SELECT 'G10', 'Artículo QY-5 (sin ceros) equivale a QY-005', 'QY-001,QY-004,QY-051', ISNULL(CAST((@o) AS NVARCHAR(200)), 'NULL');
+EXEC #Avail 'QY', @o OUTPUT;            INSERT #R SELECT 'G10', 'Artículo QY-5 (como la sugerencia): sale de disponibles', 'QY-1,QY-4,QY-51', ISNULL(CAST((@o) AS NVARCHAR(200)), 'NULL');
 EXEC #AddItem 'QY-ESPECIAL';
-EXEC #Gen 'QY', 4, @o OUTPUT;            INSERT #R SELECT 'G11', 'QY-ESPECIAL (no conforme) no afecta el siguiente', 'QY-001,QY-004,QY-051,QY-052*', ISNULL(CAST((@o) AS NVARCHAR(200)), 'NULL');
+EXEC #Gen 'QY', 4, @o OUTPUT;            INSERT #R SELECT 'G11', 'QY-ESPECIAL (no conforme) no afecta el siguiente', 'QY-1,QY-4,QY-51,QY-52*', ISNULL(CAST((@o) AS NVARCHAR(200)), 'NULL');
 EXEC #AddItem 'QY-12345';
-EXEC #Gen 'QY', 5, @o OUTPUT;            INSERT #R SELECT 'G12', 'QY-12345 (5 dígitos, no conforme) no afecta el siguiente', 'QY-001,QY-004,QY-051,QY-052,QY-053*', ISNULL(CAST((@o) AS NVARCHAR(200)), 'NULL');
+EXEC #Gen 'QY', 5, @o OUTPUT;            INSERT #R SELECT 'G12', 'QY-12345 (5 dígitos, no conforme) no afecta el siguiente', 'QY-1,QY-4,QY-51,QY-52,QY-53*', ISNULL(CAST((@o) AS NVARCHAR(200)), 'NULL');
 
 /* ---------- D: paso a 4 dígitos y tope 9999 ---------- */
 EXEC #AddItem 'QW-998';
-EXEC #Gen 'QW', 3, @o OUTPUT;            INSERT #R SELECT 'D01', 'Usado 998: genera 999, 1000, 1001 (4 dígitos sin ceros)', 'QW-999*,QW-1000*,QW-1001*', ISNULL(CAST((@o) AS NVARCHAR(200)), 'NULL');
+EXEC #Gen 'QW', 3, @o OUTPUT;            INSERT #R SELECT 'D01', 'Usado 998: genera 999, 1000, 1001', 'QW-999*,QW-1000*,QW-1001*', ISNULL(CAST((@o) AS NVARCHAR(200)), 'NULL');
 EXEC #AddItem 'QW-1000';
 EXEC #Avail 'QW', @o OUTPUT;            INSERT #R SELECT 'D02', 'Artículo QW-1000: sale de disponibles', 'QW-999,QW-1001', ISNULL(CAST((@o) AS NVARCHAR(200)), 'NULL');
 EXEC #AddItem 'QV-9997';
 EXEC #Gen 'QV', 2, @o OUTPUT;            INSERT #R SELECT 'D03', 'Usado 9997: genera 9998 y 9999 (tope exacto)', 'QV-9998*,QV-9999*', ISNULL(CAST((@o) AS NVARCHAR(200)), 'NULL');
 EXEC #AddItem 'QABCD-1';
-EXEC #Gen 'QABCD', 1, @o OUTPUT;         INSERT #R SELECT 'D04', 'Código de 5 caracteres', 'QABCD-002*', ISNULL(CAST((@o) AS NVARCHAR(200)), 'NULL');
+EXEC #Gen 'QABCD', 1, @o OUTPUT;         INSERT #R SELECT 'D04', 'Código de 5 caracteres', 'QABCD-2*', ISNULL(CAST((@o) AS NVARCHAR(200)), 'NULL');
 INSERT #R SELECT 'D05', 'Largo de QABCD-9999 cabe en varchar(10)', '10', ISNULL(CAST((CAST(LEN('QABCD-9999') AS VARCHAR)) AS NVARCHAR(200)), 'NULL');
 
 /* ---------- E: códigos con espacio y con signos ---------- */
 EXEC #AddItem 'Q Z-010';
-EXEC #Gen 'q z', 1, @o OUTPUT;           INSERT #R SELECT 'E01', 'Código con espacio interno (Q Z)', 'Q Z-011*', ISNULL(CAST((@o) AS NVARCHAR(200)), 'NULL');
-EXEC #Gen '  QT  ', 1, @o OUTPUT;        INSERT #R SELECT 'E02', 'Código con espacios al inicio/fin se recorta', 'QT-001*', ISNULL(CAST((@o) AS NVARCHAR(200)), 'NULL');
+EXEC #Gen 'q z', 1, @o OUTPUT;           INSERT #R SELECT 'E01', 'Código con espacio interno (Q Z)', 'Q Z-11*', ISNULL(CAST((@o) AS NVARCHAR(200)), 'NULL');
+EXEC #Gen '  QT  ', 1, @o OUTPUT;        INSERT #R SELECT 'E02', 'Código con espacios al inicio/fin se recorta', 'QT-1*', ISNULL(CAST((@o) AS NVARCHAR(200)), 'NULL');
 
 SELECT ID, CASO, ESPERADO, OBTENIDO, IIF(ESPERADO = OBTENIDO, 'OK', 'FALLA') RESULTADO FROM #R ORDER BY ID;
 ROLLBACK TRANSACTION;

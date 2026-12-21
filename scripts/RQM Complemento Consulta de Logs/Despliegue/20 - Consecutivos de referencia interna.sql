@@ -1,8 +1,8 @@
 /* =====================================================================================
    RQM Complemento Consulta de Logs - E4 C1: Consecutivos de referencia interna
    -------------------------------------------------------------------------------------
-   SUGIERE la nomenclatura inicial de artículos: CÓDIGO-NNN (mínimo 3 dígitos con ceros a la izquierda;
-   desde 1000, 4 dígitos: VA-1227). Máximo CÓDIGO-9999.
+   SUGIERE la nomenclatura inicial de artículos: CÓDIGO-N, con el número entero sin ceros a la
+   izquierda (SO-93, VA-1227; desde v7.2.2, antes SO-093). Máximo CÓDIGO-9999.
    Los consecutivos son SUGERENCIAS: no se reservan ni se enlazan con la creación del artículo. La
    referencia válida es la que finalmente se guarda en el artículo (items.INTERNAL_REFERENCE).
    - INTERNAL_REFERENCE_CODES: códigos (mayúsculas; letras, números y un espacio entre palabras; sin guion;
@@ -142,7 +142,7 @@ BEGIN
 
     SELECT c.CODE AS Code,
            c.CONSECUTIVE AS Consecutive,
-           c.CODE + '-' + CASE WHEN c.CONSECUTIVE < 1000 THEN RIGHT('00' + CAST(c.CONSECUTIVE AS VARCHAR(10)), 3) ELSE CAST(c.CONSECUTIVE AS VARCHAR(10)) END AS InternalReference,
+           c.CODE + '-' + CAST(c.CONSECUTIVE AS VARCHAR(10)) AS InternalReference,
            CAST(0 AS BIT) AS IsNew
       FROM dbo.INTERNAL_REFERENCE_CONSECUTIVES c
      WHERE c.CODE = @Code
@@ -209,7 +209,7 @@ BEGIN
 
     SELECT c.CODE AS Code,
            c.CONSECUTIVE AS Consecutive,
-           c.CODE + '-' + CASE WHEN c.CONSECUTIVE < 1000 THEN RIGHT('00' + CAST(c.CONSECUTIVE AS VARCHAR(10)), 3) ELSE CAST(c.CONSECUTIVE AS VARCHAR(10)) END AS InternalReference,
+           c.CODE + '-' + CAST(c.CONSECUTIVE AS VARCHAR(10)) AS InternalReference,
            CAST(CASE WHEN c.CONSECUTIVE > @Last THEN 1 ELSE 0 END AS BIT) AS IsNew
       FROM dbo.INTERNAL_REFERENCE_CONSECUTIVES c
      WHERE c.CODE = @Code
